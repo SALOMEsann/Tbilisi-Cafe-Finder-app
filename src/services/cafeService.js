@@ -1,7 +1,11 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-export async function getCafes(selectedAmenities = []) {
+export async function getCafes(selectedAmenities = [], selectedNeighborhood = "") {
   const params = new URLSearchParams();
+
+  if (selectedNeighborhood) {
+    params.set("neighborhood", selectedNeighborhood);
+  }
 
   if (selectedAmenities.length > 0) {
     params.set("amenities", selectedAmenities.join(","));
@@ -33,6 +37,23 @@ export async function getCafes(selectedAmenities = []) {
   }));
 }
 
-export async function getCafesForMap() {
-  return getCafes();
+export async function getCafesForMap(
+  selectedAmenities = [],
+  selectedNeighborhood = ""
+) {
+  return getCafes(selectedAmenities, selectedNeighborhood);
+}
+
+export async function getNeighborhoods() {
+  const response = await fetch(
+    "http://127.0.0.1:8000/api/cafes/neighborhoods/"
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch neighborhoods");
+  }
+
+  const data = await response.json();
+
+  return data.neighborhoods;
 }

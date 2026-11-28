@@ -1,13 +1,41 @@
 import { useEffect, useState } from "react";
 
 import AmenityFilter from "../components/AmenityFilter";
-import { getCafes } from "../services/cafeService";
+import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import { getCafes, getNeighborhoods } from "../services/cafeService";
 
 function Cafe() {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
+  const [neighborhoods, setNeighborhoods] = useState([]);
   const [cafes, setCafes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [neighborhoodError, setNeighborhoodError] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadNeighborhoods() {
+      try {
+        const results = await getNeighborhoods();
+
+        if (active) {
+          setNeighborhoods(results);
+        }
+      } catch {
+        if (active) {
+          setNeighborhoodError("Could not load neighborhoods.");
+        }
+      }
+    }
+
+    loadNeighborhoods();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -17,7 +45,10 @@ function Cafe() {
       setError(null);
 
       try {
-        const results = await getCafes(selectedAmenities);
+        const results = await getCafes(
+        selectedAmenities,
+        selectedNeighborhood
+      );
 
         if (active) {
           setCafes(results);
@@ -39,13 +70,23 @@ function Cafe() {
     return () => {
       active = false;
     };
-  }, [selectedAmenities]);
+  }, [selectedAmenities, selectedNeighborhood]);
 
   return (
     <main className="page-content">
       <h1>Browse Cafés in Tbilisi</h1>
 
       <p>Discover cafés based on your preferences.</p>
+
+      <NeighborhoodFilter
+        neighborhoods={neighborhoods}
+        selectedNeighborhood={selectedNeighborhood}
+        onChange={setSelectedNeighborhood}
+      />
+
+      {neighborhoodError && (
+        <p role="alert">{neighborhoodError}</p>
+      )}
 
       <AmenityFilter
         selectedAmenities={selectedAmenities}
@@ -65,7 +106,7 @@ function Cafe() {
           <h2>Results ({cafes.length})</h2>
 
           {cafes.length === 0 ? (
-            <p>No cafés match your selected amenities.</p>
+            <p>No cafés match your selected filters.</p>
           ) : (
             <div className="cafe-list">
               {cafes.map((cafe) => (

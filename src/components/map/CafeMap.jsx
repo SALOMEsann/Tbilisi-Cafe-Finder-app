@@ -8,7 +8,10 @@ import { cafeMarkerIcon } from "./leafletIcons.js";
 
 const TBILISI_CENTER = [41.7151, 44.8271];
 
-export default function CafeMap({ selectedAmenities = [] }) {
+export default function CafeMap({
+  selectedAmenities = [],
+  selectedNeighborhood = "",
+}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cafes, setCafes] = useState([]);
@@ -20,7 +23,7 @@ export default function CafeMap({ selectedAmenities = [] }) {
       setLoading(true);
       setError(null);
       try {
-        const loadedCafes = await getCafes(selectedAmenities);
+        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood);
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error("Invalid café data");
@@ -43,7 +46,7 @@ export default function CafeMap({ selectedAmenities = [] }) {
     return () => {
       active = false;
     };
-  }, [selectedAmenities]);
+  }, [selectedAmenities, selectedNeighborhood]);
 
   if (loading) {
     return <p role="status">Loading map...</p>;

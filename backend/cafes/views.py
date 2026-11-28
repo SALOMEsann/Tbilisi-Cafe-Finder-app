@@ -19,6 +19,15 @@ AMENITY_NAMES = {
 def cafe_list(request):
     cafes = Cafes.objects.filter(is_active=True)
 
+    selected_neighborhood = request.query_params.get(
+    "neighborhood", ""
+    ).strip()
+
+    if selected_neighborhood:
+        cafes = cafes.filter(
+            neighborhood__iexact=selected_neighborhood
+    )
+
     amenities_param = request.query_params.get("amenities", "")
 
     if amenities_param:
@@ -64,4 +73,19 @@ def cafe_list(request):
     return Response({
         "count": cafes.count(),
         "results": serializer.data,
+    })
+
+@api_view(["GET"])
+def neighborhood_list(request):
+    neighborhoods = (
+        Cafes.objects.filter(is_active=True)
+        .exclude(neighborhood__isnull=True)
+        .exclude(neighborhood__exact="")
+        .order_by("neighborhood")
+        .values_list("neighborhood", flat=True)
+        .distinct()
+    )
+
+    return Response({
+        "neighborhoods": list(neighborhoods)
     })
