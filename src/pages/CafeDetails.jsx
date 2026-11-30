@@ -10,7 +10,6 @@ function CafeDetails() {
         <p>For each cafe when you click cafe details it will reroute youu to this page</p>
       </main>
 
-      <Footer />
     </div>
   );
 }

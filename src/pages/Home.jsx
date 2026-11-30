@@ -1,19 +1,44 @@
 import { Link } from "react-router";
+import { sampleCafes } from "../data/sampleCafes";
 
 function Home() {
+  const topCafes = [...sampleCafes]
+    .filter((cafe) => cafe.average_rating !== null)
+    .sort((a, b) => b.average_rating - a.average_rating)
+    .slice(0, 3);
+
   return (
     <main className="home-page">
-      <section className="hero-section">
-        <h1>Welcome to Tbilisi Café Finder</h1>
+      <section className="featured-cafes">
+        <h1 className="top-picks-title">Top Picks</h1>
 
-        <p>
-          Find cafés in Tbilisi that match your preferences.
+        <div className="featured-grid">
+          {topCafes.map((cafe) => (
+            <article className="featured-card" key={cafe.id}>
+              <img src="/cafe-image.jpg" alt={cafe.name} />
+
+              <div className="featured-card-content">
+                <div className="featured-rating">★★★★★</div>
+
+                <h2>{cafe.name}</h2>
+                <p>Location: {cafe.neighborhood}</p>
+
+                <p className="rating-number">
+                  ⭐ {cafe.average_rating}
+                </p>
+
+                <Link to="/cafe-details" className="details-button">
+                  See details
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <p className="home-description">
+          Tbilisi Café Finder helps you discover cafés in Tbilisi based on
+          your location, preferences, price range, and ratings.
         </p>
-
-        <Link to="/cafe" className="browsing-button">
-          Browse Cafés
-        </Link>
-        
       </section>
     </main>
   );

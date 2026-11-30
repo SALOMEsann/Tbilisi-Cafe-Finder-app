@@ -1,23 +1,76 @@
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { useState } from "react";
+import { Link } from "react-router";
+import { sampleCafes } from "../data/sampleCafes";
+
+
 
 function Cafe() {
+  const [search, setSearch] = useState("");
+
+ const filteredCafes = sampleCafes.filter((cafe) =>
+  `${cafe.name} ${cafe.neighborhood}`
+    .toLowerCase()
+    .includes(search.toLowerCase())
+);
+
   return (
-    <div>
+    <main className="cafe-page">
+      <h1>Browse Cafés</h1>
 
-      <main className="page-content">
-        <p>This page will be for browsing and searching cafés in Tbilisi.</p>
-        <p>it will include: </p>
-        <ul>
-           <li>List of café cards</li>
-           <li>Search by café name or neighborhood</li>
-           <li>Filter by price range or ratings</li>
-           <li>Button to save a café to Favorites</li>
-        </ul>
-        
-      </main>
+      <div className="search-row">
+  <input
+    className="cafe-search"
+    type="search"
+    placeholder="Search by name or location"
+    value={search}
+    onChange={(event) => setSearch(event.target.value)}
+  />
 
-    </div>
+  <button className="search-button" type="button" aria-label="Search">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10" cy="10" r="6" />
+      <line x1="15" y1="15" x2="21" y2="21" />
+    </svg>
+  </button>
+</div>
+
+      <section className="cafe-grid">
+        {filteredCafes.map((cafe) => (
+          <article className="cafe-card" key={cafe.id}>
+  <img src="/cafe-image.jpg" alt={cafe.name} />
+
+  <div className="cafe-card-content">
+    <h2>{cafe.name}</h2>
+
+    <p>Location: {cafe.neighborhood}</p>
+
+    <p className="price">
+      Price: {"$".repeat(cafe.price_level)}
+    </p>
+
+    <p className="cafe-rating">
+      {cafe.average_rating === null ? (
+        "No rating yet"
+      ) : (
+        <>
+          <span className="stars">★★★★★</span>{" "}
+          {cafe.average_rating}
+        </>
+      )}
+    </p>
+
+    <Link to="/cafe-details" className="details-button">
+      See details
+    </Link>
+  </div>
+</article>
+        ))}
+      </section>
+
+      {filteredCafes.length === 0 && (
+        <p className="no-cafes">No cafés found.</p>
+      )}
+    </main>
   );
 }
 
