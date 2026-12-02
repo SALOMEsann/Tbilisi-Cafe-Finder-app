@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, LayersControl } from "react-leaflet";
 import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
@@ -7,6 +7,7 @@ import "./CafeMap.css";
 import { cafeMarkerIcon } from "./leafletIcons.js";
 
 const TBILISI_CENTER = [41.7151, 44.8271];
+const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 
 export default function CafeMap({
   selectedAmenities = [],
@@ -48,14 +49,6 @@ export default function CafeMap({
     };
   }, [selectedAmenities, selectedNeighborhood]);
 
-  if (loading) {
-    return <p role="status">Loading map...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error} You can still browse cafés in the list.</p>;
-  }
-
 const validCafes = cafes.filter((cafe) => {
   return (
   Number.isFinite(cafe.latitude) &&
@@ -69,15 +62,57 @@ const validCafes = cafes.filter((cafe) => {
 
   return (
     <div className="map-wrapper">
+      {loading && (
+        <p role="status">Updating café markers...</p>
+      )}
+
+      {error && (
+        <p role="alert">
+          {error} Showing the last loaded café results.
+        </p>
+      )}
+
       <MapContainer
         center={TBILISI_CENTER}
         zoom={13}
         className="cafe-map"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        
+        <LayersControl position="topright">
+          <LayersControl.BaseLayer checked name="Standard">
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+
+          <LayersControl.BaseLayer name="Humanitarian">
+            <TileLayer
+              attribution='&copy; OpenStreetMap contributors, Humanitarian OpenStreetMap Team style hosted by OpenStreetMap France'
+              url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+          {MAPTILER_KEY && (
+            <LayersControl.BaseLayer name="Satellite">
+              <TileLayer
+                url={`https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`}
+                attribution='&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a>'
+                tileSize={512}
+                zoomOffset={-1}
+                maxZoom={20}
+              />
+            </LayersControl.BaseLayer>
+          )}
+          <LayersControl.BaseLayer name="Terrain">
+            <TileLayer
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA)'
+              maxNativeZoom={17}
+              maxZoom={19}
+            />
+          </LayersControl.BaseLayer>
+        </LayersControl>
+
 
         {validCafes.map((cafe) => (
           <Marker
