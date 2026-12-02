@@ -18,14 +18,21 @@ function Home() {
               <img src="/cafe-image.jpg" alt={cafe.name} />
 
               <div className="featured-card-content">
-                <div className="featured-rating">★★★★★</div>
+                
 
                 <h2>{cafe.name}</h2>
                 <p>Location: {cafe.neighborhood}</p>
 
-                <p className="rating-number">
-                  ⭐ {cafe.average_rating}
-                </p>
+       <p className="cafe-rating">
+      {cafe.average_rating === null ? (
+        "No rating yet"
+      ) : (
+        <>
+          <span className="stars">★★★★★</span>{" "}
+          {cafe.average_rating}
+        </>
+      )}
+    </p>
 
                 <Link to="/cafe-details" className="details-button">
                   See details
