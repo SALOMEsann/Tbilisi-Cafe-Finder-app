@@ -1,26 +1,36 @@
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer } from "react-leaflet";
-import { getCafesForMap } from "../../services/cafeService";
+import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
 import "./CafeMap.css";
-import "./leafletIcons.js";
+import { cafeMarkerIcon } from "./leafletIcons.js";
 
 const TBILISI_CENTER = [41.7151, 44.8271];
 
-export default function CafeMap() {
+export default function CafeMap({
+  selectedAmenities = [],
+  selectedNeighborhood = "",
+}) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [cafes, setCafes] = useState([]);
 
   useEffect(() => {
     let active = true;
 
     async function loadData() {
+      setLoading(true);
+      setError(null);
       try {
-        const cafes = await getCafesForMap();
+        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood);
 
-        if (!Array.isArray(cafes)) {
+        if (!Array.isArray(loadedCafes)) {
           throw new Error("Invalid café data");
+        }
+
+        if (active) {
+          setCafes(loadedCafes);
         }
       } catch {
         if (active) {
@@ -36,7 +46,7 @@ export default function CafeMap() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedAmenities, selectedNeighborhood]);
 
   if (loading) {
     return <p role="status">Loading map...</p>;
@@ -45,6 +55,17 @@ export default function CafeMap() {
   if (error) {
     return <p role="alert">{error} You can still browse cafés in the list.</p>;
   }
+
+const validCafes = cafes.filter((cafe) => {
+  return (
+  Number.isFinite(cafe.latitude) &&
+  Number.isFinite(cafe.longitude) &&
+  cafe.latitude >= -90 &&
+  cafe.latitude <= 90 &&
+  cafe.longitude >= -180 &&
+  cafe.longitude <= 180
+  );
+});
 
   return (
     <div className="map-wrapper">
@@ -57,6 +78,14 @@ export default function CafeMap() {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+
+        {validCafes.map((cafe) => (
+          <Marker
+          key={cafe.id}
+          position={[cafe.latitude, cafe.longitude]}
+          icon={cafeMarkerIcon}
+          />
+        ))}
       </MapContainer>
     </div>
   );

@@ -20,6 +20,8 @@ import RecommendationPreview from "./pages/RecommendationPreview";
 function App() {
   return (
     <>
+      <Navbar />
+
       <Header />
 
       <Routes>
@@ -41,10 +43,8 @@ function App() {
         />
       </Routes>
 
-      <Navbar />
       <Footer />
     </>
   );
 }
-
 export default App;
