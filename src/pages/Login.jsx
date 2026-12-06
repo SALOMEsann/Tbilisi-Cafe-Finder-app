@@ -1,15 +1,14 @@
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { useTranslation } from "react-i18next";
 
 function Login() {
+  const { t } = useTranslation();
+
   return (
     <div>
-
       <main className="page-content">
-        <h2>Login page</h2>
-        <p>Log in to manage your cafés and preferences.</p>
+        <h2>{t("login.title")}</h2>
+        <p>{t("login.description")}</p>
       </main>
-
     </div>
   );
 }

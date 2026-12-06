@@ -1,15 +1,20 @@
+
+import { useTranslation } from "react-i18next";
+
 const AMENITIES = [
-  { id: "wifi", label: "Wi-Fi" },
-  { id: "quiet", label: "Quiet Atmosphere" },
-  { id: "laptop_friendly", label: "Laptop Friendly" },
-  { id: "outdoor_seating", label: "Outdoor Seating" },
-  { id: "pet_friendly", label: "Pet Friendly" },
+  { id: "wifi" },
+  { id: "quiet" },
+  { id: "laptop_friendly" },
+  { id: "outdoor_seating" },
+  { id: "pet_friendly" },
 ];
 
 export default function AmenityFilter({
   selectedAmenities,
   onChange,
 }) {
+  const { t } = useTranslation();
+
   function handleToggle(amenityId) {
     if (selectedAmenities.includes(amenityId)) {
       onChange(
@@ -22,7 +27,7 @@ export default function AmenityFilter({
 
   return (
     <fieldset className="amenity-filter">
-      <legend>Filter by amenities</legend>
+      <legend>{t("amenityFilter.title")}</legend>
 
       <div className="amenity-options">
         {AMENITIES.map((amenity) => (
@@ -32,7 +37,7 @@ export default function AmenityFilter({
               checked={selectedAmenities.includes(amenity.id)}
               onChange={() => handleToggle(amenity.id)}
             />
-            {amenity.label}
+            {t(`amenityFilter.options.${amenity.id}`)}
           </label>
         ))}
       </div>
@@ -42,7 +47,7 @@ export default function AmenityFilter({
         onClick={() => onChange([])}
         disabled={selectedAmenities.length === 0}
       >
-        Clear filters
+        {t("amenityFilter.clear")}
       </button>
     </fieldset>
   );
