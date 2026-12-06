@@ -1,17 +1,13 @@
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { useTranslation } from "react-i18next";
 
 function CafeDetails() {
+  const { t } = useTranslation();
+
   return (
-    <div>
-
-      <main className="page-content">
-        <h2>Café Details</h2>
-        <p>For each cafe when you click cafe details it will reroute youu to this page</p>
-      </main>
-
-      <Footer />
-    </div>
+    <main className="page-content">
+      <h2>{t("cafeDetails.title")}</h2>
+      <p>{t("cafeDetails.description")}</p>
+    </main>
   );
 }
 

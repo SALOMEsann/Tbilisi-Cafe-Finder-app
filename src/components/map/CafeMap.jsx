@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, LayersControl } from "react-leaflet";
 import { getCafes } from "../../services/cafeService";
+import { useTranslation } from "react-i18next";
 
 import "leaflet/dist/leaflet.css";
 import "./CafeMap.css";
 import { cafeMarkerIcon } from "./leafletIcons.js";
 
 const TBILISI_CENTER = [41.7151, 44.8271];
+const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
 }) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cafes, setCafes] = useState([]);
@@ -26,7 +29,7 @@ export default function CafeMap({
         const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood);
 
         if (!Array.isArray(loadedCafes)) {
-          throw new Error("Invalid café data");
+          throw new Error(true);
         }
 
         if (active) {
@@ -34,7 +37,7 @@ export default function CafeMap({
         }
       } catch {
         if (active) {
-          setError("Map data could not be loaded.");
+          setError(true);
         }
       } finally {
         if (active) setLoading(false);
@@ -47,14 +50,6 @@ export default function CafeMap({
       active = false;
     };
   }, [selectedAmenities, selectedNeighborhood]);
-
-  if (loading) {
-    return <p role="status">Loading map...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error} You can still browse cafés in the list.</p>;
-  }
 
 const validCafes = cafes.filter((cafe) => {
   return (
@@ -69,15 +64,58 @@ const validCafes = cafes.filter((cafe) => {
 
   return (
     <div className="map-wrapper">
+      {loading && (
+        <p role="status">{t("mapControls.loading")}</p>
+      )}
+
+      {error && (
+        <p role="alert">
+          {t("mapControls.error")}{" "}
+          {t("mapControls.showingPrevious")}
+        </p>
+      )}
+
       <MapContainer
         center={TBILISI_CENTER}
         zoom={13}
         className="cafe-map"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        
+        <LayersControl position="topright">
+          <LayersControl.BaseLayer checked name={t("mapControls.styles.standard")}>
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+
+          <LayersControl.BaseLayer name={t("mapControls.styles.humanitarian")}>
+            <TileLayer
+              attribution='&copy; OpenStreetMap contributors, Humanitarian OpenStreetMap Team style hosted by OpenStreetMap France'
+              url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+          {MAPTILER_KEY && (
+            <LayersControl.BaseLayer name={t("mapControls.styles.satellite")}>
+              <TileLayer
+                url={`https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`}
+                attribution='&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a>'
+                tileSize={512}
+                zoomOffset={-1}
+                maxZoom={20}
+              />
+            </LayersControl.BaseLayer>
+          )}
+          <LayersControl.BaseLayer name={t("mapControls.styles.terrain")}>
+            <TileLayer
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA)'
+              maxNativeZoom={17}
+              maxZoom={19}
+            />
+          </LayersControl.BaseLayer>
+        </LayersControl>
+
 
         {validCafes.map((cafe) => (
           <Marker

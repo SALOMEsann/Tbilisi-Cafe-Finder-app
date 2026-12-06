@@ -1,16 +1,13 @@
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import { useTranslation } from "react-i18next";
 
 function Register() {
+  const { t } = useTranslation();
+
   return (
-    <div>
-
-      <main className="page-content">
-        <h2>Create Your Account</h2>
-        <p>Page for registering for new users</p>
-      </main>
-
-    </div>
+    <main className="page-content">
+      <h2>{t("register.title")}</h2>
+      <p>{t("register.description")}</p>
+    </main>
   );
 }
 

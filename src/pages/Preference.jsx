@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import { getNeighborhoods } from "../services/cafeService";
+import { useTranslation } from "react-i18next";
 
 const initialPreferences = {
   neighborhood: "",
@@ -20,24 +21,26 @@ const initialPreferences = {
 };
 
 const amenities = [
-  { key: "wifi", label: "Wi-Fi" },
-  { key: "quiet", label: "Quiet Atmosphere" },
-  { key: "laptop_friendly", label: "Laptop Friendly" },
-  { key: "outdoor_seating", label: "Outdoor Seating" },
-  { key: "pet_friendly", label: "Pet Friendly" },
+  "wifi",
+  "quiet",
+  "laptop_friendly",
+  "outdoor_seating",
+  "pet_friendly",
 ];
 
 const foodCategories = [
-  { id: 1, name: "Georgian" },
-  { id: 2, name: "Asian" },
-  { id: 3, name: "Mexican" },
-  { id: 4, name: "Italian" },
+  { id: 1, key: "georgian" },
+  { id: 2, key: "asian" },
+  { id: 3, key: "mexican" },
+  { id: 4, key: "italian" },
 ];
 
 function Preference() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
   const [preferences, setPreferences] = useState(initialPreferences);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(false);
 
 const [neighborhoods, setNeighborhoods] = useState([]);
 const [neighborhoodError, setNeighborhoodError] = useState("");
@@ -72,7 +75,7 @@ useEffect(() => {
       ...previous,
       [field]: value,
     }));
-    setMessage("");
+    setMessage(false);
   }
 
   function updateAmenity(amenity, value) {
@@ -83,7 +86,7 @@ useEffect(() => {
         [amenity]: value,
       },
     }));
-    setMessage("");
+    setMessage(false);
   }
 
  
@@ -133,17 +136,16 @@ async function handleSubmit(event) {
     setMessage(
       error.message || "Could not load recommendations."
     );
+    setMessage(true);
   }
 }
 
 
   return (
     <main className="page-content">
-      <h2>Your Café Preferences</h2>
+      <h2>{t("preferences.title")}</h2>
 
-      <p>
-        Choose what matters most to you when looking for a café in Tbilisi.
-      </p>
+      <p>{t("preferences.description")}</p>
 
       <form onSubmit={handleSubmit}>
 
@@ -163,6 +165,12 @@ async function handleSubmit(event) {
 
         <h3>Price Range</h3>
         <label htmlFor="price">Maximum preferred price: </label>
+        <h3>{t("preferences.priceRange")}</h3>
+
+        <label htmlFor="price">
+          {t("preferences.maxPrice")}
+        </label>
+
         <select
           id="price"
           value={preferences.max_price_level}
@@ -170,14 +178,26 @@ async function handleSubmit(event) {
             updatePreference("max_price_level", event.target.value)
           }
         >
-          <option value="">No Preference</option>
-          <option value="1">$ - Affordable</option>
-          <option value="2">$$ - Moderate</option>
-          <option value="3">$$$ - Expensive</option>
+          <option value="">
+            {t("preferences.noPreference")}
+          </option>
+          <option value="1">
+            {t("preferences.affordable")}
+          </option>
+          <option value="2">
+            {t("preferences.moderate")}
+          </option>
+          <option value="3">
+            {t("preferences.expensive")}
+          </option>
         </select>
 
-        <h3>Distance</h3>
-        <label htmlFor="distance">Maximum distance: </label>
+        <h3>{t("preferences.distance")}</h3>
+
+        <label htmlFor="distance">
+          {t("preferences.maxDistance")}
+        </label>
+
         <select
           id="distance"
           value={preferences.max_distance_km}
@@ -185,40 +205,49 @@ async function handleSubmit(event) {
             updatePreference("max_distance_km", event.target.value)
           }
         >
-          <option value="">No Preference</option>
+          <option value="">
+            {t("preferences.noPreference")}
+          </option>
           <option value="1">1 km</option>
           <option value="3">3 km</option>
           <option value="5">5 km</option>
         </select>
 
-        <h3>Amenities</h3>
-        <p>
-          Required means the café must have the feature.
-          Preferred means you would like it, but it is not mandatory.
-        </p>
+        <h3>{t("preferences.amenities")}</h3>
+
+        <p>{t("preferences.amenitiesDescription")}</p>
 
         {amenities.map((amenity) => (
-          <div key={amenity.key} style={{ marginBottom: "16px" }}>
-            <label htmlFor={amenity.key}>
-              {amenity.label}:{" "}
+          <div key={amenity} style={{ marginBottom: "16px" }}>
+            <label htmlFor={amenity}>
+              {t(`amenityFilter.options.${amenity}`)}:{" "}
             </label>
 
             <select
-              id={amenity.key}
-              value={preferences.amenities[amenity.key]}
+              id={amenity}
+              value={preferences.amenities[amenity]}
               onChange={(event) =>
-                updateAmenity(amenity.key, event.target.value)
+                updateAmenity(amenity, event.target.value)
               }
             >
-              <option value="no_preference">No Preference</option>
-              <option value="preferred">Preferred</option>
-              <option value="required">Required</option>
+              <option value="no_preference">
+                {t("preferences.noPreference")}
+              </option>
+              <option value="preferred">
+                {t("preferences.preferred")}
+              </option>
+              <option value="required">
+                {t("preferences.required")}
+              </option>
             </select>
           </div>
         ))}
 
-        <h3>Food Category</h3>
-        <label htmlFor="food">Preferred food category: </label>
+        <h3>{t("preferences.foodCategory")}</h3>
+
+        <label htmlFor="food">
+          {t("preferences.preferredFoodCategory")}
+        </label>
 
         <select
           id="food"
@@ -230,20 +259,26 @@ async function handleSubmit(event) {
             )
           }
         >
-          <option value="">No Preference</option>
+          <option value="">
+            {t("preferences.noPreference")}
+          </option>
 
           {foodCategories.map((category) => (
             <option key={category.id} value={category.id}>
-              {category.name}
+              {t(`preferences.foodCategories.${category.key}`)}
             </option>
           ))}
         </select>
 
         <div style={{ marginTop: "24px" }}>
-          <button type="submit">Save Preferences</button>
+          <button type="submit">
+            {t("preferences.save")}
+          </button>
         </div>
 
-        {message && <p role="status">{message}</p>}
+        {message && (
+          <p role="status">{t("preferences.success")}</p>
+        )}
       </form>
     </main>
   );
