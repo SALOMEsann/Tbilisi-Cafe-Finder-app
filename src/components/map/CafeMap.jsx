@@ -4,8 +4,9 @@ import {
   MapContainer,
   TileLayer,
   Marker,
+  LayersControl,
 } from "react-leaflet";
-
+import { useTranslation } from "react-i18next";
 import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
@@ -13,14 +14,16 @@ import "./CafeMap.css";
 import { cafeMarkerIcon } from "./leafletIcons.js";
 
 const TBILISI_CENTER = [41.7151, 44.8271];
+const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
   searchTerm = "",
 }) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(false);
   const [cafes, setCafes] = useState([]);
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function CafeMap({
 
     async function loadData() {
       setLoading(true);
-      setError(null);
+      setError(false);
 
       try {
         const loadedCafes = await getCafes(
@@ -45,7 +48,7 @@ export default function CafeMap({
         }
       } catch {
         if (active) {
-          setError("Map data could not be loaded.");
+          setError(true);
         }
       } finally {
         if (active) {
@@ -60,14 +63,6 @@ export default function CafeMap({
       active = false;
     };
   }, [selectedAmenities, selectedNeighborhood]);
-
-  if (loading) {
-    return <p role="status">Loading map...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
 
   const validCafes = cafes.filter(
     (cafe) =>
@@ -89,20 +84,72 @@ export default function CafeMap({
   });
 
   return (
-    <div className="map-content">
+    <div className="map-wrapper">
+      {loading && (
+        <p role="status">{t("mapControls.loading")}</p>
+      )}
+
+      {error && (
+        <p role="alert">
+          {t("mapControls.error")}{" "}
+          {t("mapControls.showingPrevious")}
+        </p>
+      )}
+
       <MapContainer
         center={TBILISI_CENTER}
         zoom={13}
         className="cafe-map"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <LayersControl position="topright">
+          <LayersControl.BaseLayer
+            checked
+            name={t("mapControls.styles.standard")}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+
+          <LayersControl.BaseLayer
+            name={t("mapControls.styles.humanitarian")}
+          >
+            <TileLayer
+              attribution="&copy; OpenStreetMap contributors, Humanitarian OpenStreetMap Team"
+              url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
+
+          {MAPTILER_KEY && (
+            <LayersControl.BaseLayer
+              name={t("mapControls.styles.satellite")}
+            >
+              <TileLayer
+                url={`https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`}
+                attribution='&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a>'
+                tileSize={512}
+                zoomOffset={-1}
+                maxZoom={20}
+              />
+            </LayersControl.BaseLayer>
+          )}
+
+          <LayersControl.BaseLayer
+            name={t("mapControls.styles.terrain")}
+          >
+            <TileLayer
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+              attribution='Map data: &copy; OpenStreetMap contributors | Map style: &copy; OpenTopoMap'
+              maxNativeZoom={17}
+              maxZoom={19}
+            />
+          </LayersControl.BaseLayer>
+        </LayersControl>
 
         {filteredCafes.map((cafe) => (
           <Marker
-            key={cafe.id}
+            key={cafe.id ?? cafe.cafe_id}
             position={[cafe.latitude, cafe.longitude]}
             icon={cafeMarkerIcon}
           />
@@ -115,7 +162,7 @@ export default function CafeMap({
             filteredCafes.map((cafe) => (
               <article
                 className="map-cafe-card"
-                key={cafe.id}
+                key={cafe.id ?? cafe.cafe_id}
               >
                 <img
                   src={cafe.image_url || "/cafe-image.jpg"}
@@ -123,10 +170,7 @@ export default function CafeMap({
                 />
 
                 <h2>{cafe.name}</h2>
-
-                <p>
-                  Location: {cafe.neighborhood}
-                </p>
+                <p>Location: {cafe.neighborhood}</p>
 
                 <p className="map-rating">
                   ★★★★★ {cafe.average_rating ?? "No rating yet"}
@@ -134,6 +178,7 @@ export default function CafeMap({
 
                 <Link
                   to="/cafe-details"
+                  state={{ cafe }}
                   className="details-button"
                 >
                   See details

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const initialPreferences = {
   max_price_level: "",
@@ -37,14 +38,18 @@ const amenities = [
 ];
 
 const foodCategories = [
-  { id: 1, name: "Georgian" },
-  { id: 2, name: "Asian" },
-  { id: 3, name: "Mexican" },
-  { id: 4, name: "Italian" },
+  { id: 1, key: "georgian" },
+  { id: 2, key: "asian" },
+  { id: 3, key: "mexican" },
+  { id: 4, key: "italian" },
 ];
 
 function Preference() {
-  const [preferences, setPreferences] = useState(initialPreferences);
+  const { t } = useTranslation();
+
+  const [preferences, setPreferences] = useState(
+    initialPreferences
+  );
   const [message, setMessage] = useState("");
 
   function updatePreference(field, value) {
@@ -74,24 +79,55 @@ function Preference() {
     console.log("Selected preferences:", preferences);
 
     setMessage(
-      "Preferences selected. Saving will be connected when the API is ready."
+      t(
+        "preferences.success",
+        "Preferences selected. Saving will be connected when the API is ready."
+      )
+    );
+  }
+
+  function preferenceOptions() {
+    return (
+      <>
+        <option value="no_preference">
+          {t("preferences.noPreference", "No preference")}
+        </option>
+
+        <option value="preferred">
+          {t("preferences.preferred", "Preferred")}
+        </option>
+
+        <option value="required">
+          {t("preferences.required", "Required")}
+        </option>
+      </>
     );
   }
 
   return (
     <main className="preferences-page">
-      <h1 className="preferences-title">my preferences</h1>
+      <h1 className="preferences-title">
+        {t("preferences.title", "My preferences")}
+      </h1>
 
-      <form className="preferences-form" onSubmit={handleSubmit}>
+      <form
+        className="preferences-form"
+        onSubmit={handleSubmit}
+      >
         <div className="preferences-grid">
-          {/* Left column */}
           <div className="preferences-column">
             <div className="preference-item">
-              <img src="/icons/location-icon.png" alt="" />
+              <img
+                src="/icons/location-icon.png"
+                alt=""
+              />
 
               <div>
                 <label htmlFor="distance">
-                  My preferred location
+                  {t(
+                    "preferences.location",
+                    "My preferred location"
+                  )}
                 </label>
 
                 <select
@@ -104,7 +140,12 @@ function Preference() {
                     )
                   }
                 >
-                  <option value="">No preference</option>
+                  <option value="">
+                    {t(
+                      "preferences.noPreference",
+                      "No preference"
+                    )}
+                  </option>
                   <option value="1">Within 1 km</option>
                   <option value="3">Within 3 km</option>
                   <option value="5">Within 5 km</option>
@@ -113,11 +154,17 @@ function Preference() {
             </div>
 
             <div className="preference-item">
-              <img src="/icons/money-icon.png" alt="" />
+              <img
+                src="/icons/money-icon.png"
+                alt=""
+              />
 
               <div>
                 <label htmlFor="price">
-                  My preferred price range
+                  {t(
+                    "preferences.priceRange",
+                    "My preferred price range"
+                  )}
                 </label>
 
                 <select
@@ -130,49 +177,82 @@ function Preference() {
                     )
                   }
                 >
-                  <option value="">No preference</option>
-                  <option value="1">$ - Affordable</option>
-                  <option value="2">$$ - Moderate</option>
-                  <option value="3">$$$ - Expensive</option>
+                  <option value="">
+                    {t(
+                      "preferences.noPreference",
+                      "No preference"
+                    )}
+                  </option>
+                  <option value="1">
+                    {t(
+                      "preferences.affordable",
+                      "$ - Affordable"
+                    )}
+                  </option>
+                  <option value="2">
+                    {t(
+                      "preferences.moderate",
+                      "$$ - Moderate"
+                    )}
+                  </option>
+                  <option value="3">
+                    {t(
+                      "preferences.expensive",
+                      "$$$ - Expensive"
+                    )}
+                  </option>
                 </select>
               </div>
             </div>
 
             <div className="preference-item">
-              <img src="/icons/wifi-icon.png" alt="" />
+              <img
+                src="/icons/wifi-icon.png"
+                alt=""
+              />
 
               <div>
                 <label htmlFor="wifi">
-                  Wi-Fi accessibility
+                  {t(
+                    "preferences.wifi",
+                    "Wi-Fi accessibility"
+                  )}
                 </label>
 
                 <select
                   id="wifi"
                   value={preferences.amenities.wifi}
                   onChange={(event) =>
-                    updateAmenity("wifi", event.target.value)
+                    updateAmenity(
+                      "wifi",
+                      event.target.value
+                    )
                   }
                 >
-                  <option value="no_preference">
-                    No preference
-                  </option>
-                  <option value="preferred">Preferred</option>
-                  <option value="required">Required</option>
+                  {preferenceOptions()}
                 </select>
               </div>
             </div>
 
             <div className="preference-item">
-              <img src="/icons/food-icon.png" alt="" />
+              <img
+                src="/icons/food-icon.png"
+                alt=""
+              />
 
               <div>
                 <label htmlFor="food">
-                  Preferred food category
+                  {t(
+                    "preferences.preferredFoodCategory",
+                    "Preferred food category"
+                  )}
                 </label>
 
                 <select
                   id="food"
-                  value={preferences.preferred_food_category_id}
+                  value={
+                    preferences.preferred_food_category_id
+                  }
                   onChange={(event) =>
                     updatePreference(
                       "preferred_food_category_id",
@@ -180,11 +260,22 @@ function Preference() {
                     )
                   }
                 >
-                  <option value="">No preference</option>
+                  <option value="">
+                    {t(
+                      "preferences.noPreference",
+                      "No preference"
+                    )}
+                  </option>
 
                   {foodCategories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
+                    <option
+                      key={category.id}
+                      value={category.id}
+                    >
+                      {t(
+                        `preferences.foodCategories.${category.key}`,
+                        category.key
+                      )}
                     </option>
                   ))}
                 </select>
@@ -192,10 +283,12 @@ function Preference() {
             </div>
           </div>
 
-          {/* Right column */}
           <div className="preferences-column">
             {amenities.map((amenity) => (
-              <div className="preference-item" key={amenity.key}>
+              <div
+                className="preference-item"
+                key={amenity.key}
+              >
                 <img
                   src={`/icons/${amenity.icon}`}
                   alt=""
@@ -203,12 +296,17 @@ function Preference() {
 
                 <div>
                   <label htmlFor={amenity.key}>
-                    {amenity.label}
+                    {t(
+                      `amenityFilter.options.${amenity.key}`,
+                      amenity.label
+                    )}
                   </label>
 
                   <select
                     id={amenity.key}
-                    value={preferences.amenities[amenity.key]}
+                    value={
+                      preferences.amenities[amenity.key]
+                    }
                     onChange={(event) =>
                       updateAmenity(
                         amenity.key,
@@ -216,11 +314,7 @@ function Preference() {
                       )
                     }
                   >
-                    <option value="no_preference">
-                      No preference
-                    </option>
-                    <option value="preferred">Preferred</option>
-                    <option value="required">Required</option>
+                    {preferenceOptions()}
                   </select>
                 </div>
               </div>
@@ -232,11 +326,17 @@ function Preference() {
           type="submit"
           className="save-preferences-button"
         >
-          Save preferences
+          {t(
+            "preferences.save",
+            "Save preferences"
+          )}
         </button>
 
         {message && (
-          <p className="preferences-message" role="status">
+          <p
+            className="preferences-message"
+            role="status"
+          >
             {message}
           </p>
         )}

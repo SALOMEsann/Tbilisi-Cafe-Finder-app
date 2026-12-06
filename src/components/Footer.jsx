@@ -1,6 +1,9 @@
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 
 function Footer() {
+  const { t } = useTranslation();
+
   return (
     <footer className="site-footer">
       <div className="footer-content">
@@ -13,20 +16,20 @@ function Footer() {
 
           <Link to="/about-us" className="footer-about-link">
 
-          <p>About us</p>
+          <p>{t("footer.about")}</p>
 
           </Link>
         </div>
 
         <div className="footer-contact">
-          <h2>Contact us</h2>
+          <h2>{t("footer.contact")}</h2>
           <p>☎ +995 555 555 555</p>
           <p>✉ TbilisiCafeFinder@gmail.com</p>
         </div>
       </div>
 
       <p className="copyright">
-        © 2026 Tbilisi Café Finder
+        {t("footer.copyright")}
       </p>
     </footer>
   );

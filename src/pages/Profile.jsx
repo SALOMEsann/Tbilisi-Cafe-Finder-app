@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 function Profile() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
@@ -13,7 +15,12 @@ function Profile() {
       const token = localStorage.getItem("authToken");
 
       if (!token) {
-        setError("Please log in to view your profile.");
+        setError(
+          t(
+            "profile.loginRequired",
+            "Please log in to view your profile."
+          )
+        );
         setLoading(false);
         return;
       }
@@ -35,14 +42,19 @@ function Profile() {
         const data = await response.json();
         setUser(data);
       } catch {
-        setError("Could not load your profile.");
+        setError(
+          t(
+            "profile.loadError",
+            "Could not load your profile."
+          )
+        );
       } finally {
         setLoading(false);
       }
     }
 
     loadProfile();
-  }, []);
+  }, [t]);
 
   function handleLogout() {
     localStorage.removeItem("authToken");
@@ -53,7 +65,9 @@ function Profile() {
   if (loading) {
     return (
       <main className="profile-page">
-        <p>Loading profile...</p>
+        <p>
+          {t("profile.loading", "Loading profile...")}
+        </p>
       </main>
     );
   }
@@ -78,19 +92,36 @@ function Profile() {
       <section className="profile-layout">
         <div className="profile-main">
           <div className="profile-left">
-            <div className="profile-avatar">{initials}</div>
+            <div className="profile-avatar">
+              {initials}
+            </div>
 
-            <button type="button" className="edit-profile-button">
-              Edit profile
+            <button
+              type="button"
+              className="edit-profile-button"
+            >
+              {t("profile.edit", "Edit profile")}
             </button>
 
             <div className="profile-actions">
-              <Link to="/preference" className="profile-outline-button">
-                My preferences
+              <Link
+                to="/preference"
+                className="profile-outline-button"
+              >
+                {t(
+                  "profile.preferences",
+                  "My preferences"
+                )}
               </Link>
 
-              <Link to="/favorites" className="profile-outline-button">
-                My favorites
+              <Link
+                to="/favorites"
+                className="profile-outline-button"
+              >
+                {t(
+                  "profile.favorites",
+                  "My favorites"
+                )}
               </Link>
             </div>
 
@@ -99,7 +130,7 @@ function Profile() {
               className="profile-logout-button"
               onClick={handleLogout}
             >
-              Log out
+              {t("profile.logout", "Log out")}
             </button>
           </div>
 
@@ -115,19 +146,27 @@ function Profile() {
 
             <p className="profile-detail">
               <span className="profile-icon">●</span>
-              Account: {user.is_active ? "Active" : "Inactive"}
+              {t("profile.account", "Account")}:{" "}
+              {user.is_active
+                ? t("profile.active", "Active")
+                : t("profile.inactive", "Inactive")}
             </p>
 
             <p className="profile-created">
-              Member since{" "}
-              {new Date(user.created_at).toLocaleDateString()}
+              {t("profile.memberSince", "Member since")}{" "}
+              {new Date(
+                user.created_at
+              ).toLocaleDateString()}
             </p>
           </div>
         </div>
 
-       <div className="profile-decoration">
-  <img src="/profile-pattern.jpg" alt="" />
-</div>
+        <div className="profile-decoration">
+          <img
+            src="/profile-pattern.jpg"
+            alt=""
+          />
+        </div>
       </section>
     </main>
   );

@@ -17,6 +17,7 @@ function DetailRow({ icon, label, children }) {
 function CafeDetails() {
   const location = useLocation();
   const cafe = location.state?.cafe;
+  const cafeId = cafe?.id ?? cafe?.cafe_id;
 
   const [isFavorite, setIsFavorite] = useState(() => {
     const savedFavorites = JSON.parse(
@@ -24,7 +25,8 @@ function CafeDetails() {
     );
 
     return savedFavorites.some(
-      (favoriteCafe) => favoriteCafe.id === cafe?.id
+      (favoriteCafe) =>
+        (favoriteCafe.id ?? favoriteCafe.cafe_id) === cafeId
     );
   });
 
@@ -34,12 +36,14 @@ function CafeDetails() {
     );
 
     const alreadyFavorite = savedFavorites.some(
-      (favoriteCafe) => favoriteCafe.id === cafe.id
+      (favoriteCafe) =>
+        (favoriteCafe.id ?? favoriteCafe.cafe_id) === cafeId
     );
 
     const updatedFavorites = alreadyFavorite
       ? savedFavorites.filter(
-          (favoriteCafe) => favoriteCafe.id !== cafe.id
+          (favoriteCafe) =>
+            (favoriteCafe.id ?? favoriteCafe.cafe_id) !== cafeId
         )
       : [...savedFavorites, cafe];
 

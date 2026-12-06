@@ -4,10 +4,14 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
-  const location = useLocation();
+  useLocation();
+
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const isLoggedIn = Boolean(
     localStorage.getItem("authToken")
@@ -32,13 +36,13 @@ function Navbar() {
       <ul>
         <li>
           <NavLink to="/cafe" className={navLinkClass}>
-            Browse Cafés
+            {t("nav.browse")}
           </NavLink>
         </li>
 
         <li>
           <NavLink to="/map" className={navLinkClass}>
-            Map
+            {t("nav.map")}
           </NavLink>
         </li>
 
@@ -46,13 +50,13 @@ function Navbar() {
           <>
             <li>
               <NavLink to="/login" className={navLinkClass}>
-                Log in
+                {t("nav.login")}
               </NavLink>
             </li>
 
             <li>
               <NavLink to="/register" className={navLinkClass}>
-                Sign up
+                {t("nav.register")}
               </NavLink>
             </li>
           </>
@@ -62,7 +66,7 @@ function Navbar() {
           <>
             <li>
               <NavLink to="/profile" className={navLinkClass}>
-                Profile
+                {t("nav.profile")}
               </NavLink>
             </li>
 
@@ -72,12 +76,14 @@ function Navbar() {
                 className="nav-link nav-logout-button"
                 onClick={handleLogout}
               >
-                Log out
+                {t("nav.logout", "Log out")}
               </button>
             </li>
           </>
         )}
       </ul>
+
+      <LanguageSwitcher />
     </nav>
   );
 }
