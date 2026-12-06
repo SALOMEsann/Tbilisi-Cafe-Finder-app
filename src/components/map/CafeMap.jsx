@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+} from "react-leaflet";
+
 import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
@@ -12,12 +17,11 @@ const TBILISI_CENTER = [41.7151, 44.8271];
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
+  searchTerm = "",
 }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cafes, setCafes] = useState([]);
-  const [searchInput, setSearchInput] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -25,8 +29,12 @@ export default function CafeMap({
     async function loadData() {
       setLoading(true);
       setError(null);
+
       try {
-        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood);
+        const loadedCafes = await getCafes(
+          selectedAmenities,
+          selectedNeighborhood
+        );
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error("Invalid café data");
@@ -80,30 +88,8 @@ export default function CafeMap({
     return searchableText.includes(searchTerm.toLowerCase());
   });
 
-  function handleSearch(event) {
-    event.preventDefault();
-    setSearchTerm(searchInput);
-  }
-
   return (
     <div className="map-content">
-      <form className="map-search-row" onSubmit={handleSearch}>
-        <input
-          className="map-search"
-          type="search"
-          placeholder="Search for location"
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-
-        <button className="map-search-button" type="submit" aria-label="Search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="6" />
-            <line x1="15" y1="15" x2="21" y2="21" />
-          </svg>
-        </button>
-      </form>
-
       <MapContainer
         center={TBILISI_CENTER}
         zoom={13}
@@ -124,29 +110,41 @@ export default function CafeMap({
       </MapContainer>
 
       {searchTerm.trim() !== "" && (
-  <section className="map-cafe-list">
-    {filteredCafes.length > 0 ? (
-      filteredCafes.map((cafe) => (
-        <article className="map-cafe-card" key={cafe.id}>
-          <img src="/cafe-image.jpg" alt={cafe.name} />
+        <section className="map-cafe-list">
+          {filteredCafes.length > 0 ? (
+            filteredCafes.map((cafe) => (
+              <article
+                className="map-cafe-card"
+                key={cafe.id}
+              >
+                <img
+                  src={cafe.image_url || "/cafe-image.jpg"}
+                  alt={cafe.name}
+                />
 
-          <h2>{cafe.name}</h2>
-          <p>Location: {cafe.neighborhood}</p>
+                <h2>{cafe.name}</h2>
 
-          <p className="map-rating">
-            ★★★★★ {cafe.average_rating ?? "No rating yet"}
-          </p>
+                <p>
+                  Location: {cafe.neighborhood}
+                </p>
 
-          <Link to="/cafe-details" className="details-button">
-            See details
-          </Link>
-        </article>
-      ))
-    ) : (
-      <p>No cafés found in that neighborhood.</p>
-    )}
-  </section>
-)}
+                <p className="map-rating">
+                  ★★★★★ {cafe.average_rating ?? "No rating yet"}
+                </p>
+
+                <Link
+                  to="/cafe-details"
+                  className="details-button"
+                >
+                  See details
+                </Link>
+              </article>
+            ))
+          ) : (
+            <p>No cafés found in that neighborhood.</p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

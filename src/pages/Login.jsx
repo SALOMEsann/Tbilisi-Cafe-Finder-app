@@ -1,11 +1,47 @@
-import { Link } from "react-router";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { loginUser } from "../services/authService";
 
 function Login() {
-  function handleSubmit(event) {
-    event.preventDefault();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-    // Backend login will be connected later.
-    console.log("Login submitted");
+
+  const isLoggedIn = Boolean(localStorage.getItem("authToken"));
+
+if (isLoggedIn) {
+  return (
+    <main className="auth-message-page">
+      <section className="auth-message-card">
+        <h1>You are already logged in</h1>
+        <p>You are currently signed in to your account.</p>
+
+        <Link to="/profile" className="auth-profile-button">
+          Go to profile
+        </Link>
+      </section>
+    </main>
+  );
+}
+  
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+
+    try {
+      const data = await loginUser({ email, password });
+
+      localStorage.setItem("authToken", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      navigate("/profile");
+
+    } catch (error) {
+      setError(error.message);
+    }
   }
 
   return (
@@ -14,16 +50,20 @@ function Login() {
         <input
           type="email"
           placeholder="Enter email address"
-          aria-label="Email address"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           required
         />
 
         <input
           type="password"
           placeholder="Enter password"
-          aria-label="Password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
           required
         />
+
+        {error && <p role="alert">{error}</p>}
 
         <button type="submit" className="login-button">
           Log in

@@ -15,7 +15,10 @@ function Home() {
         <div className="featured-grid">
           {topCafes.map((cafe) => (
             <article className="featured-card" key={cafe.id}>
-              <img src="/cafe-image.jpg" alt={cafe.name} />
+              <img
+  src={cafe.image_url || "/cafe-image.jpg"}
+  alt={cafe.name}
+/>
 
               <div className="featured-card-content">
                 
@@ -34,7 +37,11 @@ function Home() {
       )}
     </p>
 
-                <Link to="/cafe-details" className="details-button">
+                <Link
+  to={`/cafe-details/${cafe.id}`}
+  state={{ cafe }}
+  className="details-button"
+>
                   See details
                 </Link>
               </div>

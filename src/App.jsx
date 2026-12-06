@@ -15,6 +15,7 @@ import Preference from "./pages/Preference";
 import Profile from "./pages/Profile";
 import MapPage from "./pages/Map";
 import AboutUs from "./pages/AboutUs";
+import Reviews from "./pages/Reviews";
 
 function App() {
   return (
@@ -25,7 +26,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/cafe" element={<Cafe />} />
-        <Route path="/cafe-details" element={<CafeDetails />} />
+        <Route path="/cafe-details/:id" element={<CafeDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/favorites" element={<Favorites />} />
@@ -33,6 +34,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/about-us" element={<AboutUs />} />
+        <Route path="/reviews" element={<Reviews />} />
       </Routes>
 
       <Footer />

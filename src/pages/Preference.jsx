@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 const initialPreferences = {
@@ -15,11 +14,26 @@ const initialPreferences = {
 };
 
 const amenities = [
-  { key: "wifi", label: "Wi-Fi" },
-  { key: "quiet", label: "Quiet Atmosphere" },
-  { key: "laptop_friendly", label: "Laptop Friendly" },
-  { key: "outdoor_seating", label: "Outdoor Seating" },
-  { key: "pet_friendly", label: "Pet Friendly" },
+  {
+    key: "outdoor_seating",
+    label: "Outdoor seating",
+    icon: "food-icon.png",
+  },
+  {
+    key: "pet_friendly",
+    label: "Pet-friendly",
+    icon: "pet-icon.png",
+  },
+  {
+    key: "quiet",
+    label: "Noise level",
+    icon: "noise-icon.png",
+  },
+  {
+    key: "laptop_friendly",
+    label: "Laptop & outlet accessibility",
+    icon: "laptop-icon.png",
+  },
 ];
 
 const foodCategories = [
@@ -38,6 +52,7 @@ function Preference() {
       ...previous,
       [field]: value,
     }));
+
     setMessage("");
   }
 
@@ -49,112 +64,182 @@ function Preference() {
         [amenity]: value,
       },
     }));
+
     setMessage("");
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    // Temporary: Django API is not connected yet.
     console.log("Selected preferences:", preferences);
 
     setMessage(
-      "Preferences captured! Backend saving is not connected yet."
+      "Preferences selected. Saving will be connected when the API is ready."
     );
   }
 
   return (
-    <main className="page-content">
-      <h2>Your Café Preferences</h2>
+    <main className="preferences-page">
+      <h1 className="preferences-title">my preferences</h1>
 
-      <p>
-        Choose what matters most to you when looking for a café in Tbilisi.
-      </p>
+      <form className="preferences-form" onSubmit={handleSubmit}>
+        <div className="preferences-grid">
+          {/* Left column */}
+          <div className="preferences-column">
+            <div className="preference-item">
+              <img src="/icons/location-icon.png" alt="" />
 
-      <form onSubmit={handleSubmit}>
-        <h3>Price Range</h3>
-        <label htmlFor="price">Maximum preferred price: </label>
-        <select
-          id="price"
-          value={preferences.max_price_level}
-          onChange={(event) =>
-            updatePreference("max_price_level", event.target.value)
-          }
-        >
-          <option value="">No Preference</option>
-          <option value="1">$ - Affordable</option>
-          <option value="2">$$ - Moderate</option>
-          <option value="3">$$$ - Expensive</option>
-        </select>
+              <div>
+                <label htmlFor="distance">
+                  My preferred location
+                </label>
 
-        <h3>Distance</h3>
-        <label htmlFor="distance">Maximum distance: </label>
-        <select
-          id="distance"
-          value={preferences.max_distance_km}
-          onChange={(event) =>
-            updatePreference("max_distance_km", event.target.value)
-          }
-        >
-          <option value="">No Preference</option>
-          <option value="1">1 km</option>
-          <option value="3">3 km</option>
-          <option value="5">5 km</option>
-        </select>
+                <select
+                  id="distance"
+                  value={preferences.max_distance_km}
+                  onChange={(event) =>
+                    updatePreference(
+                      "max_distance_km",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">No preference</option>
+                  <option value="1">Within 1 km</option>
+                  <option value="3">Within 3 km</option>
+                  <option value="5">Within 5 km</option>
+                </select>
+              </div>
+            </div>
 
-        <h3>Amenities</h3>
-        <p>
-          Required means the café must have the feature.
-          Preferred means you would like it, but it is not mandatory.
-        </p>
+            <div className="preference-item">
+              <img src="/icons/money-icon.png" alt="" />
 
-        {amenities.map((amenity) => (
-          <div key={amenity.key} style={{ marginBottom: "16px" }}>
-            <label htmlFor={amenity.key}>
-              {amenity.label}:{" "}
-            </label>
+              <div>
+                <label htmlFor="price">
+                  My preferred price range
+                </label>
 
-            <select
-              id={amenity.key}
-              value={preferences.amenities[amenity.key]}
-              onChange={(event) =>
-                updateAmenity(amenity.key, event.target.value)
-              }
-            >
-              <option value="no_preference">No Preference</option>
-              <option value="preferred">Preferred</option>
-              <option value="required">Required</option>
-            </select>
+                <select
+                  id="price"
+                  value={preferences.max_price_level}
+                  onChange={(event) =>
+                    updatePreference(
+                      "max_price_level",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">No preference</option>
+                  <option value="1">$ - Affordable</option>
+                  <option value="2">$$ - Moderate</option>
+                  <option value="3">$$$ - Expensive</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="preference-item">
+              <img src="/icons/wifi-icon.png" alt="" />
+
+              <div>
+                <label htmlFor="wifi">
+                  Wi-Fi accessibility
+                </label>
+
+                <select
+                  id="wifi"
+                  value={preferences.amenities.wifi}
+                  onChange={(event) =>
+                    updateAmenity("wifi", event.target.value)
+                  }
+                >
+                  <option value="no_preference">
+                    No preference
+                  </option>
+                  <option value="preferred">Preferred</option>
+                  <option value="required">Required</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="preference-item">
+              <img src="/icons/food-icon.png" alt="" />
+
+              <div>
+                <label htmlFor="food">
+                  Preferred food category
+                </label>
+
+                <select
+                  id="food"
+                  value={preferences.preferred_food_category_id}
+                  onChange={(event) =>
+                    updatePreference(
+                      "preferred_food_category_id",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">No preference</option>
+
+                  {foodCategories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
-        ))}
 
-        <h3>Food Category</h3>
-        <label htmlFor="food">Preferred food category: </label>
+          {/* Right column */}
+          <div className="preferences-column">
+            {amenities.map((amenity) => (
+              <div className="preference-item" key={amenity.key}>
+                <img
+                  src={`/icons/${amenity.icon}`}
+                  alt=""
+                />
 
-        <select
-          id="food"
-          value={preferences.preferred_food_category_id}
-          onChange={(event) =>
-            updatePreference(
-              "preferred_food_category_id",
-              event.target.value
-            )
-          }
-        >
-          <option value="">No Preference</option>
+                <div>
+                  <label htmlFor={amenity.key}>
+                    {amenity.label}
+                  </label>
 
-          {foodCategories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-
-        <div style={{ marginTop: "24px" }}>
-          <button type="submit">Save Preferences</button>
+                  <select
+                    id={amenity.key}
+                    value={preferences.amenities[amenity.key]}
+                    onChange={(event) =>
+                      updateAmenity(
+                        amenity.key,
+                        event.target.value
+                      )
+                    }
+                  >
+                    <option value="no_preference">
+                      No preference
+                    </option>
+                    <option value="preferred">Preferred</option>
+                    <option value="required">Required</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {message && <p role="status">{message}</p>}
+        <button
+          type="submit"
+          className="save-preferences-button"
+        >
+          Save preferences
+        </button>
+
+        {message && (
+          <p className="preferences-message" role="status">
+            {message}
+          </p>
+        )}
       </form>
     </main>
   );

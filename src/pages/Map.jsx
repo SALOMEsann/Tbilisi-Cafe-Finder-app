@@ -14,6 +14,9 @@ function MapPage() {
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [neighborhoodError, setNeighborhoodError] = useState(null);
 
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
   useEffect(() => {
     let active = true;
 
@@ -38,6 +41,11 @@ function MapPage() {
     };
   }, []);
 
+  function handleSearch(event) {
+    event.preventDefault();
+    setSearchTerm(searchInput);
+  }
+
   return (
     <main className="page-content map-page">
       <h1>Explore Cafés in Tbilisi</h1>
@@ -45,6 +53,27 @@ function MapPage() {
       <p>
         Discover cafés around Tbilisi using our interactive map.
       </p>
+
+      <form className="map-search-row" onSubmit={handleSearch}>
+        <input
+          className="map-search"
+          type="search"
+          placeholder="Search for location"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+        />
+
+        <button
+          className="map-search-button"
+          type="submit"
+          aria-label="Search"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="6" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+          </svg>
+        </button>
+      </form>
 
       <NeighborhoodFilter
         neighborhoods={neighborhoods}
@@ -64,6 +93,7 @@ function MapPage() {
       <CafeMap
         selectedAmenities={selectedAmenities}
         selectedNeighborhood={selectedNeighborhood}
+        searchTerm={searchTerm}
       />
     </main>
   );
