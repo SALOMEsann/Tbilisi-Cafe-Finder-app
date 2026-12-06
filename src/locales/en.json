@@ -12,12 +12,15 @@
         "map": "Map",
         "login": "Log in",
         "register": "Sign up",
-        "profile": "Profile"
+        "profile": "Profile",
+        "logout": "Log out"
     },
     "home": {
         "welcome": "Welcome to Tbilisi Café Finder",
         "description": "Find cafés in Tbilisi that match your preferences.",
-        "browseButton": "Browse Cafés"
+        "browseButton": "Browse Cafés",
+        "topPicks": "Top Picks",
+        "details": "See details"
     },
     "cafe": {
         "title": "Browse Cafés in Tbilisi",
@@ -28,7 +31,13 @@
         "noResults": "No cafés match your selected filters.",
         "priceLevel": "Price level: {{level}}",
         "amenities": "Amenities",
-        "neighborhoodError": "Could not load neighborhoods."
+        "neighborhoodError": "Could not load neighborhoods.",
+        "location": "Location",
+        "noRating": "No rating yet",
+        "details": "See details",
+        "searchPlaceholder": "Search by name or location",
+        "searchAriaLabel": "Search cafés",
+        "preferencesButton": "Filter by preferences"
     },
     "amenityFilter": {
         "title": "Filter by amenities",
@@ -62,7 +71,9 @@
     "map": {
         "title": "Explore Cafés in Tbilisi",
         "description": "Discover cafés around Tbilisi using our interactive map.",
-        "neighborhoodError": "Could not load neighborhoods."
+        "neighborhoodError": "Could not load neighborhoods.",
+        "searchPlaceholder": "Search by café or location",
+        "searchAriaLabel": "Search cafés"
     },
     "mapControls": {
         "loading": "Updating café markers...",
@@ -76,16 +87,45 @@
         }
     },
     "login": {
-        "title": "Login page",
-        "description": "Log in to manage your cafés and preferences."
+        "title": "Log in",
+        "description": "Log in to manage your cafés and preferences.",
+        "emailPlaceholder": "Enter email address",
+        "passwordPlaceholder": "Enter password",
+        "submit": "Log in",
+        "signup": "Sign up",
+        "forgotPassword": "Forgot password?",
+        "alreadyLoggedIn": "You are already logged in",
+        "signedInMessage": "You are currently signed in to your account.",
+        "goToProfile": "Go to profile"
     },
     "register": {
-        "title": "Create Your Account",
-        "description": "Register to discover cafés and save your preferences."
+        "title": "Sign up",
+        "description": "Create an account to discover cafés and save your preferences.",
+        "fullNamePlaceholder": "Enter full name",
+        "emailPlaceholder": "Enter email address",
+        "passwordPlaceholder": "Enter password",
+        "repeatPasswordPlaceholder": "Repeat password",
+        "submit": "Sign up",
+        "login": "Log in",
+        "passwordMismatch": "Passwords do not match.",
+        "alreadyLoggedIn": "You are already logged in",
+        "signedInMessage": "You cannot create another account while signed in.",
+        "goToProfile": "Go to profile"
     },
     "profile": {
         "title": "Your Profile",
-        "description": "Manage your account, saved cafés, and preferences."
+        "description": "Manage your account, saved cafés, and preferences.",
+        "loginRequired": "Please log in to view your profile.",
+        "loadError": "Could not load your profile.",
+        "loading": "Loading profile...",
+        "edit": "Edit profile",
+        "preferences": "My preferences",
+        "favorites": "My favorites",
+        "logout": "Log out",
+        "account": "Account",
+        "active": "Active",
+        "inactive": "Inactive",
+        "memberSince": "Member since"
     },
     "favorites": {
         "title": "Your Favorite Cafés",
@@ -93,7 +133,20 @@
     },
     "cafeDetails": {
         "title": "Café Details",
-        "description": "Explore café information, amenities, and reviews."
+        "description": "Explore café information, amenities, and reviews.",
+        "notFound": "Café not found",
+        "back": "Back to browsing",
+        "location": "Location",
+        "address": "Address",
+        "openingHours": "Opening hours",
+        "rating": "Rating",
+        "noRating": "No ratings yet",
+        "amenities": "Amenities:",
+        "reviews": "Reviews",
+        "viewReviews": "View reviews",
+        "priceLevel": "Price level",
+        "addFavorite": "Add café to favorites",
+        "removeFavorite": "Remove café from favorites"
     },
     "preferences": {
         "title": "Your Café Preferences",
@@ -119,11 +172,42 @@
             "italian": "Italian"
         },
         "save": "Save Preferences",
-        "success": "Preferences captured! Backend saving is not connected yet."
+        "success": "Preferences captured! Backend saving is not connected yet.",
+        "location": "My preferred location",
+        "withinKm": "Within {{count}} km",
+        "wifi": "Wi-Fi accessibility",
+        "neighborhoodError": "Could not load neighborhoods.",
+        "getRecommendations": "Get recommendations",
+        "recommendationError": "Could not load recommendations."
+    },
+
+    "recommendations": {
+        "title": "Recommended Cafés",
+        "loading": "Loading recommendations...",
+        "error": "Could not load recommendations.",
+        "noResults": "No cafés match your selected preferences.",
+        "match": "{{percentage}}% match",
+        "noScore": "No personalized score available",
+        "details": "See details"
     },
     "footer": {
         "about": "About us",
         "contact": "Contact us",
-        "copyright": "© 2026 Tbilisi Café Finder"
+        "copyright": "© 2026 Tbilisi Café Finder",
+        "phone": "+995 555 555 555",
+        "email": "TbilisiCafeFinder@gmail.com"
+    },
+
+    "about": {
+        "title": "About Us",
+        "intro": "Tbilisi Café Finder helps you discover cafés in Tbilisi that match your preferences, location, budget, and lifestyle.",
+        "discoverTitle": "Discover",
+        "discoverText": "Explore cafés throughout Tbilisi and find places that suit you.",
+        "personalizeTitle": "Personalize",
+        "personalizeText": "Choose your preferred price range, distance, atmosphere, and café features.",
+        "saveTitle": "Save",
+        "saveText": "Keep your favourite cafés in one place and return to them later.",
+        "purposeTitle": "Our purpose",
+        "purposeText": "Our goal is to make finding a suitable café in Tbilisi easier, faster, and more personalized."
     }
 }

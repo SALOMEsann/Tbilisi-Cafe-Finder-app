@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
 
 function DetailRow({ icon, label, children }) {
   return (
@@ -14,8 +15,24 @@ function DetailRow({ icon, label, children }) {
   );
 }
 
+function getAmenityIcon(amenity) {
+  const value = amenity.toLowerCase();
+
+  if (value.includes("wifi")) return "wifi-icon.png";
+  if (value.includes("quiet") || value.includes("noise")) {
+    return "noise-icon.png";
+  }
+  if (value.includes("laptop")) return "laptop-icon.png";
+  if (value.includes("outdoor")) return "food-icon.png";
+  if (value.includes("pet")) return "pet-icon.png";
+
+  return "wifi-icon.png";
+}
+
 function CafeDetails() {
   const location = useLocation();
+  const { t } = useTranslation();
+
   const cafe = location.state?.cafe;
   const cafeId = cafe?.id ?? cafe?.cafe_id;
 
@@ -58,19 +75,26 @@ function CafeDetails() {
   if (!cafe) {
     return (
       <main className="cafe-details-page">
-        <h1>Café not found</h1>
+        <h1>{t("cafeDetails.notFound")}</h1>
 
         <Link to="/cafe" className="back-button">
-          Back to browsing
+          {t("cafeDetails.back")}
         </Link>
       </main>
     );
   }
 
+  const neighborhood = t(
+    `neighborhoodNames.${cafe.neighborhood}`,
+    {
+      defaultValue: cafe.neighborhood,
+    }
+  );
+
   return (
     <main className="cafe-details-page">
       <Link to="/cafe" className="back-button">
-        Back to browsing
+        {t("cafeDetails.back")}
       </Link>
 
       <section className="cafe-details-card">
@@ -86,32 +110,63 @@ function CafeDetails() {
 
           <DetailRow
             icon="location-icon.png"
-            label="Location: "
+            label={`${t("cafeDetails.location")}: `}
           >
-            {cafe.neighborhood}
+            {neighborhood}
           </DetailRow>
 
           <DetailRow
             icon="location-icon.png"
-            label="Address: "
+            label={`${t("cafeDetails.address")}: `}
           >
-            {cafe.address}
+            {cafe.address || "—"}
           </DetailRow>
 
           <DetailRow
             icon="time-icon.png"
-            label="Opening hours: "
+            label={`${t("cafeDetails.openingHours")}: `}
           >
-            {cafe.opening_hours}
+            {cafe.opening_hours || "—"}
           </DetailRow>
 
           <div className="detail-row">
             <span className="star-icon">★</span>
 
             <p>
-              <strong>Rating:</strong> No ratings yet
+              <strong>{t("cafeDetails.rating")}: </strong>
+
+              {cafe.average_rating == null ? (
+                t("cafeDetails.noRating")
+              ) : (
+                <>
+                  <span className="stars">★★★★★</span>{" "}
+                  {cafe.average_rating}
+                </>
+              )}
             </p>
           </div>
+
+          <section className="details-amenities">
+            <h3>{t("cafeDetails.amenities")}</h3>
+
+            <div className="amenities-grid">
+              {(cafe.amenities || []).map((amenity) => (
+                <div className="amenity-item" key={amenity}>
+                  <img
+                    src={`/icons/${getAmenityIcon(amenity)}`}
+                    alt=""
+                    className="amenity-icon"
+                  />
+
+                  <span>
+                    {t(`amenityFilter.options.${amenity}`, {
+                      defaultValue: amenity,
+                    })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
 
           <Link
             to="/reviews"
@@ -120,15 +175,15 @@ function CafeDetails() {
           >
             <DetailRow
               icon="reviews-icon.png"
-              label="Reviews: "
+              label={`${t("cafeDetails.reviews")}: `}
             >
-              View reviews
+              {t("cafeDetails.viewReviews")}
             </DetailRow>
           </Link>
 
           <DetailRow
             icon="money-icon.png"
-            label="Price level: "
+            label={`${t("cafeDetails.priceLevel")}: `}
           >
             {cafe.price_level}
           </DetailRow>
@@ -139,7 +194,11 @@ function CafeDetails() {
               isFavorite ? "is-favorite" : ""
             }`}
             onClick={toggleFavorite}
-            aria-label="Favorite café"
+            aria-label={
+              isFavorite
+                ? t("cafeDetails.removeFavorite")
+                : t("cafeDetails.addFavorite")
+            }
           >
             {isFavorite ? "♥" : "♡"}
           </button>

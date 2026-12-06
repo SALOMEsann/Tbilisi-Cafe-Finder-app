@@ -99,18 +99,18 @@ function Cafe() {
 
       <div className="search-row">
         <input
-          className="cafe-search"
-          type="search"
-          placeholder="Search by name or location"
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
+  className="cafe-search"
+  type="search"
+  placeholder={t("cafe.searchPlaceholder")}
+  value={searchTerm}
+  onChange={(event) => setSearchTerm(event.target.value)}
+/>
 
-        <button
-          type="button"
-          className="search-button"
-          aria-label="Search cafés"
-        >
+<button
+  type="button"
+  className="search-button"
+  aria-label={t("cafe.searchAriaLabel")}
+>
           <svg viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7" />
             <line x1="16" y1="16" x2="21" y2="21" />
@@ -118,8 +118,8 @@ function Cafe() {
         </button>
 
         <button type="button" className="preferences-button">
-          Filter by preferences
-        </button>
+  {t("cafe.preferencesButton")}
+</button>
       </div>
 
       <NeighborhoodFilter
@@ -167,50 +167,34 @@ function Cafe() {
                   />
 
                   <div className="featured-card-content">
-                    <h2>{cafe.name}</h2>
+  <h2>{cafe.name}</h2>
 
-                    <p>
-                      {t(`neighborhoodNames.${cafe.neighborhood}`, {
-                        defaultValue: cafe.neighborhood,
-                      })}
-                    </p>
+  <p>
+    {t("cafe.location")}:{" "}
+    {t(`neighborhoodNames.${cafe.neighborhood}`, {
+      defaultValue: cafe.neighborhood,
+    })}
+  </p>
 
-                    <p>Location: {cafe.neighborhood}</p>
+  <p className="cafe-rating">
+    {cafe.average_rating == null
+      ? t("cafe.noRating")
+      : (
+        <>
+          <span className="stars">★★★★★</span>{" "}
+          {cafe.average_rating}
+        </>
+      )}
+  </p>
 
-                    <p className="cafe-rating">
-                      {cafe.average_rating == null ? (
-                        "No rating yet"
-                      ) : (
-                        <>
-                          <span className="stars">★★★★★</span>{" "}
-                          {cafe.average_rating}
-                        </>
-                      )}
-                    </p>
-
-                    <p>
-                      Price level:{" "}
-                      {t("cafe.priceLevel", {
-                        level: cafe.price_level,
-                      })}
-                    </p>
-
-                    <h4>{t("cafe.amenities")}</h4>
-
-                    <ul>
-                      {(cafe.amenities || []).map((amenity) => (
-                        <li key={amenity}>{amenity}</li>
-                      ))}
-                    </ul>
-
-                    <Link
-                      to={`/cafe-details/${cafe.id ?? cafe.cafe_id}`}
-                      state={{ cafe }}
-                      className="details-button"
-                    >
-                      See details
-                    </Link>
-                  </div>
+  <Link
+    to={`/cafe-details/${cafe.id ?? cafe.cafe_id}`}
+    state={{ cafe }}
+    className="details-button"
+  >
+    {t("cafe.details")}
+  </Link>
+</div>
                 </article>
               ))}
             </div>

@@ -1,52 +1,39 @@
-import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 
 function AboutUs() {
+  const { t } = useTranslation();
 
-    return (
-        <main className="about-page">
+  return (
+    <main className="about-page">
       <section className="about-intro">
-        <h1>About Us</h1>
+        <h1>{t("about.title")}</h1>
 
-        <p>
-          Tbilisi Café Finder helps you discover cafés in Tbilisi that match
-          your preferences, location, budget, and lifestyle.
-        </p>
+        <p>{t("about.intro")}</p>
       </section>
 
       <section className="about-features">
         <div className="about-card">
-          <h2>Discover</h2>
-          <p>
-            Explore cafés throughout Tbilisi and find places that suit you.
-          </p>
+          <h2>{t("about.discoverTitle")}</h2>
+          <p>{t("about.discoverText")}</p>
         </div>
 
         <div className="about-card">
-          <h2>Personalize</h2>
-          <p>
-            Choose your preferred price range, distance, atmosphere, and café
-            features.
-          </p>
+          <h2>{t("about.personalizeTitle")}</h2>
+          <p>{t("about.personalizeText")}</p>
         </div>
 
         <div className="about-card">
-          <h2>Save</h2>
-          <p>
-            Keep your favourite cafés in one place and return to them later.
-          </p>
+          <h2>{t("about.saveTitle")}</h2>
+          <p>{t("about.saveText")}</p>
         </div>
       </section>
 
       <section className="about-purpose">
-        <h2>Our purpose</h2>
-
-        <p>
-          Our goal is to make finding a suitable café in Tbilisi easier,
-          faster, and more personalized.
-        </p>
+        <h2>{t("about.purposeTitle")}</h2>
+        <p>{t("about.purposeText")}</p>
       </section>
     </main>
-    )
+  );
 }
 
 export default AboutUs;

@@ -59,7 +59,7 @@ function MapPage() {
         <input
           className="map-search"
           type="search"
-          placeholder="Search for location"
+          placeholder={t("map.searchPlaceholder")}
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
         />
@@ -67,7 +67,7 @@ function MapPage() {
         <button
           className="map-search-button"
           type="submit"
-          aria-label="Search"
+          aria-label={t("map.searchAriaLabel")}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10" cy="10" r="6" />

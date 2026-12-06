@@ -13,18 +13,31 @@ function Footer() {
             <span>TCF</span>
           </Link>
 
-
           <Link to="/about-us" className="footer-about-link">
-
-          <p>{t("footer.about")}</p>
-
+            <p>{t("footer.about")}</p>
           </Link>
         </div>
 
         <div className="footer-contact">
           <h2>{t("footer.contact")}</h2>
-          <p>☎ +995 555 555 555</p>
-          <p>✉ TbilisiCafeFinder@gmail.com</p>
+
+          <p>
+            <img
+              src="/icons/phone.icon.png"
+              alt=""
+              className="footer-contact-icon"
+            />
+            {t("footer.phone")}
+          </p>
+
+          <p>
+            <img
+              src="/icons/email.icon.png"
+              alt=""
+              className="footer-contact-icon"
+            />
+            {t("footer.email")}
+          </p>
         </div>
       </div>
 

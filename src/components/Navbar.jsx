@@ -1,14 +1,12 @@
 import {
   Link,
   NavLink,
-  useLocation,
   useNavigate,
 } from "react-router";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
-  useLocation();
 
   const navigate = useNavigate();
   const { t } = useTranslation();

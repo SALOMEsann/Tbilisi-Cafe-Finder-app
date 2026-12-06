@@ -139,18 +139,16 @@ function Profile() {
 
             <h2>{user.role}</h2>
 
-            <p className="profile-detail">
-              <span className="profile-icon">✉</span>
-              {user.email}
-            </p>
+           <p className="profile-detail">
+            <img
+              src="/icons/email.icon.png"
+              alt="Email"
+              className="profile-contact-icon"
+            />
+          {user.email}
+          </p>
 
-            <p className="profile-detail">
-              <span className="profile-icon">●</span>
-              {t("profile.account", "Account")}:{" "}
-              {user.is_active
-                ? t("profile.active", "Active")
-                : t("profile.inactive", "Inactive")}
-            </p>
+           
 
             <p className="profile-created">
               {t("profile.memberSince", "Member since")}{" "}
