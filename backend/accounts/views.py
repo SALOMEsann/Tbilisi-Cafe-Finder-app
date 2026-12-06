@@ -5,9 +5,13 @@ from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .permissions import IsAuthenticatedActiveUser
-from .serializers import RegistrationSerializer, UserSerializer
-from .models import User
+from .permissions import IsAdministrator, IsAuthenticatedActiveUser
+from .serializers import (
+    ModeratorRequestSerializer,
+    RegistrationSerializer,
+    UserSerializer,
+)
+from .models import ModeratorRequest, User
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
@@ -175,5 +179,134 @@ class ReactivateAccountView(APIView):
                 "token": token.key,
                 "user": UserSerializer(user).data,
             },
+            status=status.HTTP_200_OK,
+        )
+class ModeratorRequestView(APIView):
+    permission_classes = [IsAuthenticatedActiveUser]
+
+    def get(self, request):
+        moderator_request = (
+            ModeratorRequest.objects
+            .filter(user=request.user)
+            .first()
+        )
+
+        if moderator_request is None:
+            return Response(
+                {"status": "none"},
+                status=status.HTTP_200_OK,
+            )
+
+        return Response(
+            ModeratorRequestSerializer(moderator_request).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        if request.user.role_id != 1:
+            return Response(
+                {
+                    "detail": (
+                        "Only Regular Users can request "
+                        "Moderator status."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        existing_request = (
+            ModeratorRequest.objects
+            .filter(
+                user=request.user,
+                status=ModeratorRequest.Status.PENDING,
+            )
+            .first()
+        )
+
+        if existing_request is not None:
+            return Response(
+                {"detail": "You already have a pending request."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        reason = request.data.get("reason", "").strip()
+
+        moderator_request = ModeratorRequest.objects.create(
+            user=request.user,
+            reason=reason,
+        )
+
+        return Response(
+            ModeratorRequestSerializer(moderator_request).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AdminModeratorRequestListView(APIView):
+    permission_classes = [IsAdministrator]
+
+    def get(self, request):
+        requests = ModeratorRequest.objects.all()
+
+        return Response(
+            ModeratorRequestSerializer(requests, many=True).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdminReviewModeratorRequestView(APIView):
+    permission_classes = [IsAdministrator]
+
+    def post(self, request, request_id):
+        decision = request.data.get("decision", "").strip().lower()
+
+        if decision not in ["approve", "reject"]:
+            return Response(
+                {
+                    "detail": (
+                        "Decision must be either "
+                        "'approve' or 'reject'."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            moderator_request = ModeratorRequest.objects.get(
+                request_id=request_id
+            )
+        except ModeratorRequest.DoesNotExist:
+            return Response(
+                {"detail": "Moderator request not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if moderator_request.status != ModeratorRequest.Status.PENDING:
+            return Response(
+                {"detail": "This request has already been reviewed."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        moderator_request.status = (
+            ModeratorRequest.Status.APPROVED
+            if decision == "approve"
+            else ModeratorRequest.Status.REJECTED
+        )
+        moderator_request.reviewed_by = request.user
+        moderator_request.reviewed_at = timezone.now()
+        moderator_request.save(
+            update_fields=[
+                "status",
+                "reviewed_by",
+                "reviewed_at",
+            ]
+        )
+
+        if decision == "approve":
+            moderator_request.user.role_id = 3
+            moderator_request.user.save(update_fields=["role_id"])
+
+        return Response(
+            ModeratorRequestSerializer(moderator_request).data,
             status=status.HTTP_200_OK,
         )
