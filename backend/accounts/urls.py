@@ -1,4 +1,15 @@
 from django.urls import path
+from .views import (
+    AdminModeratorRequestListView,
+    AdminReviewModeratorRequestView,
+    DeactivateAccountView,
+    LoginView,
+    LogoutView,
+    MeView,
+    ModeratorRequestView,
+    ReactivateAccountView,
+    RegisterView,
+)
 
 from .views import (
     DeactivateAccountView,
@@ -25,4 +36,19 @@ urlpatterns = [
         ReactivateAccountView.as_view(),
         name="reactivate-account",
     ),
+    path(
+        "moderator-request/",
+         ModeratorRequestView.as_view(),
+         name="moderator-request",
+    ),
+    path(
+         "admin/moderator-requests/",
+         AdminModeratorRequestListView.as_view(),
+         name="admin-moderator-requests",
+    ),
+    path(
+         "admin/moderator-requests/<int:request_id>/review/",
+         AdminReviewModeratorRequestView.as_view(),
+         name="admin-review-moderator-request",
+     ),
 ]

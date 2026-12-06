@@ -104,3 +104,46 @@ class User(AbstractBaseUser):
 
     def __str__(self):
         return self.email
+
+class ModeratorRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    request_id = models.AutoField(primary_key=True)
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="moderator_requests",
+        db_column="user_id",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    reason = models.TextField(blank=True, default="")
+
+    requested_at = models.DateTimeField(auto_now_add=True)
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_moderator_requests",
+        db_column="reviewed_by_user_id",
+    )
+
+    class Meta:
+        db_table = "moderator_requests"
+        ordering = ["-requested_at"]

@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 
+import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import { getNeighborhoods } from "../services/cafeService";
+
 const initialPreferences = {
+  neighborhood: "",
   max_price_level: "",
   max_distance_km: "",
   preferred_food_category_id: "",
@@ -45,12 +50,42 @@ const foodCategories = [
 ];
 
 function Preference() {
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const [preferences, setPreferences] = useState(
     initialPreferences
   );
   const [message, setMessage] = useState("");
+  const [neighborhoods, setNeighborhoods] = useState([]);
+  const [neighborhoodError, setNeighborhoodError] =
+    useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadNeighborhoods() {
+      try {
+        const results = await getNeighborhoods();
+
+        if (active) {
+          setNeighborhoods(results);
+        }
+      } catch {
+        if (active) {
+          setNeighborhoodError(
+            "Could not load neighborhoods."
+          );
+        }
+      }
+    }
+
+    loadNeighborhoods();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function updatePreference(field, value) {
     setPreferences((previous) => ({
@@ -73,32 +108,74 @@ function Preference() {
     setMessage("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setMessage("");
 
-    console.log("Selected preferences:", preferences);
+    if (
+      preferences.max_distance_km !== "" ||
+      preferences.preferred_food_category_id !== ""
+    ) {
+      setMessage(
+        "Distance and food category recommendations are not available yet. Please select No Preference for both."
+      );
+      return;
+    }
 
-    setMessage(
-      t(
-        "preferences.success",
-        "Preferences selected. Saving will be connected when the API is ready."
-      )
-    );
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/api/recommendations/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(preferences),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Failed to get recommendations."
+        );
+      }
+
+      navigate("/recommendations-preview", {
+        state: {
+          recommendations: data.results,
+        },
+      });
+    } catch (error) {
+      setMessage(
+        error.message || "Could not load recommendations."
+      );
+    }
   }
 
   function preferenceOptions() {
     return (
       <>
         <option value="no_preference">
-          {t("preferences.noPreference", "No preference")}
+          {t(
+            "preferences.noPreference",
+            "No preference"
+          )}
         </option>
 
         <option value="preferred">
-          {t("preferences.preferred", "Preferred")}
+          {t(
+            "preferences.preferred",
+            "Preferred"
+          )}
         </option>
 
         <option value="required">
-          {t("preferences.required", "Required")}
+          {t(
+            "preferences.required",
+            "Required"
+          )}
         </option>
       </>
     );
@@ -107,7 +184,10 @@ function Preference() {
   return (
     <main className="preferences-page">
       <h1 className="preferences-title">
-        {t("preferences.title", "My preferences")}
+        {t(
+          "preferences.title",
+          "My preferences"
+        )}
       </h1>
 
       <form
@@ -123,16 +203,41 @@ function Preference() {
               />
 
               <div>
-                <label htmlFor="distance">
+                <label htmlFor="neighborhood">
                   {t(
                     "preferences.location",
                     "My preferred location"
                   )}
                 </label>
 
+                <NeighborhoodFilter
+                  neighborhoods={neighborhoods}
+                  selectedNeighborhood={
+                    preferences.neighborhood
+                  }
+                  onChange={(value) =>
+                    updatePreference(
+                      "neighborhood",
+                      value
+                    )
+                  }
+                />
+
+                {neighborhoodError && (
+                  <p role="alert">
+                    {neighborhoodError}
+                  </p>
+                )}
+
+                <label htmlFor="distance">
+                  Maximum distance
+                </label>
+
                 <select
                   id="distance"
-                  value={preferences.max_distance_km}
+                  value={
+                    preferences.max_distance_km
+                  }
                   onChange={(event) =>
                     updatePreference(
                       "max_distance_km",
@@ -146,9 +251,15 @@ function Preference() {
                       "No preference"
                     )}
                   </option>
-                  <option value="1">Within 1 km</option>
-                  <option value="3">Within 3 km</option>
-                  <option value="5">Within 5 km</option>
+                  <option value="1">
+                    Within 1 km
+                  </option>
+                  <option value="3">
+                    Within 3 km
+                  </option>
+                  <option value="5">
+                    Within 5 km
+                  </option>
                 </select>
               </div>
             </div>
@@ -169,7 +280,9 @@ function Preference() {
 
                 <select
                   id="price"
-                  value={preferences.max_price_level}
+                  value={
+                    preferences.max_price_level
+                  }
                   onChange={(event) =>
                     updatePreference(
                       "max_price_level",
@@ -305,7 +418,9 @@ function Preference() {
                   <select
                     id={amenity.key}
                     value={
-                      preferences.amenities[amenity.key]
+                      preferences.amenities[
+                        amenity.key
+                      ]
                     }
                     onChange={(event) =>
                       updateAmenity(
@@ -328,7 +443,7 @@ function Preference() {
         >
           {t(
             "preferences.save",
-            "Save preferences"
+            "Get recommendations"
           )}
         </button>
 

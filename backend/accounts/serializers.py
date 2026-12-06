@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from .models import User
-
+from .models import ModeratorRequest, User
 
 class RegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
@@ -56,4 +55,27 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "is_active",
             "created_at",
+        ]
+class ModeratorRequestSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+    reviewed_by = UserSerializer(read_only=True)
+
+    class Meta:
+        model = ModeratorRequest
+        fields = [
+            "request_id",
+            "user",
+            "status",
+            "reason",
+            "requested_at",
+            "reviewed_at",
+            "reviewed_by",
+        ]
+        read_only_fields = [
+            "request_id",
+            "user",
+            "status",
+            "requested_at",
+            "reviewed_at",
+            "reviewed_by",
         ]
