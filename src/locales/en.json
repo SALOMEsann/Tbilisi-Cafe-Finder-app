@@ -1,0 +1,129 @@
+{
+    "appName": "Tbilisi Café Finder",
+    "browseTitle": "Browse Cafés in Tbilisi",
+    "mapTitle": "Explore Cafés in Tbilisi",
+    "neighborhood": "Neighborhood",
+    "allNeighborhoods": "All neighborhoods",
+    "amenities": "Amenities",
+    "loadingCafes": "Loading cafés...",
+    "loadingMap": "Updating café markers...",
+    "nav": {
+        "browse": "Browse Cafés",
+        "map": "Map",
+        "login": "Log in",
+        "register": "Sign up",
+        "profile": "Profile"
+    },
+    "home": {
+        "welcome": "Welcome to Tbilisi Café Finder",
+        "description": "Find cafés in Tbilisi that match your preferences.",
+        "browseButton": "Browse Cafés"
+    },
+    "cafe": {
+        "title": "Browse Cafés in Tbilisi",
+        "description": "Discover cafés based on your preferences.",
+        "results": "Results ({{count}})",
+        "loading": "Loading cafés...",
+        "error": "Could not load cafés. Please try again.",
+        "noResults": "No cafés match your selected filters.",
+        "priceLevel": "Price level: {{level}}",
+        "amenities": "Amenities",
+        "neighborhoodError": "Could not load neighborhoods."
+    },
+    "amenityFilter": {
+        "title": "Filter by amenities",
+        "clear": "Clear filters",
+        "options": {
+            "wifi": "Wi-Fi",
+            "quiet": "Quiet Atmosphere",
+            "laptop_friendly": "Laptop Friendly",
+            "outdoor_seating": "Outdoor Seating",
+            "pet_friendly": "Pet Friendly"
+        }
+    },
+    "neighborhoodFilter": {
+        "label": "Neighborhood",
+        "all": "All neighborhoods"
+    },
+    "neighborhoodNames": {
+        "Vake": "Vake",
+        "Saburtalo": "Saburtalo",
+        "Vera": "Vera",
+        "Sololaki": "Sololaki",
+        "Avlabari": "Avlabari",
+        "Rustaveli": "Rustaveli",
+        "Old Tbilisi": "Old Tbilisi",
+        "Marjanishvili": "Marjanishvili",
+        "City Center": "City Center",
+        "Dighomi": "Dighomi",
+        "Chughureti": "Chughureti",
+        "Mtatsminda": "Mtatsminda"
+    },
+    "map": {
+        "title": "Explore Cafés in Tbilisi",
+        "description": "Discover cafés around Tbilisi using our interactive map.",
+        "neighborhoodError": "Could not load neighborhoods."
+    },
+    "mapControls": {
+        "loading": "Updating café markers...",
+        "error": "Map data could not be loaded.",
+        "showingPrevious": "Showing the last loaded café results.",
+        "styles": {
+            "standard": "Standard",
+            "humanitarian": "Humanitarian",
+            "satellite": "Satellite",
+            "terrain": "Terrain"
+        }
+    },
+    "login": {
+        "title": "Login page",
+        "description": "Log in to manage your cafés and preferences."
+    },
+    "register": {
+        "title": "Create Your Account",
+        "description": "Register to discover cafés and save your preferences."
+    },
+    "profile": {
+        "title": "Your Profile",
+        "description": "Manage your account, saved cafés, and preferences."
+    },
+    "favorites": {
+        "title": "Your Favorite Cafés",
+        "description": "Your saved favorite cafés will appear here."
+    },
+    "cafeDetails": {
+        "title": "Café Details",
+        "description": "Explore café information, amenities, and reviews."
+    },
+    "preferences": {
+        "title": "Your Café Preferences",
+        "description": "Choose what matters most to you when looking for a café in Tbilisi.",
+        "priceRange": "Price Range",
+        "maxPrice": "Maximum preferred price:",
+        "noPreference": "No Preference",
+        "affordable": "$ - Affordable",
+        "moderate": "$$ - Moderate",
+        "expensive": "$$$ - Expensive",
+        "distance": "Distance",
+        "maxDistance": "Maximum distance:",
+        "amenities": "Amenities",
+        "amenitiesDescription": "Required means the café must have the feature. Preferred means you would like it, but it is not mandatory.",
+        "preferred": "Preferred",
+        "required": "Required",
+        "foodCategory": "Food Category",
+        "preferredFoodCategory": "Preferred food category:",
+        "foodCategories": {
+            "georgian": "Georgian",
+            "asian": "Asian",
+            "mexican": "Mexican",
+            "italian": "Italian"
+        },
+        "save": "Save Preferences",
+        "success": "Preferences captured! Backend saving is not connected yet."
+    },
+    "footer": {
+        "about": "About us",
+        "contact": "Contact us",
+        "copyright": "© 2026 Tbilisi Café Finder"
+    }
+}

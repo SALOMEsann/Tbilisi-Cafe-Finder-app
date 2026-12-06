@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
@@ -9,10 +10,12 @@ import { getNeighborhoods } from "../services/cafeService";
 import "./Map.css";
 
 function MapPage() {
+  const { t } = useTranslation();
+
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [neighborhoods, setNeighborhoods] = useState([]);
-  const [neighborhoodError, setNeighborhoodError] = useState(null);
+  const [neighborhoodError, setNeighborhoodError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -26,7 +29,7 @@ function MapPage() {
         }
       } catch {
         if (active) {
-          setNeighborhoodError("Could not load neighborhoods.");
+          setNeighborhoodError(true);
         }
       }
     }
@@ -40,11 +43,9 @@ function MapPage() {
 
   return (
     <main className="page-content map-page">
-      <h1>Explore Cafés in Tbilisi</h1>
+      <h1>{t("map.title")}</h1>
 
-      <p>
-        Discover cafés around Tbilisi using our interactive map.
-      </p>
+      <p>{t("map.description")}</p>
 
       <NeighborhoodFilter
         neighborhoods={neighborhoods}
@@ -53,7 +54,7 @@ function MapPage() {
       />
 
       {neighborhoodError && (
-        <p role="alert">{neighborhoodError}</p>
+        <p role="alert">{t("map.neighborhoodError")}</p>
       )}
 
       <AmenityFilter
