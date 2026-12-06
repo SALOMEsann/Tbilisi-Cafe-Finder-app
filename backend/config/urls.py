@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import path, include
-
+from cafes.recommendation_views import recommendation_list
 
 def health_check(request):
     return JsonResponse({
@@ -31,4 +31,5 @@ urlpatterns = [
     path("api/health/", health_check),
     path("api/cafes/", include("cafes.urls")),
     path("api/auth/", include("accounts.urls")),
+    path("api/recommendations/", recommendation_list, name="recommendations"),
 ]

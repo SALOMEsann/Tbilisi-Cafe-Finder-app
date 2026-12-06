@@ -1,7 +1,13 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import { getNeighborhoods } from "../services/cafeService";
 import { useTranslation } from "react-i18next";
 
 const initialPreferences = {
+  neighborhood: "",
+  max_price_level: "",
   max_price_level: "",
   max_distance_km: "",
   preferred_food_category_id: "",
@@ -30,10 +36,39 @@ const foodCategories = [
 ];
 
 function Preference() {
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   const [preferences, setPreferences] = useState(initialPreferences);
   const [message, setMessage] = useState(false);
+
+const [neighborhoods, setNeighborhoods] = useState([]);
+const [neighborhoodError, setNeighborhoodError] = useState("");
+
+useEffect(() => {
+  let active = true;
+
+  async function loadNeighborhoods() {
+    try {
+      const results = await getNeighborhoods();
+
+      if (active) {
+        setNeighborhoods(results);
+      }
+    } catch {
+      if (active) {
+        setNeighborhoodError("Could not load neighborhoods.");
+      }
+    }
+  }
+
+  loadNeighborhoods();
+
+  return () => {
+    active = false;
+  };
+}, []);
+
 
   function updatePreference(field, value) {
     setPreferences((previous) => ({
@@ -54,14 +89,57 @@ function Preference() {
     setMessage(false);
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
+ 
+async function handleSubmit(event) {
+  event.preventDefault();
+  setMessage("");
 
-    // Temporary: Django API is not connected yet.
-    console.log("Selected preferences:", preferences);
+  // These features are not connected yet
+  if (
+    preferences.max_distance_km !== "" ||
+    preferences.preferred_food_category_id !== ""
+  ) {
+    setMessage(
+      "Distance and food category recommendations are not available yet. Please select No Preference for both."
+    );
+    return;
+  }
 
+  try {
+    const response = await fetch(
+      "http://127.0.0.1:8000/api/recommendations/",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(preferences),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Failed to get recommendations."
+      );
+    }
+
+    // Pass personalized results to the recommendations page
+    navigate("/recommendations-preview", {
+      state: {
+        recommendations: data.results,
+      },
+    });
+
+  } catch (error) {
+    setMessage(
+      error.message || "Could not load recommendations."
+    );
     setMessage(true);
   }
+}
+
 
   return (
     <main className="page-content">
@@ -70,6 +148,23 @@ function Preference() {
       <p>{t("preferences.description")}</p>
 
       <form onSubmit={handleSubmit}>
+
+<h3>Neighborhood</h3>
+
+<NeighborhoodFilter
+  neighborhoods={neighborhoods}
+  selectedNeighborhood={preferences.neighborhood}
+  onChange={(value) =>
+    updatePreference("neighborhood", value)
+  }
+/>
+
+{neighborhoodError && (
+  <p role="alert">{neighborhoodError}</p>
+)}
+
+        <h3>Price Range</h3>
+        <label htmlFor="price">Maximum preferred price: </label>
         <h3>{t("preferences.priceRange")}</h3>
 
         <label htmlFor="price">
