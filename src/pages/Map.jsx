@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
 import PriceFilter from "../components/PriceFilter";
+import CafeSearch from "../components/CafeSearch";
+import useDebounce from "../hooks/useDebounce";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 
 import { getNeighborhoods } from "../services/cafeService";
@@ -18,6 +20,8 @@ function MapPage() {
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
     let active = true;
@@ -69,10 +73,16 @@ function MapPage() {
         onChange={setSelectedMaxPrice}
       />
 
+      <CafeSearch
+        value={searchQuery}
+        onChange={setSearchQuery}
+      />
+
       <CafeMap
         selectedAmenities={selectedAmenities}
         selectedNeighborhood={selectedNeighborhood}
         selectedMaxPrice={selectedMaxPrice}
+        searchQuery={debouncedSearchQuery}
       />
     </main>
   );

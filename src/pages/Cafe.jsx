@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import AmenityFilter from "../components/AmenityFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import PriceFilter from "../components/PriceFilter";
+import CafeSearch from "../components/CafeSearch";
+import useDebounce from "../hooks/useDebounce";
 import { getCafes, getNeighborhoods } from "../services/cafeService";
 
 function Cafe() {
@@ -16,6 +18,8 @@ function Cafe() {
   const [error, setError] = useState(null);
   const [neighborhoodError, setNeighborhoodError] = useState(null);
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +56,8 @@ function Cafe() {
         const results = await getCafes(
           selectedAmenities,
           selectedNeighborhood,
-          selectedMaxPrice
+          selectedMaxPrice,
+          debouncedSearchQuery
       );
 
         if (active) {
@@ -75,7 +80,7 @@ function Cafe() {
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice]);
+  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice, debouncedSearchQuery]);
 
   return (
     <main className="page-content">
@@ -101,6 +106,11 @@ function Cafe() {
       <PriceFilter
         selectedMaxPrice={selectedMaxPrice}
         onChange={setSelectedMaxPrice}
+      />
+
+      <CafeSearch
+        value={searchQuery}
+        onChange={setSearchQuery}
       />
 
       {loading && (

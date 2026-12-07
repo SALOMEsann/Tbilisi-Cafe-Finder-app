@@ -14,6 +14,7 @@ export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
   selectedMaxPrice = "",
+  searchQuery = "",
 }) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
@@ -27,7 +28,7 @@ export default function CafeMap({
       setLoading(true);
       setError(null);
       try {
-        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice);
+        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery);
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error(true);
@@ -50,7 +51,7 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice]);
+  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery]);
 
 const validCafes = cafes.filter((cafe) => {
   return (
