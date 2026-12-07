@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, LayersControl } from "react-leaflet";
-import { getCafes } from "../../services/cafeService";
+import { Link } from "react-router";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  LayersControl,
+} from "react-leaflet";
 import { useTranslation } from "react-i18next";
+
+import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
 import "./CafeMap.css";
@@ -13,11 +20,13 @@ const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
+  searchTerm = "",
   selectedMaxPrice = "",
 }) {
   const { t } = useTranslation();
+
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(false);
   const [cafes, setCafes] = useState([]);
 
   useEffect(() => {
@@ -25,12 +34,17 @@ export default function CafeMap({
 
     async function loadData() {
       setLoading(true);
-      setError(null);
+      setError(false);
+
       try {
-        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice);
+        const loadedCafes = await getCafes(
+          selectedAmenities,
+          selectedNeighborhood,
+          selectedMaxPrice
+        );
 
         if (!Array.isArray(loadedCafes)) {
-          throw new Error(true);
+          throw new Error("Invalid café data");
         }
 
         if (active) {
@@ -41,7 +55,9 @@ export default function CafeMap({
           setError(true);
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
@@ -50,23 +66,39 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice]);
+  }, [
+    selectedAmenities,
+    selectedNeighborhood,
+    selectedMaxPrice,
+  ]);
 
-const validCafes = cafes.filter((cafe) => {
-  return (
-  Number.isFinite(cafe.latitude) &&
-  Number.isFinite(cafe.longitude) &&
-  cafe.latitude >= -90 &&
-  cafe.latitude <= 90 &&
-  cafe.longitude >= -180 &&
-  cafe.longitude <= 180
+  const validCafes = cafes.filter(
+    (cafe) =>
+      Number.isFinite(cafe.latitude) &&
+      Number.isFinite(cafe.longitude) &&
+      cafe.latitude >= -90 &&
+      cafe.latitude <= 90 &&
+      cafe.longitude >= -180 &&
+      cafe.longitude <= 180
   );
-});
+
+  const filteredCafes = validCafes.filter((cafe) => {
+    const searchableText = `
+      ${cafe.name || ""}
+      ${cafe.neighborhood || ""}
+    `.toLowerCase();
+
+    return searchableText.includes(
+      searchTerm.toLowerCase()
+    );
+  });
 
   return (
     <div className="map-wrapper">
       {loading && (
-        <p role="status">{t("mapControls.loading")}</p>
+        <p role="status">
+          {t("mapControls.loading")}
+        </p>
       )}
 
       {error && (
@@ -81,23 +113,30 @@ const validCafes = cafes.filter((cafe) => {
         zoom={13}
         className="cafe-map"
       >
-        
         <LayersControl position="topright">
-          <LayersControl.BaseLayer checked name={t("mapControls.styles.standard")}>
+          <LayersControl.BaseLayer
+            checked
+            name={t("mapControls.styles.standard")}
+          >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
           </LayersControl.BaseLayer>
 
-          <LayersControl.BaseLayer name={t("mapControls.styles.humanitarian")}>
+          <LayersControl.BaseLayer
+            name={t("mapControls.styles.humanitarian")}
+          >
             <TileLayer
-              attribution='&copy; OpenStreetMap contributors, Humanitarian OpenStreetMap Team style hosted by OpenStreetMap France'
+              attribution="&copy; OpenStreetMap contributors, Humanitarian OpenStreetMap Team"
               url="https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
             />
           </LayersControl.BaseLayer>
+
           {MAPTILER_KEY && (
-            <LayersControl.BaseLayer name={t("mapControls.styles.satellite")}>
+            <LayersControl.BaseLayer
+              name={t("mapControls.styles.satellite")}
+            >
               <TileLayer
                 url={`https://api.maptiler.com/maps/satellite-v4/{z}/{x}/{y}.jpg?key=${MAPTILER_KEY}`}
                 attribution='&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a>'
@@ -107,25 +146,70 @@ const validCafes = cafes.filter((cafe) => {
               />
             </LayersControl.BaseLayer>
           )}
-          <LayersControl.BaseLayer name={t("mapControls.styles.terrain")}>
+
+          <LayersControl.BaseLayer
+            name={t("mapControls.styles.terrain")}
+          >
             <TileLayer
               url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-              attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA)'
+              attribution='Map data: &copy; OpenStreetMap contributors | Map style: &copy; OpenTopoMap'
               maxNativeZoom={17}
               maxZoom={19}
             />
           </LayersControl.BaseLayer>
         </LayersControl>
 
-
-        {validCafes.map((cafe) => (
+        {filteredCafes.map((cafe) => (
           <Marker
-          key={cafe.id}
-          position={[cafe.latitude, cafe.longitude]}
-          icon={cafeMarkerIcon}
+            key={cafe.id ?? cafe.cafe_id}
+            position={[cafe.latitude, cafe.longitude]}
+            icon={cafeMarkerIcon}
           />
         ))}
       </MapContainer>
+
+      {searchTerm.trim() !== "" && (
+        <section className="map-cafe-list">
+          {filteredCafes.length > 0 ? (
+            filteredCafes.map((cafe) => (
+              <article
+                className="map-cafe-card"
+                key={cafe.id ?? cafe.cafe_id}
+              >
+                <img
+                  src={cafe.image_url || "/cafe-image.jpg"}
+                  alt={cafe.name}
+                />
+
+                <h2>{cafe.name}</h2>
+
+                <p>
+                  {t("cafe.location")}:{" "}
+                  {cafe.neighborhood}
+                </p>
+
+                <p className="map-rating">
+                  ★★★★★{" "}
+                  {cafe.average_rating ??
+                    t("cafe.noRating")}
+                </p>
+
+                <Link
+                  to={`/cafe-details/${
+                    cafe.id ?? cafe.cafe_id
+                  }`}
+                  state={{ cafe }}
+                  className="details-button"
+                >
+                  {t("cafe.details")}
+                </Link>
+              </article>
+            ))
+          ) : (
+            <p>{t("cafe.noResults")}</p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

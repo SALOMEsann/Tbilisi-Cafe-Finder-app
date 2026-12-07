@@ -1,14 +1,28 @@
-
-import { Link, NavLink } from "react-router";
+import {
+  Link,
+  NavLink,
+  useNavigate,
+} from "react-router";
 import { useTranslation } from "react-i18next";
-
 import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
+
+  const navigate = useNavigate();
   const { t } = useTranslation();
+
+  const isLoggedIn = Boolean(
+    localStorage.getItem("authToken")
+  );
 
   const navLinkClass = ({ isActive }) =>
     isActive ? "nav-link active" : "nav-link";
+
+  function handleLogout() {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+    navigate("/login");
+  }
 
   return (
     <nav className="navbar">
@@ -30,23 +44,41 @@ function Navbar() {
           </NavLink>
         </li>
 
-        <li>
-          <NavLink to="/login" className={navLinkClass}>
-            {t("nav.login")}
-          </NavLink>
-        </li>
+        {!isLoggedIn && (
+          <>
+            <li>
+              <NavLink to="/login" className={navLinkClass}>
+                {t("nav.login")}
+              </NavLink>
+            </li>
 
-        <li>
-          <NavLink to="/register" className={navLinkClass}>
-            {t("nav.register")}
-          </NavLink>
-        </li>
+            <li>
+              <NavLink to="/register" className={navLinkClass}>
+                {t("nav.register")}
+              </NavLink>
+            </li>
+          </>
+        )}
 
-        <li>
-          <NavLink to="/profile" className={navLinkClass}>
-            {t("nav.profile")}
-          </NavLink>
-        </li>
+        {isLoggedIn && (
+          <>
+            <li>
+              <NavLink to="/profile" className={navLinkClass}>
+                {t("nav.profile")}
+              </NavLink>
+            </li>
+
+            <li>
+              <button
+                type="button"
+                className="nav-link nav-logout-button"
+                onClick={handleLogout}
+              >
+                {t("nav.logout", "Log out")}
+              </button>
+            </li>
+          </>
+        )}
       </ul>
 
       <LanguageSwitcher />
