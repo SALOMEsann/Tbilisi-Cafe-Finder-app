@@ -13,6 +13,7 @@ const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
+  selectedMaxPrice = "",
 }) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
@@ -26,7 +27,7 @@ export default function CafeMap({
       setLoading(true);
       setError(null);
       try {
-        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood);
+        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice);
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error(true);
@@ -49,7 +50,7 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood]);
+  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice]);
 
 const validCafes = cafes.filter((cafe) => {
   return (

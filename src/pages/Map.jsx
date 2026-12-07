@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
+import PriceFilter from "../components/PriceFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 
 import { getNeighborhoods } from "../services/cafeService";
@@ -14,6 +15,7 @@ function MapPage() {
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [neighborhoodError, setNeighborhoodError] = useState(false);
 
@@ -62,9 +64,15 @@ function MapPage() {
         onChange={setSelectedAmenities}
       />
 
+      <PriceFilter
+        selectedMaxPrice={selectedMaxPrice}
+        onChange={setSelectedMaxPrice}
+      />
+
       <CafeMap
         selectedAmenities={selectedAmenities}
         selectedNeighborhood={selectedNeighborhood}
+        selectedMaxPrice={selectedMaxPrice}
       />
     </main>
   );

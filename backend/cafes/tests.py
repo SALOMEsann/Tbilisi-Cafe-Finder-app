@@ -1,10 +1,10 @@
 
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 from django.test import SimpleTestCase
 from rest_framework.test import APIRequestFactory
 
-from cafes.views import AMENITY_NAMES, neighborhood_list
+from cafes.views import AMENITY_NAMES, cafe_list, neighborhood_list
 
 
 class AmenityConfigurationTests(SimpleTestCase):
@@ -59,4 +59,101 @@ class NeighborhoodListTests(SimpleTestCase):
         self.assertEqual(
             response.data["neighborhoods"],
             [],
+        )
+
+
+class PriceFilterTests(SimpleTestCase):
+
+    def setUp(self):
+        self.factory = APIRequestFactory()
+
+    def create_mock_queryset(self, mock_filter, mock_serializer):
+        queryset = MagicMock()
+        queryset.filter.return_value = queryset
+        queryset.order_by.return_value = queryset
+        queryset.count.return_value = 0
+
+        mock_filter.return_value = queryset
+        mock_serializer.return_value.data = []
+
+        return queryset
+
+    def test_invalid_price_returns_400(self):
+        for value in ["0", "4", "abc", "", "2.5"]:
+            with self.subTest(value=value):
+                request = self.factory.get(
+                    "/api/cafes/",
+                    {"max_price": value},
+                )
+
+                with patch("cafes.views.Cafes.objects.filter"):
+                    response = cafe_list(request)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.data["error"],
+                    "max_price must be 1, 2, or 3.",
+                )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_valid_price_levels(self, mock_filter, mock_serializer):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        for level in [1, 2, 3]:
+            with self.subTest(level=level):
+                queryset.reset_mock()
+
+                request = self.factory.get(
+                    "/api/cafes/",
+                    {"max_price": str(level)},
+                )
+
+                response = cafe_list(request)
+
+                self.assertEqual(response.status_code, 200)
+                queryset.filter.assert_any_call(
+                    price_level__lte=level
+                )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_no_price_parameter(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get("/api/cafes/")
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_not_called()
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_price_and_neighborhood_combination(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {
+                "max_price": "2",
+                "neighborhood": "Vake",
+            },
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_any_call(price_level__lte=2)
+        queryset.filter.assert_any_call(
+            neighborhood__iexact="Vake"
         )
