@@ -125,5 +125,12 @@
         "about": "About us",
         "contact": "Contact us",
         "copyright": "© 2026 Tbilisi Café Finder"
+    },
+    "priceFilter": {
+        "label": "Maximum price",
+        "all": "Any price",
+        "level1": "$ - Affordable",
+        "level2": "$$ - Moderate or less",
+        "level3": "$$$ - Any price level"
     }
 }

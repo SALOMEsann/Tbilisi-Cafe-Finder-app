@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import AmenityFilter from "../components/AmenityFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import PriceFilter from "../components/PriceFilter";
 import { getCafes, getNeighborhoods } from "../services/cafeService";
 
 function Cafe() {
@@ -14,6 +15,7 @@ function Cafe() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [neighborhoodError, setNeighborhoodError] = useState(null);
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -49,7 +51,8 @@ function Cafe() {
       try {
         const results = await getCafes(
           selectedAmenities,
-          selectedNeighborhood
+          selectedNeighborhood,
+          selectedMaxPrice
       );
 
         if (active) {
@@ -72,7 +75,7 @@ function Cafe() {
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood]);
+  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice]);
 
   return (
     <main className="page-content">
@@ -93,6 +96,11 @@ function Cafe() {
       <AmenityFilter
         selectedAmenities={selectedAmenities}
         onChange={setSelectedAmenities}
+      />
+
+      <PriceFilter
+        selectedMaxPrice={selectedMaxPrice}
+        onChange={setSelectedMaxPrice}
       />
 
       {loading && (
