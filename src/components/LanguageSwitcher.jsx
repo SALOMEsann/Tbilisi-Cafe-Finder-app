@@ -1,20 +1,42 @@
 import { useTranslation } from "react-i18next";
 
-export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+function LanguageSwitcher() {
+  const { t, i18n } = useTranslation();
+
+  const currentLanguage = i18n.language.startsWith("ka")
+    ? "ka"
+    : "en";
+
+  function handleLanguageChange(event) {
+    i18n.changeLanguage(event.target.value);
+  }
 
   return (
     <div className="language-switcher">
-      <label htmlFor="language-select">Language</label>
+      <label
+        htmlFor="language-select"
+        className="language-label"
+      >
+        {t("language.label")}
+      </label>
 
       <select
         id="language-select"
-        value={i18n.resolvedLanguage || "en"}
-        onChange={(event) => i18n.changeLanguage(event.target.value)}
+        className="language-select"
+        value={currentLanguage}
+        onChange={handleLanguageChange}
+        aria-label={t("language.choose")}
       >
-        <option value="en">English</option>
-        <option value="ka">ქართული</option>
+        <option value="en">
+          {t("language.english")}
+        </option>
+
+        <option value="ka">
+          {t("language.georgian")}
+        </option>
       </select>
     </div>
   );
 }
+
+export default LanguageSwitcher;

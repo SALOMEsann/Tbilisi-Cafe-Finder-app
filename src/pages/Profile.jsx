@@ -125,13 +125,7 @@ function Profile() {
               </Link>
             </div>
 
-            <button
-              type="button"
-              className="profile-logout-button"
-              onClick={handleLogout}
-            >
-              {t("profile.logout", "Log out")}
-            </button>
+            
           </div>
 
           <div className="profile-details">

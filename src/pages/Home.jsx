@@ -52,7 +52,7 @@ function Home() {
                 />
 
                 <div className="featured-card-content">
-                  <h2>{cafe.name}</h2>
+                  <h2 title={cafe.name}>{cafe.name}</h2>
 
                   <p>
                     {t("neighborhoodFilter.label")}:{" "}

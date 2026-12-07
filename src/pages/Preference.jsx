@@ -53,11 +53,16 @@ function Preference() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const [preferences, setPreferences] = useState(
-    initialPreferences
-  );
+  const [preferences, setPreferences] =
+    useState(initialPreferences);
+
   const [message, setMessage] = useState("");
-  const [neighborhoods, setNeighborhoods] = useState([]);
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
+  const [neighborhoods, setNeighborhoods] =
+    useState([]);
+
   const [neighborhoodError, setNeighborhoodError] =
     useState("");
 
@@ -70,11 +75,15 @@ function Preference() {
 
         if (active) {
           setNeighborhoods(results);
+          setNeighborhoodError("");
         }
       } catch {
         if (active) {
           setNeighborhoodError(
-            "Could not load neighborhoods."
+            t(
+              "preferences.neighborhoodError",
+              "Could not load neighborhoods."
+            )
           );
         }
       }
@@ -85,7 +94,7 @@ function Preference() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   function updatePreference(field, value) {
     setPreferences((previous) => ({
@@ -108,21 +117,57 @@ function Preference() {
     setMessage("");
   }
 
+  function getUserLocation() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(
+          new Error(
+            t(
+              "preferences.locationUnsupported",
+              "Your browser does not support location access."
+            )
+          )
+        );
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        resolve,
+        reject,
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 30000,
+        }
+      );
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage("");
 
-    if (
-      preferences.max_distance_km !== "" ||
-      preferences.preferred_food_category_id !== ""
-    ) {
-      setMessage(
-        "Distance and food category recommendations are not available yet. Please select No Preference for both."
-      );
+    if (isSubmitting) {
       return;
     }
 
+    setMessage("");
+    setIsSubmitting(true);
+
     try {
+      const payload = {
+        ...preferences,
+      };
+
+      if (preferences.max_distance_km !== "") {
+        const position = await getUserLocation();
+
+        payload.user_latitude =
+          position.coords.latitude;
+
+        payload.user_longitude =
+          position.coords.longitude;
+      }
+
       const response = await fetch(
         "http://127.0.0.1:8000/api/recommendations/",
         {
@@ -130,7 +175,7 @@ function Preference() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(preferences),
+          body: JSON.stringify(payload),
         }
       );
 
@@ -138,7 +183,11 @@ function Preference() {
 
       if (!response.ok) {
         throw new Error(
-          data.error || "Failed to get recommendations."
+          data.error ||
+            t(
+              "preferences.recommendationError",
+              "Could not load recommendations."
+            )
         );
       }
 
@@ -148,9 +197,38 @@ function Preference() {
         },
       });
     } catch (error) {
-      setMessage(
-        error.message || "Could not load recommendations."
-      );
+      if (error.code === 1) {
+        setMessage(
+          t(
+            "preferences.locationDenied",
+            "Location permission was denied. Please allow location access to use distance filtering."
+          )
+        );
+      } else if (error.code === 2) {
+        setMessage(
+          t(
+            "preferences.locationUnavailable",
+            "Your location is unavailable. Please check your device location settings."
+          )
+        );
+      } else if (error.code === 3) {
+        setMessage(
+          t(
+            "preferences.locationTimeout",
+            "Getting your location took too long. Please try again."
+          )
+        );
+      } else {
+        setMessage(
+          error.message ||
+            t(
+              "preferences.recommendationError",
+              "Could not load recommendations."
+            )
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -158,24 +236,15 @@ function Preference() {
     return (
       <>
         <option value="no_preference">
-          {t(
-            "preferences.noPreference",
-            "No preference"
-          )}
+          {t("preferences.noPreference")}
         </option>
 
         <option value="preferred">
-          {t(
-            "preferences.preferred",
-            "Preferred"
-          )}
+          {t("preferences.preferred")}
         </option>
 
         <option value="required">
-          {t(
-            "preferences.required",
-            "Required"
-          )}
+          {t("preferences.required")}
         </option>
       </>
     );
@@ -184,10 +253,7 @@ function Preference() {
   return (
     <main className="preferences-page">
       <h1 className="preferences-title">
-        {t(
-          "preferences.title",
-          "My preferences"
-        )}
+        {t("preferences.title", "My preferences")}
       </h1>
 
       <form
@@ -196,71 +262,84 @@ function Preference() {
       >
         <div className="preferences-grid">
           <div className="preferences-column">
-            <div className="preference-item">
+            <div className="preference-item location-preference">
               <img
                 src="/icons/location-icon.png"
                 alt=""
               />
 
-              <div>
-                <label htmlFor="neighborhood">
+              <div className="location-preference-content">
+                <h3>
                   {t(
                     "preferences.location",
                     "My preferred location"
                   )}
-                </label>
+                </h3>
 
-                <NeighborhoodFilter
-                  neighborhoods={neighborhoods}
-                  selectedNeighborhood={
-                    preferences.neighborhood
-                  }
-                  onChange={(value) =>
-                    updatePreference(
-                      "neighborhood",
-                      value
-                    )
-                  }
-                />
+                <div className="location-controls">
+                  <NeighborhoodFilter
+                    neighborhoods={neighborhoods}
+                    selectedNeighborhood={
+                      preferences.neighborhood
+                    }
+                    onChange={(value) =>
+                      updatePreference(
+                        "neighborhood",
+                        value
+                      )
+                    }
+                  />
+
+                  <div className="distance-control">
+                    <label htmlFor="distance">
+                      {t(
+                        "preferences.maxDistance",
+                        "Maximum distance"
+                      )}
+                    </label>
+
+                    <select
+                      id="distance"
+                      value={
+                        preferences.max_distance_km
+                      }
+                      onChange={(event) =>
+                        updatePreference(
+                          "max_distance_km",
+                          event.target.value
+                        )
+                      }
+                    >
+                      <option value="">
+                        {t("preferences.noPreference")}
+                      </option>
+
+                      <option value="1">
+                        {t("preferences.withinKm", {
+                          count: 1,
+                        })}
+                      </option>
+
+                      <option value="3">
+                        {t("preferences.withinKm", {
+                          count: 3,
+                        })}
+                      </option>
+
+                      <option value="5">
+                        {t("preferences.withinKm", {
+                          count: 5,
+                        })}
+                      </option>
+                    </select>
+                  </div>
+                </div>
 
                 {neighborhoodError && (
                   <p role="alert">
                     {neighborhoodError}
                   </p>
                 )}
-
-                <label htmlFor="distance">
-                  Maximum distance
-                </label>
-
-                <select
-                  id="distance"
-                  value={
-                    preferences.max_distance_km
-                  }
-                  onChange={(event) =>
-                    updatePreference(
-                      "max_distance_km",
-                      event.target.value
-                    )
-                  }
-                >
-                  <option value="">
-                    {t(
-                      "preferences.noPreference",
-                      "No preference"
-                    )}
-                  </option>
-                  <option value="1">
-                    Within 1 km
-                  </option>
-                  <option value="3">
-                    Within 3 km
-                  </option>
-                  <option value="5">
-                    Within 5 km
-                  </option>
-                </select>
               </div>
             </div>
 
@@ -272,10 +351,7 @@ function Preference() {
 
               <div>
                 <label htmlFor="price">
-                  {t(
-                    "preferences.priceRange",
-                    "My preferred price range"
-                  )}
+                  {t("preferences.priceRange")}
                 </label>
 
                 <select
@@ -291,28 +367,19 @@ function Preference() {
                   }
                 >
                   <option value="">
-                    {t(
-                      "preferences.noPreference",
-                      "No preference"
-                    )}
+                    {t("preferences.noPreference")}
                   </option>
+
                   <option value="1">
-                    {t(
-                      "preferences.affordable",
-                      "$ - Affordable"
-                    )}
+                    {t("preferences.affordable")}
                   </option>
+
                   <option value="2">
-                    {t(
-                      "preferences.moderate",
-                      "$$ - Moderate"
-                    )}
+                    {t("preferences.moderate")}
                   </option>
+
                   <option value="3">
-                    {t(
-                      "preferences.expensive",
-                      "$$$ - Expensive"
-                    )}
+                    {t("preferences.expensive")}
                   </option>
                 </select>
               </div>
@@ -326,10 +393,7 @@ function Preference() {
 
               <div>
                 <label htmlFor="wifi">
-                  {t(
-                    "preferences.wifi",
-                    "Wi-Fi accessibility"
-                  )}
+                  {t("preferences.wifi")}
                 </label>
 
                 <select
@@ -356,8 +420,7 @@ function Preference() {
               <div>
                 <label htmlFor="food">
                   {t(
-                    "preferences.preferredFoodCategory",
-                    "Preferred food category"
+                    "preferences.preferredFoodCategory"
                   )}
                 </label>
 
@@ -374,10 +437,7 @@ function Preference() {
                   }
                 >
                   <option value="">
-                    {t(
-                      "preferences.noPreference",
-                      "No preference"
-                    )}
+                    {t("preferences.noPreference")}
                   </option>
 
                   {foodCategories.map((category) => (
@@ -386,8 +446,7 @@ function Preference() {
                       value={category.id}
                     >
                       {t(
-                        `preferences.foodCategories.${category.key}`,
-                        category.key
+                        `preferences.foodCategories.${category.key}`
                       )}
                     </option>
                   ))}
@@ -440,17 +499,20 @@ function Preference() {
         <button
           type="submit"
           className="save-preferences-button"
+          disabled={isSubmitting}
         >
-          {t(
-            "preferences.save",
-            "Get recommendations"
-          )}
+          {isSubmitting
+            ? t("preferences.loading", "Loading...")
+            : t(
+                "preferences.getRecommendations",
+                "Get recommendations"
+              )}
         </button>
 
         {message && (
           <p
             className="preferences-message"
-            role="status"
+            role="alert"
           >
             {message}
           </p>

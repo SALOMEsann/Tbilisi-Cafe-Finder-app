@@ -19,6 +19,20 @@ AMENITY_NAMES = {
 def cafe_list(request):
     cafes = Cafes.objects.filter(is_active=True)
 
+    # Filter by maximum price level
+    max_price_param = request.query_params.get("max_price")
+
+    if max_price_param is not None:
+        if max_price_param not in ("1", "2", "3"):
+            return Response(
+                {"error": "max_price must be 1, 2, or 3."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cafes = cafes.filter(
+            price_level__lte=int(max_price_param)
+        )
+
     selected_neighborhood = request.query_params.get(
     "neighborhood", ""
     ).strip()

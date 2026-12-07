@@ -1,6 +1,6 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-export async function getCafes(selectedAmenities = [], selectedNeighborhood = "") {
+export async function getCafes(selectedAmenities = [], selectedNeighborhood = "", selectedMaxPrice = "") {
   const params = new URLSearchParams();
 
   if (selectedNeighborhood) {
@@ -9,6 +9,10 @@ export async function getCafes(selectedAmenities = [], selectedNeighborhood = ""
 
   if (selectedAmenities.length > 0) {
     params.set("amenities", selectedAmenities.join(","));
+  }
+
+  if (selectedMaxPrice !== "") {
+    params.set("max_price", selectedMaxPrice);
   }
 
   const queryString = params.toString();
@@ -39,9 +43,10 @@ export async function getCafes(selectedAmenities = [], selectedNeighborhood = ""
 
 export async function getCafesForMap(
   selectedAmenities = [],
-  selectedNeighborhood = ""
+  selectedNeighborhood = "",
+  selectedMaxPrice = ""
 ) {
-  return getCafes(selectedAmenities, selectedNeighborhood);
+  return getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice);
 }
 
 export async function getNeighborhoods() {

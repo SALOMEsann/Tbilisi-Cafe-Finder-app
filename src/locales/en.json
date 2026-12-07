@@ -209,5 +209,20 @@
         "saveText": "Keep your favourite cafés in one place and return to them later.",
         "purposeTitle": "Our purpose",
         "purposeText": "Our goal is to make finding a suitable café in Tbilisi easier, faster, and more personalized."
+    },
+
+    "priceFilter": {
+        "label": "Maximum price",
+        "all": "Any price",
+        "level1": "$ - Affordable",
+        "level2": "$$ - Moderate or less",
+        "level3": "$$$ - Any price level"
+    },
+
+    "language": {
+        "label": "Language",
+        "choose": "Choose language",
+        "english": "English",
+        "georgian": "Georgian"
     }
 }

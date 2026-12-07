@@ -7,6 +7,7 @@ import {
   LayersControl,
 } from "react-leaflet";
 import { useTranslation } from "react-i18next";
+
 import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
@@ -20,8 +21,10 @@ export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
   searchTerm = "",
+  selectedMaxPrice = "",
 }) {
   const { t } = useTranslation();
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [cafes, setCafes] = useState([]);
@@ -36,7 +39,8 @@ export default function CafeMap({
       try {
         const loadedCafes = await getCafes(
           selectedAmenities,
-          selectedNeighborhood
+          selectedNeighborhood,
+          selectedMaxPrice
         );
 
         if (!Array.isArray(loadedCafes)) {
@@ -62,7 +66,11 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood]);
+  }, [
+    selectedAmenities,
+    selectedNeighborhood,
+    selectedMaxPrice,
+  ]);
 
   const validCafes = cafes.filter(
     (cafe) =>
@@ -80,13 +88,17 @@ export default function CafeMap({
       ${cafe.neighborhood || ""}
     `.toLowerCase();
 
-    return searchableText.includes(searchTerm.toLowerCase());
+    return searchableText.includes(
+      searchTerm.toLowerCase()
+    );
   });
 
   return (
     <div className="map-wrapper">
       {loading && (
-        <p role="status">{t("mapControls.loading")}</p>
+        <p role="status">
+          {t("mapControls.loading")}
+        </p>
       )}
 
       {error && (
@@ -170,23 +182,31 @@ export default function CafeMap({
                 />
 
                 <h2>{cafe.name}</h2>
-                <p>Location: {cafe.neighborhood}</p>
+
+                <p>
+                  {t("cafe.location")}:{" "}
+                  {cafe.neighborhood}
+                </p>
 
                 <p className="map-rating">
-                  ★★★★★ {cafe.average_rating ?? "No rating yet"}
+                  ★★★★★{" "}
+                  {cafe.average_rating ??
+                    t("cafe.noRating")}
                 </p>
 
                 <Link
-                  to="/cafe-details"
+                  to={`/cafe-details/${
+                    cafe.id ?? cafe.cafe_id
+                  }`}
                   state={{ cafe }}
                   className="details-button"
                 >
-                  See details
+                  {t("cafe.details")}
                 </Link>
               </article>
             ))
           ) : (
-            <p>No cafés found in that neighborhood.</p>
+            <p>{t("cafe.noResults")}</p>
           )}
         </section>
       )}

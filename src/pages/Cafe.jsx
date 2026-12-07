@@ -4,18 +4,33 @@ import { useTranslation } from "react-i18next";
 
 import AmenityFilter from "../components/AmenityFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
-import { getCafes, getNeighborhoods } from "../services/cafeService";
+import PriceFilter from "../components/PriceFilter";
+import {
+  getCafes,
+  getNeighborhoods,
+} from "../services/cafeService";
 
 function Cafe() {
   const { t } = useTranslation();
 
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
-  const [neighborhoods, setNeighborhoods] = useState([]);
+  const [selectedAmenities, setSelectedAmenities] =
+    useState([]);
+
+  const [selectedNeighborhood, setSelectedNeighborhood] =
+    useState("");
+
+  const [selectedMaxPrice, setSelectedMaxPrice] =
+    useState("");
+
+  const [neighborhoods, setNeighborhoods] =
+    useState([]);
+
   const [cafes, setCafes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [neighborhoodError, setNeighborhoodError] =
+    useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -52,7 +67,8 @@ function Cafe() {
       try {
         const results = await getCafes(
           selectedAmenities,
-          selectedNeighborhood
+          selectedNeighborhood,
+          selectedMaxPrice
         );
 
         if (active) {
@@ -75,7 +91,11 @@ function Cafe() {
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood]);
+  }, [
+    selectedAmenities,
+    selectedNeighborhood,
+    selectedMaxPrice,
+  ]);
 
   const filteredCafes = cafes.filter((cafe) => {
     const search = searchTerm.toLowerCase();
@@ -94,44 +114,58 @@ function Cafe() {
       <p>{t("cafe.description")}</p>
 
       {neighborhoodError && (
-        <p role="alert">{t("cafe.neighborhoodError")}</p>
+        <p role="alert">
+          {t("cafe.neighborhoodError")}
+        </p>
       )}
 
       <div className="search-row">
         <input
-  className="cafe-search"
-  type="search"
-  placeholder={t("cafe.searchPlaceholder")}
-  value={searchTerm}
-  onChange={(event) => setSearchTerm(event.target.value)}
-/>
+          className="cafe-search"
+          type="search"
+          placeholder={t("cafe.searchPlaceholder")}
+          value={searchTerm}
+          onChange={(event) =>
+            setSearchTerm(event.target.value)
+          }
+        />
 
-<button
-  type="button"
-  className="search-button"
-  aria-label={t("cafe.searchAriaLabel")}
->
+        <button
+          type="button"
+          className="search-button"
+          aria-label={t("cafe.searchAriaLabel")}
+        >
           <svg viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7" />
-            <line x1="16" y1="16" x2="21" y2="21" />
+            <line
+              x1="16"
+              y1="16"
+              x2="21"
+              y2="21"
+            />
           </svg>
         </button>
 
-        <button type="button" className="preferences-button">
-  {t("cafe.preferencesButton")}
-</button>
+        
       </div>
 
-      <NeighborhoodFilter
-        neighborhoods={neighborhoods}
-        selectedNeighborhood={selectedNeighborhood}
-        onChange={setSelectedNeighborhood}
-      />
+      <div className="basic-filters-row">
+  <NeighborhoodFilter
+    neighborhoods={neighborhoods}
+    selectedNeighborhood={selectedNeighborhood}
+    onChange={setSelectedNeighborhood}
+  />
 
-      <AmenityFilter
-        selectedAmenities={selectedAmenities}
-        onChange={setSelectedAmenities}
-      />
+  <PriceFilter
+    selectedMaxPrice={selectedMaxPrice}
+    onChange={setSelectedMaxPrice}
+  />
+</div>
+
+<AmenityFilter
+  selectedAmenities={selectedAmenities}
+  onChange={setSelectedAmenities}
+/>
 
       {loading && (
         <p role="status">{t("cafe.loading")}</p>
@@ -142,9 +176,10 @@ function Cafe() {
       )}
 
       {!loading && !error && (
-        <section aria-label={t("cafe.results", {
-          count: filteredCafes.length,
-        })}
+        <section
+          aria-label={t("cafe.results", {
+            count: filteredCafes.length,
+          })}
         >
           <h2>
             {t("cafe.results", {
@@ -162,39 +197,49 @@ function Cafe() {
                   key={cafe.id ?? cafe.cafe_id}
                 >
                   <img
-                    src={cafe.image_url || "/cafe-image.jpg"}
+                    src={
+                      cafe.image_url ||
+                      "/cafe-image.jpg"
+                    }
                     alt={cafe.name}
                   />
 
                   <div className="featured-card-content">
-  <h2>{cafe.name}</h2>
+                    <h2 title={cafe.name}>{cafe.name}</h2>
+                    <p>
+                      {t("cafe.location")}:{" "}
+                      {t(
+                        `neighborhoodNames.${cafe.neighborhood}`,
+                        {
+                          defaultValue:
+                            cafe.neighborhood,
+                        }
+                      )}
+                    </p>
 
-  <p>
-    {t("cafe.location")}:{" "}
-    {t(`neighborhoodNames.${cafe.neighborhood}`, {
-      defaultValue: cafe.neighborhood,
-    })}
-  </p>
+                    <p className="cafe-rating">
+                      {cafe.average_rating == null ? (
+                        t("cafe.noRating")
+                      ) : (
+                        <>
+                          <span className="stars">
+                            ★★★★★
+                          </span>{" "}
+                          {cafe.average_rating}
+                        </>
+                      )}
+                    </p>
 
-  <p className="cafe-rating">
-    {cafe.average_rating == null
-      ? t("cafe.noRating")
-      : (
-        <>
-          <span className="stars">★★★★★</span>{" "}
-          {cafe.average_rating}
-        </>
-      )}
-  </p>
-
-  <Link
-    to={`/cafe-details/${cafe.id ?? cafe.cafe_id}`}
-    state={{ cafe }}
-    className="details-button"
-  >
-    {t("cafe.details")}
-  </Link>
-</div>
+                    <Link
+                      to={`/cafe-details/${
+                        cafe.id ?? cafe.cafe_id
+                      }`}
+                      state={{ cafe }}
+                      className="details-button"
+                    >
+                      {t("cafe.details")}
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
