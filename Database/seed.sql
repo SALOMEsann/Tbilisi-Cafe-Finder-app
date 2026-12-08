@@ -25,25 +25,25 @@ VALUES
 -- 2. AMENITIES
 -- =========================================================
 
-INSERT INTO amenities (name)
+INSERT INTO amenities (name_en, name_ka)
 VALUES
-    ('Wi-Fi'),
-    ('Quiet Atmosphere'),
-    ('Laptop Friendly'),
-    ('Outdoor Seating'),
-    ('Pet Friendly');
+    ('Wi-Fi', 'Wi-Fi'),
+    ('Quiet Atmosphere', 'მშვიდი გარემო'),
+    ('Laptop Friendly', 'ლეპტოპისთვის მოსახერხებელი'),
+    ('Outdoor Seating', 'გარე დასაჯდომი ადგილი'),
+    ('Pet Friendly', 'შინაური ცხოველებისთვის შესაფერისი');
 
 
 -- =========================================================
 -- 3. FOOD CATEGORIES
 -- =========================================================
 
-INSERT INTO food_categories (name)
+INSERT INTO food_categories (name_en, name_ka)
 VALUES
-    ('Georgian'),
-    ('Asian'),
-    ('Mexican'),
-    ('Italian');
+    ('Georgian', 'ქართული'),
+    ('Asian', 'აზიური'),
+    ('Mexican', 'მექსიკური'),
+    ('Italian', 'იტალიური');
 
 
 -- =========================================================
@@ -52,10 +52,14 @@ VALUES
 
 INSERT INTO cafes
 (
-    name,
-    description,
-    neighborhood,
-    address,
+    name_en,
+    name_ka,
+    description_en,
+    description_ka,
+    neighborhood_en,
+    neighborhood_ka,
+    address_en,
+    address_ka,
     latitude,
     longitude,
     price_level,
@@ -65,9 +69,13 @@ VALUES
 
 (
     'Rustaveli Brew',
+    'რუსთაველის ბრიუ',
     'Modern city cafe suitable for coffee, studying, and casual meetings.',
+    'თანამედროვე ქალაქის კაფე, რომელიც შესაფერისია ყავის დასალევად, სწავლისა და არაფორმალური შეხვედრებისთვის.',
     'Rustaveli',
+    'რუსთაველი',
     '12 Rustaveli Avenue, Tbilisi',
+    'რუსთაველის გამზირი 12, თბილისი',
     41.700600,
     44.795900,
     2,
@@ -76,9 +84,13 @@ VALUES
 
 (
     'Vake Corner',
+    'ვაკის კუთხე',
     'Relaxed neighborhood cafe with comfortable seating and a calm atmosphere.',
+    'მყუდრო უბნის კაფე კომფორტული დასაჯდომი ადგილებითა და მშვიდი გარემოთი.',
     'Vake',
+    'ვაკე',
     '34 Chavchavadze Avenue, Tbilisi',
+    'ჭავჭავაძის გამზირი 34, თბილისი',
     41.710500,
     44.764900,
     2,
@@ -87,9 +99,13 @@ VALUES
 
 (
     'Old Town Coffee House',
+    'ძველი ქალაქის ყავის სახლი',
     'Cozy cafe inspired by the atmosphere of historic Tbilisi.',
+    'მყუდრო კაფე, რომელიც ისტორიული თბილისის ატმოსფეროთია შთაგონებული.',
     'Old Tbilisi',
+    'ძველი თბილისი',
     '15 Kote Abkhazi Street, Tbilisi',
+    'კოტე აფხაზის ქუჩა 15, თბილისი',
     41.691600,
     44.806100,
     2,
@@ -98,9 +114,13 @@ VALUES
 
 (
     'Saburtalo Beans',
+    'საბურთალოს ბინსი',
     'Casual cafe designed for students, remote workers, and coffee lovers.',
+    'მყუდრო კაფე სტუდენტებისთვის, დისტანციური თანამშრომლებისა და ყავის მოყვარულებისთვის.',
     'Saburtalo',
+    'საბურთალო',
     '28 Pekini Avenue, Tbilisi',
+    'პეკინის გამზირი 28, თბილისი',
     41.724800,
     44.770900,
     1,
@@ -109,9 +129,13 @@ VALUES
 
 (
     'Vera Coffee Lab',
+    'ვერას ყავის ლაბორატორია',
     'Contemporary coffee shop with a quiet and minimalist interior.',
+    'თანამედროვე ყავის კაფე მშვიდი და მინიმალისტური ინტერიერით.',
     'Vera',
+    'ვერა',
     '21 Barnovi Street, Tbilisi',
+    'ბარნოვის ქუჩა 21, თბილისი',
     41.706100,
     44.786700,
     2,
@@ -120,9 +144,13 @@ VALUES
 
 (
     'Freedom Cup',
+    'თავისუფლების ფინჯანი',
     'Central cafe offering coffee, snacks, and a lively city atmosphere.',
+    'ცენტრალური კაფე, რომელიც ყავას, წასახემსებელ პროდუქტებსა და ქალაქის აქტიურ ატმოსფეროს გთავაზობთ.',
     'Sololaki',
+    'სოლოლაკი',
     '8 Leonidze Street, Tbilisi',
+    'ლეონიძის ქუჩა 8, თბილისი',
     41.692900,
     44.799800,
     2,
@@ -131,9 +159,13 @@ VALUES
 
 (
     'Mziuri Cafe',
+    'მზიური კაფე',
     'Bright cafe near green spaces with indoor and outdoor seating.',
+    'ნათელი კაფე მწვანე სივრცეებთან ახლოს, შიდა და გარე დასაჯდომი ადგილებით.',
     'Vake',
+    'ვაკე',
     '18 Chavchavadze Avenue, Tbilisi',
+    'ჭავჭავაძის გამზირი 18, თბილისი',
     41.708900,
     44.773300,
     2,
@@ -142,9 +174,13 @@ VALUES
 
 (
     'Tbilisi Roasters',
+    'თბილისი როსთერსი',
     'Specialty-style fictional coffee shop focused on freshly prepared coffee.',
+    'სპეციალიზებული ტიპის კაფე, რომელიც ახლად მომზადებულ ყავაზეა ორიენტირებული.',
     'Marjanishvili',
+    'მარჯანიშვილი',
     '42 Aghmashenebeli Avenue, Tbilisi',
+    'აღმაშენებლის გამზირი 42, თბილისი',
     41.709100,
     44.797800,
     2,
@@ -153,9 +189,13 @@ VALUES
 
 (
     'Garden Beans',
+    'გარდენ ბინსი',
     'Peaceful cafe with a garden-inspired environment.',
+    'მშვიდი კაფე ბაღით შთაგონებული გარემოთი.',
     'Vake',
+    'ვაკე',
     '7 Paliashvili Street, Tbilisi',
+    'ფალიაშვილის ქუჩა 7, თბილისი',
     41.711700,
     44.775800,
     3,
@@ -164,9 +204,13 @@ VALUES
 
 (
     'Metro Mug',
+    'მეტრო მუგი',
     'Affordable cafe convenient for students and commuters.',
+    'ხელმისაწვდომი კაფე, რომელიც მოსახერხებელია სტუდენტებისა და მგზავრებისთვის.',
     'Saburtalo',
+    'საბურთალო',
     '16 Vazha-Pshavela Avenue, Tbilisi',
+    'ვაჟა-ფშაველას გამზირი 16, თბილისი',
     41.727500,
     44.766300,
     1,
@@ -175,9 +219,13 @@ VALUES
 
 (
     'Avlabari Coffee Point',
+    'ავლაბრის ყავის კუთხე',
     'Friendly local cafe with a casual atmosphere and city views nearby.',
+    'მეგობრული ადგილობრივი კაფე არაფორმალური გარემოთი და ახლომდებარე ქალაქის ხედებით.',
     'Avlabari',
+    'ავლაბარი',
     '11 Ketevan Tsamebuli Avenue, Tbilisi',
+    'ქეთევან წამებულის გამზირი 11, თბილისი',
     41.691900,
     44.815500,
     1,
@@ -186,9 +234,13 @@ VALUES
 
 (
     'Vera Garden Cafe',
+    'ვერას ბაღის კაფე',
     'Comfortable neighborhood cafe with outdoor seating.',
+    'კომფორტული უბნის კაფე გარე დასაჯდომი ადგილებით.',
     'Vera',
+    'ვერა',
     '9 Petriashvili Street, Tbilisi',
+    'პეტრიაშვილის ქუჩა 9, თბილისი',
     41.707600,
     44.784100,
     2,
@@ -197,9 +249,13 @@ VALUES
 
 (
     'Liberty Beans',
+    'ლიბერთი ბინსი',
     'Busy central cafe suitable for quick coffee stops and informal meetings.',
+    'ხალხმრავალი ცენტრალური კაფე სწრაფი ყავის შესვენებისა და არაფორმალური შეხვედრებისთვის.',
     'City Center',
+    'ქალაქის ცენტრი',
     '5 Pushkin Street, Tbilisi',
+    'პუშკინის ქუჩა 5, თბილისი',
     41.694000,
     44.802000,
     2,
@@ -208,9 +264,13 @@ VALUES
 
 (
     'Dighomi Brew House',
+    'დიღმის ბრიუ ჰაუსი',
     'Spacious cafe with a relaxed suburban atmosphere.',
+    'ვრცელი კაფე მშვიდი გარეუბნული ატმოსფეროთი.',
     'Dighomi',
+    'დიღომი',
     '24 Ljubljana Street, Tbilisi',
+    'ლიუბლიანას ქუჩა 24, თბილისი',
     41.769000,
     44.771000,
     2,
@@ -219,9 +279,13 @@ VALUES
 
 (
     'University Coffee Spot',
+    'უნივერსიტეტის ყავის კუთხე',
     'Budget-friendly cafe designed for students and laptop users.',
+    'ხელმისაწვდომი კაფე სტუდენტებისა და ლეპტოპით მომუშავე ადამიანებისთვის.',
     'Saburtalo',
+    'საბურთალო',
     '10 University Street, Tbilisi',
+    'უნივერსიტეტის ქუჩა 10, თბილისი',
     41.718900,
     44.718900,
     1,
@@ -230,9 +294,13 @@ VALUES
 
 (
     'Sololaki Hideaway',
+    'სოლოლაკის მყუდრო კაფე',
     'Small quiet cafe located among the historic streets of Sololaki.',
+    'პატარა მშვიდი კაფე სოლოლაკის ისტორიულ ქუჩებს შორის.',
     'Sololaki',
+    'სოლოლაკი',
     '17 Lado Asatiani Street, Tbilisi',
+    'ლადო ასათიანის ქუჩა 17, თბილისი',
     41.689900,
     44.799500,
     2,
@@ -241,9 +309,13 @@ VALUES
 
 (
     'Riverside Cup',
+    'რივერსაიდ ფინჯანი',
     'Modern cafe with a relaxed atmosphere near the Mtkvari river.',
+    'თანამედროვე კაფე მშვიდი ატმოსფეროთი მტკვრის მდინარესთან ახლოს.',
     'Chughureti',
+    'ჩუღურეთი',
     '63 Aghmashenebeli Avenue, Tbilisi',
+    'აღმაშენებლის გამზირი 63, თბილისი',
     41.713000,
     44.799000,
     2,
@@ -252,9 +324,13 @@ VALUES
 
 (
     'Green Door Cafe',
+    'მწვანე კარის კაფე',
     'Pet-friendly neighborhood cafe with a casual garden-style setting.',
+    'შინაური ცხოველებისთვის შესაფერისი უბნის კაფე არაფორმალური, ბაღის სტილის გარემოთი.',
     'Vake',
+    'ვაკე',
     '29 Abashidze Street, Tbilisi',
+    'აბაშიძის ქუჩა 29, თბილისი',
     41.711000,
     44.769800,
     2,
@@ -263,9 +339,13 @@ VALUES
 
 (
     'Morning Owl',
+    'დილის ბუ',
     'Early-opening cafe aimed at commuters, students, and remote workers.',
+    'ადრე გახსნილი კაფე მგზავრების, სტუდენტებისა და დისტანციურად მომუშავე ადამიანებისთვის.',
     'Marjanishvili',
+    'მარჯანიშვილი',
     '18 Marjanishvili Street, Tbilisi',
+    'მარჯანიშვილის ქუჩა 18, თბილისი',
     41.710600,
     44.795300,
     1,
@@ -274,9 +354,13 @@ VALUES
 
 (
     'Mtatsminda View Cafe',
+    'მთაწმინდის ხედის კაფე',
     'Premium cafe with a relaxed atmosphere inspired by views over Tbilisi.',
+    'პრემიუმ კაფე მშვიდი ატმოსფეროთი, რომელიც თბილისის ხედებითაა შთაგონებული.',
     'Mtatsminda',
+    'მთაწმინდა',
     '20 Chonkadze Street, Tbilisi',
+    'ჩონქაძის ქუჩა 20, თბილისი',
     41.695000,
     44.788000,
     3,
