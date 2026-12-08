@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
@@ -11,6 +12,8 @@ import { getNeighborhoods } from "../services/cafeService";
 import "./Map.css";
 
 function MapPage() {
+  const location = useLocation();
+  const selectedCafe = location.state?.selectedCafe;
   const { t } = useTranslation();
 
   const [selectedAmenities, setSelectedAmenities] =
@@ -123,11 +126,12 @@ function MapPage() {
 />
 
       <CafeMap
-        selectedAmenities={selectedAmenities}
-        selectedNeighborhood={selectedNeighborhood}
-        selectedMaxPrice={selectedMaxPrice}
-        searchTerm={searchTerm}
-      />
+  selectedAmenities={selectedAmenities}
+  selectedNeighborhood={selectedNeighborhood}
+  selectedMaxPrice={selectedMaxPrice}
+  searchTerm={searchTerm}
+  selectedCafe={selectedCafe}
+/>
     </main>
   );
 }

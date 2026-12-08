@@ -16,6 +16,7 @@ import MapPage from "./pages/Map";
 import AboutUs from "./pages/AboutUs";
 import Reviews from "./pages/Reviews";
 import RecommendationPreview from "./pages/RecommendationPreview";
+import Terms from "./pages/Terms";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/about-us" element={<AboutUs />} />
         <Route path="/reviews" element={<Reviews />} />
+        <Route path="/terms" element={<Terms />} />
 
         <Route
           path="/recommendations-preview"
