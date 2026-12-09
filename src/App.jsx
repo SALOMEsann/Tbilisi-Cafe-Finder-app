@@ -1,9 +1,7 @@
-
 import { Routes, Route } from "react-router";
 import "./App.css";
 
 import Navbar from "./components/Navbar";
-import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
@@ -15,6 +13,8 @@ import Favorites from "./pages/Favorites";
 import Preference from "./pages/Preference";
 import Profile from "./pages/Profile";
 import MapPage from "./pages/Map";
+import AboutUs from "./pages/AboutUs";
+import Reviews from "./pages/Reviews";
 import RecommendationPreview from "./pages/RecommendationPreview";
 
 function App() {
@@ -22,21 +22,23 @@ function App() {
     <>
       <Navbar />
 
-      <Header />
-
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/cafe" element={<Cafe />} />
-        <Route path="/cafe-details" element={<CafeDetails />} />
+        <Route
+          path="/cafe-details/:id"
+          element={<CafeDetails />}
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/preference" element={<Preference />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/map" element={<MapPage />} />
+        <Route path="/about-us" element={<AboutUs />} />
+        <Route path="/reviews" element={<Reviews />} />
 
-        {/* Temporary preview for personalized recommendations */}
         <Route
           path="/recommendations-preview"
           element={<RecommendationPreview />}
@@ -47,4 +49,5 @@ function App() {
     </>
   );
 }
+
 export default App;

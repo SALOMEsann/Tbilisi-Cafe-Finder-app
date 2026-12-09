@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
 import PriceFilter from "../components/PriceFilter";
-import CafeSearch from "../components/CafeSearch";
-import useDebounce from "../hooks/useDebounce";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import useDebounce from "../hooks/useDebounce";
 
 import { getNeighborhoods } from "../services/cafeService";
 
@@ -14,12 +13,15 @@ import "./Map.css";
 
 function MapPage() {
   const { t } = useTranslation();
+  const searchInputRef = useRef(null);
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [neighborhoodError, setNeighborhoodError] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
@@ -53,30 +55,65 @@ function MapPage() {
 
       <p>{t("map.description")}</p>
 
-      <NeighborhoodFilter
-        neighborhoods={neighborhoods}
-        selectedNeighborhood={selectedNeighborhood}
-        onChange={setSelectedNeighborhood}
-      />
+      <div className="map-search-row">
+        <input
+          ref={searchInputRef}
+          className="map-search"
+          type="search"
+          aria-label={t("map.searchAriaLabel")}
+          placeholder={t("map.searchPlaceholder")}
+          value={searchQuery}
+          onChange={(event) =>
+            setSearchQuery(event.target.value)
+          }
+        />
 
-      {neighborhoodError && (
-        <p role="alert">{t("map.neighborhoodError")}</p>
-      )}
+        <button
+          className="map-search-button"
+          type="button"
+          aria-label={t("map.searchAriaLabel")}
+          onClick={() => searchInputRef.current?.focus()}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="6" />
+            <line
+              x1="15"
+              y1="15"
+              x2="21"
+              y2="21"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div className="basic-filters-row">
+        <NeighborhoodFilter
+          neighborhoods={neighborhoods}
+          selectedNeighborhood={selectedNeighborhood}
+          onChange={setSelectedNeighborhood}
+        />
+
+        <PriceFilter
+          selectedMaxPrice={selectedMaxPrice}
+          onChange={setSelectedMaxPrice}
+        />
+      </div>
 
       <AmenityFilter
         selectedAmenities={selectedAmenities}
         onChange={setSelectedAmenities}
       />
 
-      <PriceFilter
-        selectedMaxPrice={selectedMaxPrice}
-        onChange={setSelectedMaxPrice}
-      />
-
-      <CafeSearch
-        value={searchQuery}
-        onChange={setSearchQuery}
-      />
+      {neighborhoodError && (
+        <p role="alert">
+          {t("map.neighborhoodError", {
+            defaultValue: "Could not load neighborhoods.",
+          })}
+        </p>
+      )}
 
       <CafeMap
         selectedAmenities={selectedAmenities}

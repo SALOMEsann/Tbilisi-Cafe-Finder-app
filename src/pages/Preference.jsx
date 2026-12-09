@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -21,11 +20,26 @@ const initialPreferences = {
 };
 
 const amenities = [
-  "wifi",
-  "quiet",
-  "laptop_friendly",
-  "outdoor_seating",
-  "pet_friendly",
+  {
+    key: "outdoor_seating",
+    label: "Outdoor seating",
+    icon: "food-icon.png",
+  },
+  {
+    key: "pet_friendly",
+    label: "Pet-friendly",
+    icon: "pet-icon.png",
+  },
+  {
+    key: "quiet",
+    label: "Noise level",
+    icon: "noise-icon.png",
+  },
+  {
+    key: "laptop_friendly",
+    label: "Laptop & outlet accessibility",
+    icon: "laptop-icon.png",
+  },
 ];
 
 const foodCategories = [
@@ -39,14 +53,19 @@ function Preference() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const [preferences, setPreferences] = useState(initialPreferences);
+  const [preferences, setPreferences] =
+    useState(initialPreferences);
+
   const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
 
-  const [neighborhoods, setNeighborhoods] = useState([]);
-  const [neighborhoodError, setNeighborhoodError] = useState("");
+  const [neighborhoods, setNeighborhoods] =
+    useState([]);
 
-  // Load neighborhoods from Django
+  const [neighborhoodError, setNeighborhoodError] =
+    useState("");
+
   useEffect(() => {
     let active = true;
 
@@ -61,7 +80,10 @@ function Preference() {
       } catch {
         if (active) {
           setNeighborhoodError(
-            "Could not load neighborhoods."
+            t(
+              "preferences.neighborhoodError",
+              "Could not load neighborhoods."
+            )
           );
         }
       }
@@ -72,9 +94,8 @@ function Preference() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
-  // Update a regular preference
   function updatePreference(field, value) {
     setPreferences((previous) => ({
       ...previous,
@@ -84,7 +105,6 @@ function Preference() {
     setMessage("");
   }
 
-  // Update an amenity preference
   function updateAmenity(amenity, value) {
     setPreferences((previous) => ({
       ...previous,
@@ -97,13 +117,15 @@ function Preference() {
     setMessage("");
   }
 
-  // Obtain browser location when distance is selected
   function getUserLocation() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
         reject(
           new Error(
-            "Your browser does not support location access."
+            t(
+              "preferences.locationUnsupported",
+              "Your browser does not support location access."
+            )
           )
         );
         return;
@@ -121,7 +143,6 @@ function Preference() {
     });
   }
 
-  // Submit preferences to Django
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -133,12 +154,10 @@ function Preference() {
     setIsSubmitting(true);
 
     try {
-      // Copy selected preferences
       const payload = {
         ...preferences,
       };
 
-      // Request GPS only when distance filtering is selected
       if (preferences.max_distance_km !== "") {
         const position = await getUserLocation();
 
@@ -149,7 +168,6 @@ function Preference() {
           position.coords.longitude;
       }
 
-      // Send preferences to the recommendation API
       const response = await fetch(
         "http://127.0.0.1:8000/api/recommendations/",
         {
@@ -165,34 +183,48 @@ function Preference() {
 
       if (!response.ok) {
         throw new Error(
-          data.error || "Failed to get recommendations."
+          data.error ||
+            t(
+              "preferences.recommendationError",
+              "Could not load recommendations."
+            )
         );
       }
 
-      // Pass results to the recommendation preview page
       navigate("/recommendations-preview", {
         state: {
           recommendations: data.results,
         },
       });
     } catch (error) {
-      // Browser geolocation errors
       if (error.code === 1) {
         setMessage(
-          "Location permission was denied. Please allow location access to use distance filtering."
+          t(
+            "preferences.locationDenied",
+            "Location permission was denied. Please allow location access to use distance filtering."
+          )
         );
       } else if (error.code === 2) {
         setMessage(
-          "Your location is unavailable. Please check your device location settings."
+          t(
+            "preferences.locationUnavailable",
+            "Your location is unavailable. Please check your device location settings."
+          )
         );
       } else if (error.code === 3) {
         setMessage(
-          "Getting your location took too long. Please try again."
+          t(
+            "preferences.locationTimeout",
+            "Getting your location took too long. Please try again."
+          )
         );
       } else {
         setMessage(
           error.message ||
-            "Could not load recommendations."
+            t(
+              "preferences.recommendationError",
+              "Could not load recommendations."
+            )
         );
       }
     } finally {
@@ -200,182 +232,290 @@ function Preference() {
     }
   }
 
+  function preferenceOptions() {
+    return (
+      <>
+        <option value="no_preference">
+          {t("preferences.noPreference")}
+        </option>
+
+        <option value="preferred">
+          {t("preferences.preferred")}
+        </option>
+
+        <option value="required">
+          {t("preferences.required")}
+        </option>
+      </>
+    );
+  }
+
   return (
-    <main className="page-content">
-      <h2>{t("preferences.title")}</h2>
+    <main className="preferences-page">
+      <h1 className="preferences-title">
+        {t("preferences.title", "My preferences")}
+      </h1>
 
-      <p>{t("preferences.description")}</p>
+      <form
+        className="preferences-form"
+        onSubmit={handleSubmit}
+      >
+        <div className="preferences-grid">
+          <div className="preferences-column">
+            <div className="preference-item location-preference">
+              <img
+                src="/icons/location-icon.png"
+                alt=""
+              />
 
-      <form onSubmit={handleSubmit}>
-        {/* Neighborhood preference */}
-        <h3>Neighborhood</h3>
+              <div className="location-preference-content">
+                <h3>
+                  {t(
+                    "preferences.location",
+                    "My preferred location"
+                  )}
+                </h3>
 
-        <NeighborhoodFilter
-          neighborhoods={neighborhoods}
-          selectedNeighborhood={preferences.neighborhood}
-          onChange={(value) =>
-            updatePreference("neighborhood", value)
-          }
-        />
+                <div className="location-controls">
+                  <NeighborhoodFilter
+                    neighborhoods={neighborhoods}
+                    selectedNeighborhood={
+                      preferences.neighborhood
+                    }
+                    onChange={(value) =>
+                      updatePreference(
+                        "neighborhood",
+                        value
+                      )
+                    }
+                  />
 
-        {neighborhoodError && (
-          <p role="alert">{neighborhoodError}</p>
-        )}
+                  <div className="distance-control">
+                    <label htmlFor="distance">
+                      {t(
+                        "preferences.maxDistance",
+                        "Maximum distance"
+                      )}
+                    </label>
 
-        {/* Price preference */}
-        <h3>{t("preferences.priceRange")}</h3>
+                    <select
+                      id="distance"
+                      value={
+                        preferences.max_distance_km
+                      }
+                      onChange={(event) =>
+                        updatePreference(
+                          "max_distance_km",
+                          event.target.value
+                        )
+                      }
+                    >
+                      <option value="">
+                        {t("preferences.noPreference")}
+                      </option>
 
-        <label htmlFor="price">
-          {t("preferences.maxPrice")}
-        </label>
+                      <option value="1">
+                        {t("preferences.withinKm", {
+                          count: 1,
+                        })}
+                      </option>
 
-        <select
-          id="price"
-          value={preferences.max_price_level}
-          onChange={(event) =>
-            updatePreference(
-              "max_price_level",
-              event.target.value
-            )
-          }
-        >
-          <option value="">
-            {t("preferences.noPreference")}
-          </option>
+                      <option value="3">
+                        {t("preferences.withinKm", {
+                          count: 3,
+                        })}
+                      </option>
 
-          <option value="1">
-            {t("preferences.affordable")}
-          </option>
+                      <option value="5">
+                        {t("preferences.withinKm", {
+                          count: 5,
+                        })}
+                      </option>
+                    </select>
+                  </div>
+                </div>
 
-          <option value="2">
-            {t("preferences.moderate")}
-          </option>
+                {neighborhoodError && (
+                  <p role="alert">
+                    {neighborhoodError}
+                  </p>
+                )}
+              </div>
+            </div>
 
-          <option value="3">
-            {t("preferences.expensive")}
-          </option>
-        </select>
+            <div className="preference-item">
+              <img
+                src="/icons/money-icon.png"
+                alt=""
+              />
 
-        {/* Distance preference */}
-        <h3>{t("preferences.distance")}</h3>
+              <div>
+                <label htmlFor="price">
+                  {t("preferences.priceRange")}
+                </label>
 
-        <label htmlFor="distance">
-          {t("preferences.maxDistance")}
-        </label>
+                <select
+                  id="price"
+                  value={
+                    preferences.max_price_level
+                  }
+                  onChange={(event) =>
+                    updatePreference(
+                      "max_price_level",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">
+                    {t("preferences.noPreference")}
+                  </option>
 
-        <select
-          id="distance"
-          value={preferences.max_distance_km}
-          onChange={(event) =>
-            updatePreference(
-              "max_distance_km",
-              event.target.value
-            )
-          }
-        >
-          <option value="">
-            {t("preferences.noPreference")}
-          </option>
+                  <option value="1">
+                    {t("preferences.affordable")}
+                  </option>
 
-          <option value="1">1 km</option>
-          <option value="3">3 km</option>
-          <option value="5">5 km</option>
-        </select>
+                  <option value="2">
+                    {t("preferences.moderate")}
+                  </option>
 
-        {/* Amenity preferences */}
-        <h3>{t("preferences.amenities")}</h3>
+                  <option value="3">
+                    {t("preferences.expensive")}
+                  </option>
+                </select>
+              </div>
+            </div>
 
-        <p>
-          {t("preferences.amenitiesDescription")}
-        </p>
+            <div className="preference-item">
+              <img
+                src="/icons/wifi-icon.png"
+                alt=""
+              />
 
-        {amenities.map((amenity) => (
-          <div
-            key={amenity}
-            style={{ marginBottom: "16px" }}
-          >
-            <label htmlFor={amenity}>
-              {t(
-                `amenityFilter.options.${amenity}`
-              )}
-              :{" "}
-            </label>
+              <div>
+                <label htmlFor="wifi">
+                  {t("preferences.wifi")}
+                </label>
 
-            <select
-              id={amenity}
-              value={preferences.amenities[amenity]}
-              onChange={(event) =>
-                updateAmenity(
-                  amenity,
-                  event.target.value
-                )
-              }
-            >
-              <option value="no_preference">
-                {t("preferences.noPreference")}
-              </option>
+                <select
+                  id="wifi"
+                  value={preferences.amenities.wifi}
+                  onChange={(event) =>
+                    updateAmenity(
+                      "wifi",
+                      event.target.value
+                    )
+                  }
+                >
+                  {preferenceOptions()}
+                </select>
+              </div>
+            </div>
 
-              <option value="preferred">
-                {t("preferences.preferred")}
-              </option>
+            <div className="preference-item">
+              <img
+                src="/icons/food-icon.png"
+                alt=""
+              />
 
-              <option value="required">
-                {t("preferences.required")}
-              </option>
-            </select>
+              <div>
+                <label htmlFor="food">
+                  {t(
+                    "preferences.preferredFoodCategory"
+                  )}
+                </label>
+
+                <select
+                  id="food"
+                  value={
+                    preferences.preferred_food_category_id
+                  }
+                  onChange={(event) =>
+                    updatePreference(
+                      "preferred_food_category_id",
+                      event.target.value
+                    )
+                  }
+                >
+                  <option value="">
+                    {t("preferences.noPreference")}
+                  </option>
+
+                  {foodCategories.map((category) => (
+                    <option
+                      key={category.id}
+                      value={category.id}
+                    >
+                      {t(
+                        `preferences.foodCategories.${category.key}`
+                      )}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
-        ))}
 
-        {/* Food category preference */}
-        <h3>{t("preferences.foodCategory")}</h3>
+          <div className="preferences-column">
+            {amenities.map((amenity) => (
+              <div
+                className="preference-item"
+                key={amenity.key}
+              >
+                <img
+                  src={`/icons/${amenity.icon}`}
+                  alt=""
+                />
 
-        <label htmlFor="food">
-          {t("preferences.preferredFoodCategory")}
-        </label>
+                <div>
+                  <label htmlFor={amenity.key}>
+                    {t(
+                      `amenityFilter.options.${amenity.key}`,
+                      amenity.label
+                    )}
+                  </label>
 
-        <select
-          id="food"
-          value={
-            preferences.preferred_food_category_id
-          }
-          onChange={(event) =>
-            updatePreference(
-              "preferred_food_category_id",
-              event.target.value
-            )
-          }
-        >
-          <option value="">
-            {t("preferences.noPreference")}
-          </option>
-
-          {foodCategories.map((category) => (
-            <option
-              key={category.id}
-              value={category.id}
-            >
-              {t(
-                `preferences.foodCategories.${category.key}`
-              )}
-            </option>
-          ))}
-        </select>
-
-        {/* Submit preferences */}
-        <div style={{ marginTop: "24px" }}>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting
-              ? "Loading..."
-              : t("preferences.save")}
-          </button>
+                  <select
+                    id={amenity.key}
+                    value={
+                      preferences.amenities[
+                        amenity.key
+                      ]
+                    }
+                    onChange={(event) =>
+                      updateAmenity(
+                        amenity.key,
+                        event.target.value
+                      )
+                    }
+                  >
+                    {preferenceOptions()}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Display errors */}
+        <button
+          type="submit"
+          className="save-preferences-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? t("preferences.loading", "Loading...")
+            : t(
+                "preferences.getRecommendations",
+                "Get recommendations"
+              )}
+        </button>
+
         {message && (
-          <p role="alert">{message}</p>
+          <p
+            className="preferences-message"
+            role="alert"
+          >
+            {message}
+          </p>
         )}
       </form>
     </main>
