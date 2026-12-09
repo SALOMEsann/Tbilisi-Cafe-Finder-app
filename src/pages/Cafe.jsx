@@ -1,37 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import AmenityFilter from "../components/AmenityFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import PriceFilter from "../components/PriceFilter";
-import {
-  getCafes,
-  getNeighborhoods,
-} from "../services/cafeService";
+import useDebounce from "../hooks/useDebounce";
+import { getCafes, getNeighborhoods } from "../services/cafeService";
 
 function Cafe() {
   const { t } = useTranslation();
+  const searchInputRef = useRef(null);
 
-  const [selectedAmenities, setSelectedAmenities] =
-    useState([]);
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
 
-  const [selectedNeighborhood, setSelectedNeighborhood] =
-    useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
-  const [selectedMaxPrice, setSelectedMaxPrice] =
-    useState("");
-
-  const [neighborhoods, setNeighborhoods] =
-    useState([]);
-
+  const [neighborhoods, setNeighborhoods] = useState([]);
   const [cafes, setCafes] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [neighborhoodError, setNeighborhoodError] =
-    useState(false);
-
-  const [searchTerm, setSearchTerm] = useState("");
+  const [neighborhoodError, setNeighborhoodError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +61,8 @@ function Cafe() {
         const results = await getCafes(
           selectedAmenities,
           selectedNeighborhood,
-          selectedMaxPrice
+          selectedMaxPrice,
+          debouncedSearchQuery
         );
 
         if (active) {
@@ -95,17 +89,8 @@ function Cafe() {
     selectedAmenities,
     selectedNeighborhood,
     selectedMaxPrice,
+    debouncedSearchQuery,
   ]);
-
-  const filteredCafes = cafes.filter((cafe) => {
-    const search = searchTerm.toLowerCase();
-
-    return (
-      cafe.name?.toLowerCase().includes(search) ||
-      cafe.neighborhood?.toLowerCase().includes(search) ||
-      cafe.address?.toLowerCase().includes(search)
-    );
-  });
 
   return (
     <main className="cafe-page">
@@ -121,12 +106,14 @@ function Cafe() {
 
       <div className="search-row">
         <input
+          ref={searchInputRef}
           className="cafe-search"
           type="search"
+          aria-label={t("cafeSearch.label")}
           placeholder={t("cafe.searchPlaceholder")}
-          value={searchTerm}
+          value={searchQuery}
           onChange={(event) =>
-            setSearchTerm(event.target.value)
+            setSearchQuery(event.target.value)
           }
         />
 
@@ -134,38 +121,32 @@ function Cafe() {
           type="button"
           className="search-button"
           aria-label={t("cafe.searchAriaLabel")}
+          onClick={() => searchInputRef.current?.focus()}
         >
-          <svg viewBox="0 0 24 24">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
-            <line
-              x1="16"
-              y1="16"
-              x2="21"
-              y2="21"
-            />
+            <line x1="16" y1="16" x2="21" y2="21" />
           </svg>
         </button>
-
-        
       </div>
 
       <div className="basic-filters-row">
-  <NeighborhoodFilter
-    neighborhoods={neighborhoods}
-    selectedNeighborhood={selectedNeighborhood}
-    onChange={setSelectedNeighborhood}
-  />
+        <NeighborhoodFilter
+          neighborhoods={neighborhoods}
+          selectedNeighborhood={selectedNeighborhood}
+          onChange={setSelectedNeighborhood}
+        />
 
-  <PriceFilter
-    selectedMaxPrice={selectedMaxPrice}
-    onChange={setSelectedMaxPrice}
-  />
-</div>
+        <PriceFilter
+          selectedMaxPrice={selectedMaxPrice}
+          onChange={setSelectedMaxPrice}
+        />
+      </div>
 
-<AmenityFilter
-  selectedAmenities={selectedAmenities}
-  onChange={setSelectedAmenities}
-/>
+      <AmenityFilter
+        selectedAmenities={selectedAmenities}
+        onChange={setSelectedAmenities}
+      />
 
       {loading && (
         <p role="status">{t("cafe.loading")}</p>
@@ -178,41 +159,40 @@ function Cafe() {
       {!loading && !error && (
         <section
           aria-label={t("cafe.results", {
-            count: filteredCafes.length,
+            count: cafes.length,
           })}
         >
           <h2>
             {t("cafe.results", {
-              count: filteredCafes.length,
+              count: cafes.length,
             })}
           </h2>
 
-          {filteredCafes.length === 0 ? (
+          {cafes.length === 0 ? (
             <p>{t("cafe.noResults")}</p>
           ) : (
             <div className="cafe-grid">
-              {filteredCafes.map((cafe) => (
+              {cafes.map((cafe) => (
                 <article
                   className="featured-card"
                   key={cafe.id ?? cafe.cafe_id}
                 >
                   <img
-                    src={
-                      cafe.image_url ||
-                      "/cafe-image.jpg"
-                    }
+                    src={cafe.image_url || "/cafe-image.jpg"}
                     alt={cafe.name}
                   />
 
                   <div className="featured-card-content">
-                    <h2 title={cafe.name}>{cafe.name}</h2>
+                    <h2 title={cafe.name}>
+                      {cafe.name}
+                    </h2>
+
                     <p>
                       {t("cafe.location")}:{" "}
                       {t(
                         `neighborhoodNames.${cafe.neighborhood}`,
                         {
-                          defaultValue:
-                            cafe.neighborhood,
+                          defaultValue: cafe.neighborhood,
                         }
                       )}
                     </p>

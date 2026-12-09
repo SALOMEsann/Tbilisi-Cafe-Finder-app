@@ -218,7 +218,10 @@
         "level2": "$$ - Moderate or less",
         "level3": "$$$ - Any price level"
     },
-
+    "cafeSearch": {
+        "label": "Search cafés",
+        "placeholder": "Enter a café name..."
+    },
     "language": {
         "label": "Language",
         "choose": "Choose language",

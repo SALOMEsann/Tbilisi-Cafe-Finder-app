@@ -22,6 +22,7 @@ export default function CafeMap({
   selectedNeighborhood = "",
   searchTerm = "",
   selectedMaxPrice = "",
+  searchQuery = "",
 }) {
   const { t } = useTranslation();
 
@@ -37,11 +38,7 @@ export default function CafeMap({
       setError(false);
 
       try {
-        const loadedCafes = await getCafes(
-          selectedAmenities,
-          selectedNeighborhood,
-          selectedMaxPrice
-        );
+        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery);
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error("Invalid café data");
@@ -66,11 +63,7 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [
-    selectedAmenities,
-    selectedNeighborhood,
-    selectedMaxPrice,
-  ]);
+  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery]);
 
   const validCafes = cafes.filter(
     (cafe) =>

@@ -157,3 +157,134 @@ class PriceFilterTests(SimpleTestCase):
         queryset.filter.assert_any_call(
             neighborhood__iexact="Vake"
         )
+
+
+class CafeSearchTests(SimpleTestCase):
+
+    def setUp(self):
+        self.factory = APIRequestFactory()
+
+    def create_mock_queryset(self, mock_filter, mock_serializer):
+        queryset = MagicMock()
+        queryset.filter.return_value = queryset
+        queryset.order_by.return_value = queryset
+        queryset.count.return_value = 0
+
+        mock_filter.return_value = queryset
+        mock_serializer.return_value.data = []
+
+        return queryset
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_partial_name_search(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {"search": "garden"},
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_any_call(
+            name__icontains="garden"
+        )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_case_insensitive_search(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {"search": "GARDEN"},
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_any_call(
+            name__icontains="GARDEN"
+        )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_whitespace_only_search(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {"search": "   "},
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_not_called()
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_search_trims_whitespace(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {"search": "  garden  "},
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+        queryset.filter.assert_any_call(
+            name__icontains="garden"
+        )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_search_with_price_and_neighborhood(
+        self, mock_filter, mock_serializer
+    ):
+        queryset = self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {
+                "search": "garden",
+                "max_price": "2",
+                "neighborhood": "Vake",
+            },
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+
+        queryset.filter.assert_any_call(
+            name__icontains="garden"
+        )
+        queryset.filter.assert_any_call(
+            price_level__lte=2
+        )
+        queryset.filter.assert_any_call(
+            neighborhood__iexact="Vake"
+        )
