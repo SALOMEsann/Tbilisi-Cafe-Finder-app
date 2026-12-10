@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import { getNeighborhoods } from "../services/cafeService";
+import useGeolocation from "../hooks/useGeolocation";
 
 const initialPreferences = {
   neighborhood: "",
@@ -53,6 +54,7 @@ function Preference() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
+  const { getLocation } = useGeolocation();
 
   const [preferences, setPreferences] =
     useState(initialPreferences);
@@ -126,32 +128,6 @@ async function loadNeighborhoods() {
     setMessage("");
   }
 
-  function getUserLocation() {
-    return new Promise((resolve, reject) => {
-      if (!navigator.geolocation) {
-        reject(
-          new Error(
-            t(
-              "preferences.locationUnsupported",
-              "Your browser does not support location access."
-            )
-          )
-        );
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        resolve,
-        reject,
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 30000,
-        }
-      );
-    });
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -168,13 +144,10 @@ async function loadNeighborhoods() {
       };
 
       if (preferences.max_distance_km !== "") {
-        const position = await getUserLocation();
+        const position = await getLocation();
 
-        payload.user_latitude =
-          position.coords.latitude;
-
-        payload.user_longitude =
-          position.coords.longitude;
+        payload.user_latitude = position.latitude;
+        payload.user_longitude = position.longitude;
       }
 
       const response = await fetch(
