@@ -29,3 +29,49 @@
     font-size: 0.9rem;
   }
 }
+
+
+/* User location controls */
+
+.map-location-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.map-location-button {
+  padding: 12px 22px;
+  border: 2px solid #086447;
+  border-radius: 30px;
+  background-color: #086447;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.map-location-button:hover:not(:disabled) {
+  background-color: #ffffff;
+  color: #086447;
+}
+
+.map-location-button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.map-location-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.map-location-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.95rem;
+}
