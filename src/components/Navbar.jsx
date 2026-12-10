@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Link,
   NavLink,
@@ -7,9 +8,9 @@ import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 function Navbar() {
-
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const isLoggedIn = Boolean(
     localStorage.getItem("authToken")
@@ -18,70 +19,119 @@ function Navbar() {
   const navLinkClass = ({ isActive }) =>
     isActive ? "nav-link active" : "nav-link";
 
+  function closeMenu() {
+    setIsMenuOpen(false);
+  }
+
   function handleLogout() {
     localStorage.removeItem("authToken");
     localStorage.removeItem("user");
+    closeMenu();
     navigate("/login");
   }
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand">
+      <Link
+        to="/"
+        className="navbar-brand"
+        onClick={closeMenu}
+      >
         <img src="/tcf-logo.png" alt="TCF logo" />
         <span>TCF</span>
       </Link>
 
-      <ul>
-        <li>
-          <NavLink to="/cafe" className={navLinkClass}>
-            {t("nav.browse")}
-          </NavLink>
-        </li>
+      <button
+        type="button"
+        className={`menu-toggle ${
+          isMenuOpen ? "open" : ""
+        }`}
+        onClick={() => setIsMenuOpen(!isMenuOpen)}
+        aria-label="Toggle navigation menu"
+        aria-expanded={isMenuOpen}
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
-        <li>
-          <NavLink to="/map" className={navLinkClass}>
-            {t("nav.map")}
-          </NavLink>
-        </li>
+      <div
+        className={`navbar-menu ${
+          isMenuOpen ? "open" : ""
+        }`}
+      >
+        <ul>
+          <li>
+            <NavLink
+              to="/cafe"
+              className={navLinkClass}
+              onClick={closeMenu}
+            >
+              {t("nav.browse")}
+            </NavLink>
+          </li>
 
-        {!isLoggedIn && (
-          <>
-            <li>
-              <NavLink to="/login" className={navLinkClass}>
-                {t("nav.login")}
-              </NavLink>
-            </li>
+          <li>
+            <NavLink
+              to="/map"
+              className={navLinkClass}
+              onClick={closeMenu}
+            >
+              {t("nav.map")}
+            </NavLink>
+          </li>
 
-            <li>
-              <NavLink to="/register" className={navLinkClass}>
-                {t("nav.register")}
-              </NavLink>
-            </li>
-          </>
-        )}
+          {!isLoggedIn && (
+            <>
+              <li>
+                <NavLink
+                  to="/login"
+                  className={navLinkClass}
+                  onClick={closeMenu}
+                >
+                  {t("nav.login")}
+                </NavLink>
+              </li>
 
-        {isLoggedIn && (
-          <>
-            <li>
-              <NavLink to="/profile" className={navLinkClass}>
-                {t("nav.profile")}
-              </NavLink>
-            </li>
+              <li>
+                <NavLink
+                  to="/register"
+                  className={navLinkClass}
+                  onClick={closeMenu}
+                >
+                  {t("nav.register")}
+                </NavLink>
+              </li>
+            </>
+          )}
 
-            <li>
-              <button
-                type="button"
-                className="nav-link nav-logout-button"
-                onClick={handleLogout}
-              >
-                {t("nav.logout", "Log out")}
-              </button>
-            </li>
-          </>
-        )}
-      </ul>
+          {isLoggedIn && (
+            <>
+              <li>
+                <NavLink
+                  to="/profile"
+                  className={navLinkClass}
+                  onClick={closeMenu}
+                >
+                  {t("nav.profile")}
+                </NavLink>
+              </li>
 
-      <LanguageSwitcher />
+              <li>
+                <button
+                  type="button"
+                  className="nav-link nav-logout-button"
+                  onClick={handleLogout}
+                >
+                  {t("nav.logout", "Log out")}
+                </button>
+              </li>
+            </>
+          )}
+        </ul>
+
+        <LanguageSwitcher />
+      </div>
     </nav>
   );
 }

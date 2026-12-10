@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
@@ -12,18 +13,34 @@ import { getNeighborhoods } from "../services/cafeService";
 import "./Map.css";
 
 function MapPage() {
+  const location = useLocation();
+  const selectedCafe = location.state?.selectedCafe;
+
   const { t } = useTranslation();
   const searchInputRef = useRef(null);
 
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
-  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+  const [selectedAmenities, setSelectedAmenities] =
+    useState([]);
 
-  const [neighborhoods, setNeighborhoods] = useState([]);
-  const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [selectedNeighborhood, setSelectedNeighborhood] =
+    useState("");
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const [selectedMaxPrice, setSelectedMaxPrice] =
+    useState("");
+
+  const [neighborhoods, setNeighborhoods] =
+    useState([]);
+
+  const [neighborhoodError, setNeighborhoodError] =
+    useState(false);
+
+  const [searchQuery, setSearchQuery] =
+    useState("");
+
+  const debouncedSearchQuery = useDebounce(
+    searchQuery,
+    300
+  );
 
   useEffect(() => {
     let active = true;
@@ -72,7 +89,9 @@ function MapPage() {
           className="map-search-button"
           type="button"
           aria-label={t("map.searchAriaLabel")}
-          onClick={() => searchInputRef.current?.focus()}
+          onClick={() =>
+            searchInputRef.current?.focus()
+          }
         >
           <svg
             viewBox="0 0 24 24"
@@ -110,7 +129,8 @@ function MapPage() {
       {neighborhoodError && (
         <p role="alert">
           {t("map.neighborhoodError", {
-            defaultValue: "Could not load neighborhoods.",
+            defaultValue:
+              "Could not load neighborhoods.",
           })}
         </p>
       )}
@@ -119,7 +139,9 @@ function MapPage() {
         selectedAmenities={selectedAmenities}
         selectedNeighborhood={selectedNeighborhood}
         selectedMaxPrice={selectedMaxPrice}
+        selectedCafe={selectedCafe}
         searchQuery={debouncedSearchQuery}
+        searchTerm={debouncedSearchQuery}
       />
     </main>
   );
