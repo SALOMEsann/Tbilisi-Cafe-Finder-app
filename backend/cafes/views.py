@@ -19,6 +19,14 @@ AMENITY_NAMES = {
 def cafe_list(request):
     cafes = Cafes.objects.filter(is_active=True)
 
+    # Search cafés by name
+    search_query = request.query_params.get("search", "").strip()
+
+    if search_query:
+        cafes = cafes.filter(
+            name__icontains=search_query
+        )
+
     # Filter by maximum price level
     max_price_param = request.query_params.get("max_price")
 

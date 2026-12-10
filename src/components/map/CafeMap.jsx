@@ -48,6 +48,7 @@ export default function CafeMap({
   searchTerm = "",
   selectedMaxPrice = "",
   selectedCafe = null,
+  searchQuery = "",
 }) {
   const { t } = useTranslation();
 
@@ -66,7 +67,8 @@ export default function CafeMap({
         const loadedCafes = await getCafes(
           selectedAmenities,
           selectedNeighborhood,
-          selectedMaxPrice
+          selectedMaxPrice,
+          searchQuery
         );
 
         if (!Array.isArray(loadedCafes)) {
@@ -96,6 +98,7 @@ export default function CafeMap({
     selectedAmenities,
     selectedNeighborhood,
     selectedMaxPrice,
+    searchQuery,
   ]);
 
   const validCafes = cafes.filter((cafe) => {
@@ -122,9 +125,6 @@ export default function CafeMap({
       searchTerm.toLowerCase()
     );
   });
-
-  const selectedCafeId =
-    selectedCafe?.id ?? selectedCafe?.cafe_id;
 
   return (
     <div className="map-wrapper">
@@ -196,77 +196,78 @@ export default function CafeMap({
 
         {filteredCafes.map((cafe) => {
           const cafeId = cafe.id ?? cafe.cafe_id;
-          const isSelected = cafeId === selectedCafeId;
 
           return (
-    <Marker
-      key={cafeId}
-      position={[
-        Number(cafe.latitude),
-        Number(cafe.longitude),
-      ]}
-      icon={cafeMarkerIcon}
-    >
-      <Popup>
-        <div className="map-marker-popup">
-          <h3>{cafe.name}</h3>
+            <Marker
+              key={cafeId}
+              position={[
+                Number(cafe.latitude),
+                Number(cafe.longitude),
+              ]}
+              icon={cafeMarkerIcon}
+            >
+              <Popup>
+                <div className="map-marker-popup">
+                  <h3>{cafe.name}</h3>
 
-          <p>
-            {t("cafe.location")}:{" "}
-            {cafe.neighborhood}
-          </p>
+                  <p>
+                    {t("cafe.location")}:{" "}
+                    {cafe.neighborhood}
+                  </p>
 
-          <Link
-            to={`/cafe-details/${cafeId}`}
-            state={{ cafe }}
-            className="details-button"
-          >
-            {t("cafe.details")}
-          </Link>
-        </div>
-      </Popup>
-    </Marker>
-  );
+                  <Link
+                    to={`/cafe-details/${cafeId}`}
+                    state={{ cafe }}
+                    className="details-button"
+                  >
+                    {t("cafe.details")}
+                  </Link>
+                </div>
+              </Popup>
+            </Marker>
+          );
         })}
       </MapContainer>
 
       {searchTerm.trim() !== "" && (
         <section className="map-cafe-list">
           {filteredCafes.length > 0 ? (
-            filteredCafes.map((cafe) => (
-              <article
-                className="map-cafe-card"
-                key={cafe.id ?? cafe.cafe_id}
-              >
-                <img
-                  src={cafe.image_url || "/cafe-image.jpg"}
-                  alt={cafe.name}
-                />
+            filteredCafes.map((cafe) => {
+              const cafeId = cafe.id ?? cafe.cafe_id;
 
-                <h2>{cafe.name}</h2>
-
-                <p>
-                  {t("cafe.location")}:{" "}
-                  {cafe.neighborhood}
-                </p>
-
-                <p className="map-rating">
-                  ★★★★★{" "}
-                  {cafe.average_rating ??
-                    t("cafe.noRating")}
-                </p>
-
-                <Link
-                  to={`/cafe-details/${
-                    cafe.id ?? cafe.cafe_id
-                  }`}
-                  state={{ cafe }}
-                  className="details-button"
+              return (
+                <article
+                  className="map-cafe-card"
+                  key={cafeId}
                 >
-                  {t("cafe.details")}
-                </Link>
-              </article>
-            ))
+                  <img
+                    src={cafe.image_url || "/cafe-image.jpg"}
+                    alt={cafe.name}
+                  />
+
+                  <h2>{cafe.name}</h2>
+
+                  <p>
+                    {t("cafe.location")}:{" "}
+                    {cafe.neighborhood}
+                  </p>
+
+                  <p className="map-rating">
+                    ★★★★★{" "}
+                    {cafe.average_rating ??
+                      t("cafe.noRating")}
+                  </p>
+
+                  <Link
+                    to={`/cafe-details/${cafeId}`}
+                    state={{ cafe }}
+                    className="details-button"
+                  >
+                    {t("cafe.details")}
+                  </Link>
+                </article>
+              );
+            })
           ) : (
             <p>{t("cafe.noResults")}</p>
           )}
