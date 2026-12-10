@@ -181,7 +181,11 @@
         "wifi": "Wi-Fi accessibility",
         "neighborhoodError": "Could not load neighborhoods.",
         "getRecommendations": "Get recommendations",
-        "recommendationError": "Could not load recommendations."
+        "recommendationError": "Could not load recommendations.",
+        "locationDenied": "Location permission was denied. Please allow location access to use distance filtering.",
+        "locationUnavailable": "Your location is unavailable. Please check your device location settings.",
+        "locationTimeout": "Getting your location took too long. Please try again.",
+        "locationUnsupported": "Your browser does not support location access."
     },
 
     "recommendations": {
