@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
@@ -12,6 +13,10 @@ import { getNeighborhoods } from "../services/cafeService";
 import "./Map.css";
 
 function MapPage() {
+
+  const location = useLocation();
+  const selectedCafe = location.state?.selectedCafe;
+
   const { t, i18n } = useTranslation();
   const searchInputRef = useRef(null);
 
@@ -21,11 +26,19 @@ function MapPage() {
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
 
-  const [neighborhoods, setNeighborhoods] = useState([]);
-  const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [neighborhoods, setNeighborhoods] =
+    useState([]);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const [neighborhoodError, setNeighborhoodError] =
+    useState(false);
+
+  const [searchQuery, setSearchQuery] =
+    useState("");
+
+  const debouncedSearchQuery = useDebounce(
+    searchQuery,
+    300
+  );
 
   // Track which language the selected neighborhood belongs to.
   const [neighborhoodLanguage, setNeighborhoodLanguage] =
@@ -89,7 +102,9 @@ function MapPage() {
           className="map-search-button"
           type="button"
           aria-label={t("map.searchAriaLabel")}
-          onClick={() => searchInputRef.current?.focus()}
+          onClick={() =>
+            searchInputRef.current?.focus()
+          }
         >
           <svg
             viewBox="0 0 24 24"
@@ -131,7 +146,8 @@ function MapPage() {
       {neighborhoodError && (
         <p role="alert">
           {t("map.neighborhoodError", {
-            defaultValue: "Could not load neighborhoods.",
+            defaultValue:
+              "Could not load neighborhoods.",
           })}
         </p>
       )}
@@ -140,6 +156,7 @@ function MapPage() {
         selectedAmenities={selectedAmenities}
         selectedNeighborhood={activeNeighborhood}
         selectedMaxPrice={selectedMaxPrice}
+        selectedCafe={selectedCafe}
         searchQuery={debouncedSearchQuery}
         language={language}
       />

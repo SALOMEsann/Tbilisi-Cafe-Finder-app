@@ -129,7 +129,10 @@
     },
     "favorites": {
         "title": "Your Favorite Cafés",
-        "description": "Your saved favorite cafés will appear here."
+        "description": "Your saved favorite cafés will appear here.",
+        "emptyTitle": "No favorite cafés yet",
+        "emptyDescription": "The cafés you save will appear here.",
+        "browse": "Browse cafés"
     },
     "cafeDetails": {
         "title": "Café Details",
@@ -193,6 +196,7 @@
     "footer": {
         "about": "About us",
         "contact": "Contact us",
+        "terms": "Terms & Conditions",
         "copyright": "© 2026 Tbilisi Café Finder",
         "phone": "+995 555 555 555",
         "email": "TbilisiCafeFinder@gmail.com"
@@ -227,5 +231,22 @@
         "choose": "Choose language",
         "english": "English",
         "georgian": "Georgian"
+    },
+
+    "terms": {
+        "title": "Terms & Conditions",
+        "lastUpdated": "Last updated: December 2026",
+        "useTitle": "Use of the website",
+        "useText": "Tbilisi Café Finder helps users discover cafés and view information based on available data. Please use the website responsibly.",
+        "accountsTitle": "User accounts",
+        "accountsText": "You are responsible for keeping your account information secure and for the activity connected to your account.",
+        "dataTitle": "Personal data",
+        "dataText": "We use information provided by users only to support account features, preferences, favorites, and café recommendations.",
+        "accuracyTitle": "Information accuracy",
+        "accuracyText": "Café information may change. We do not guarantee that all café details, opening hours, prices, or amenities are always current.",
+        "contactTitle": "Contact us",
+        "contactText": "If you have questions about these terms, please contact us through the contact page.",
+        "changesTitle": "Changes to these terms",
+        "changesText": "These terms may be updated when necessary. Any changes will be displayed on this page."
     }
 }

@@ -17,6 +17,7 @@ function Favorites() {
     );
 
     setFavoriteCafes(updatedFavorites);
+
     localStorage.setItem(
       "favoriteCafes",
       JSON.stringify(updatedFavorites)
@@ -31,12 +32,12 @@ function Favorites() {
 
       {favoriteCafes.length === 0 ? (
         <section className="favorites-empty">
-          <h2>No favorite cafés yet</h2>
+          <h2>{t("favorites.emptyTitle")}</h2>
 
           <p>
             {t(
-              "favorites.description",
-              "Click the heart on a café details page to save it here."
+              "favorites.emptyDescription",
+              "The cafés you save will appear here."
             )}
           </p>
 
@@ -44,13 +45,20 @@ function Favorites() {
             to="/cafe"
             className="browse-favorites-button"
           >
-            Browse cafés
+            {t("favorites.browse", "Browse cafés")}
           </Link>
         </section>
       ) : (
         <section className="favorites-list">
           {favoriteCafes.map((cafe) => {
             const cafeId = cafe.id ?? cafe.cafe_id;
+
+            const neighborhood = t(
+              `neighborhoodNames.${cafe.neighborhood}`,
+              {
+                defaultValue: cafe.neighborhood,
+              }
+            );
 
             return (
               <article
@@ -65,7 +73,12 @@ function Favorites() {
 
                 <div className="favorite-information">
                   <h2>{cafe.name}</h2>
-                  <p>Location: {cafe.neighborhood}</p>
+
+                  <p>
+                    {t("cafe.location")}:{" "}
+                    {neighborhood}
+                  </p>
+
                   <p>{cafe.description}</p>
                 </div>
 
@@ -74,14 +87,17 @@ function Favorites() {
                   state={{ cafe }}
                   className="details-button"
                 >
-                  See details
+                  {t("cafe.details")}
                 </Link>
 
                 <button
                   type="button"
                   className="favorite-heart-button"
                   onClick={() => removeFavorite(cafeId)}
-                  aria-label={`Remove ${cafe.name} from favorites`}
+                  aria-label={`${t(
+                    "favorites.remove",
+                    "Remove"
+                  )} ${cafe.name}`}
                 >
                   ♥
                 </button>

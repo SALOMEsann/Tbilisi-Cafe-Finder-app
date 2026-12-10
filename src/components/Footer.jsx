@@ -16,6 +16,10 @@ function Footer() {
           <Link to="/about-us" className="footer-about-link">
             <p>{t("footer.about")}</p>
           </Link>
+
+          <Link to="/terms" className="footer-about-link">
+  {t("footer.terms")}
+</Link>
         </div>
 
         <div className="footer-contact">

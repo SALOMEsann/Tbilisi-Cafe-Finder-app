@@ -15,6 +15,32 @@ function DetailRow({ icon, label, children }) {
   );
 }
 
+function getAmenityKey(amenity) {
+  const value = amenity.toLowerCase();
+
+  if (value.includes("wifi")) {
+    return "wifi";
+  }
+
+  if (value.includes("quiet") || value.includes("noise")) {
+    return "quiet";
+  }
+
+  if (value.includes("laptop")) {
+    return "laptop_friendly";
+  }
+
+  if (value.includes("outdoor")) {
+    return "outdoor_seating";
+  }
+
+  if (value.includes("pet")) {
+    return "pet_friendly";
+  }
+
+  return amenity;
+}
+
 function getAmenityIcon(amenity) {
   const value = amenity.toLowerCase();
 
@@ -108,12 +134,19 @@ function CafeDetails() {
         <div className="cafe-details-info">
           <h1>{cafe.name}</h1>
 
-          <DetailRow
-            icon="location-icon.png"
-            label={`${t("cafeDetails.location")}: `}
-          >
-            {neighborhood}
-          </DetailRow>
+          <Link
+  to="/map"
+  state={{ selectedCafe: cafe }}
+  className="location-map-link"
+  title={t("cafeDetails.viewOnMap", "View café on map")}
+>
+  <DetailRow
+    icon="location-icon.png"
+    label={`${t("cafeDetails.location")}: `}
+  >
+    {neighborhood}
+  </DetailRow>
+</Link>
 
           <DetailRow
             icon="location-icon.png"
@@ -159,9 +192,12 @@ function CafeDetails() {
                   />
 
                   <span>
-                    {t(`amenityFilter.options.${amenity}`, {
-                      defaultValue: amenity,
-                    })}
+                    {t(
+  `amenityFilter.options.${getAmenityKey(amenity)}`,
+  {
+    defaultValue: amenity,
+  }
+)}
                   </span>
                 </div>
               ))}

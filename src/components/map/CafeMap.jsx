@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+
 import {
   MapContainer,
   TileLayer,
   Marker,
+  Popup,
   LayersControl,
+  useMap,
 } from "react-leaflet";
-import { useTranslation } from "react-i18next";
 
+import { useTranslation } from "react-i18next";
 import { getCafes } from "../../services/cafeService";
 
 import "leaflet/dist/leaflet.css";
@@ -17,10 +20,33 @@ import { cafeMarkerIcon } from "./leafletIcons.js";
 const TBILISI_CENTER = [41.7151, 44.8271];
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 
+function FocusSelectedCafe({ cafe }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!cafe) {
+      return;
+    }
+
+    const latitude = Number(cafe.latitude);
+    const longitude = Number(cafe.longitude);
+
+    if (
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude)
+    ) {
+      map.setView([latitude, longitude], 16);
+    }
+  }, [cafe, map]);
+
+  return null;
+}
+
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
   selectedMaxPrice = "",
+  selectedCafe = null,
   searchQuery = "",
   language = "en",
 }) {
@@ -78,15 +104,19 @@ export default function CafeMap({
     language,
   ]);
 
-  const validCafes = cafes.filter(
-    (cafe) =>
-      Number.isFinite(cafe.latitude) &&
-      Number.isFinite(cafe.longitude) &&
-      cafe.latitude >= -90 &&
-      cafe.latitude <= 90 &&
-      cafe.longitude >= -180 &&
-      cafe.longitude <= 180
-  );
+  const validCafes = cafes.filter((cafe) => {
+    const latitude = Number(cafe.latitude);
+    const longitude = Number(cafe.longitude);
+
+    return (
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      longitude >= -180 &&
+      longitude <= 180
+    );
+  });
 
   return (
     <div className="map-wrapper">
@@ -107,6 +137,8 @@ export default function CafeMap({
         zoom={13}
         className="cafe-map"
       >
+        <FocusSelectedCafe cafe={selectedCafe} />
+
         <LayersControl position="topright">
           <LayersControl.BaseLayer
             checked
@@ -146,23 +178,48 @@ export default function CafeMap({
           >
             <TileLayer
               url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-              attribution='Map data: &copy; OpenStreetMap contributors | Map style: &copy; OpenTopoMap'
+              attribution="Map data: © OpenStreetMap contributors | Map style: © OpenTopoMap"
               maxNativeZoom={17}
               maxZoom={19}
             />
           </LayersControl.BaseLayer>
         </LayersControl>
 
-        {validCafes.map((cafe) => (
-          <Marker
-            key={cafe.id ?? cafe.cafe_id}
-            position={[
-              cafe.latitude,
-              cafe.longitude,
-            ]}
-            icon={cafeMarkerIcon}
-          />
-        ))}
+
+{validCafes.map((cafe) => {
+  const cafeId = cafe.id ?? cafe.cafe_id;
+
+  return (
+    <Marker
+      key={cafeId}
+      position={[
+        cafe.latitude,
+        cafe.longitude,
+      ]}
+      icon={cafeMarkerIcon}
+    >
+      <Popup>
+        <div className="map-marker-popup">
+          <h3>{cafe.name}</h3>
+
+          <p>
+            {t("cafe.location")}:{" "}
+            {cafe.neighborhood}
+          </p>
+
+          <Link
+            to={`/cafe-details/${cafeId}`}
+            state={{ cafe }}
+            className="details-button"
+          >
+            {t("cafe.details")}
+          </Link>
+        </div>
+      </Popup>
+    </Marker>
+  );
+})}
+
       </MapContainer>
 
       {searchQuery.trim() !== "" && (
