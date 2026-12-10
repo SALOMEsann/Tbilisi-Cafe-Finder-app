@@ -9,8 +9,10 @@ import useDebounce from "../hooks/useDebounce";
 import { getCafes, getNeighborhoods } from "../services/cafeService";
 
 function Cafe() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const searchInputRef = useRef(null);
+
+  const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
@@ -26,19 +28,35 @@ function Cafe() {
   const [error, setError] = useState(false);
   const [neighborhoodError, setNeighborhoodError] = useState(false);
 
+  // Store the language associated with the selected neighborhood.
+  // This prevents an English neighborhood being sent with lang=ka.
+  const [neighborhoodLanguage, setNeighborhoodLanguage] =
+    useState(language);
+
+  const activeNeighborhood =
+    neighborhoodLanguage === language
+      ? selectedNeighborhood
+      : "";
+
   useEffect(() => {
     let active = true;
 
     async function loadNeighborhoods() {
       try {
-        const results = await getNeighborhoods();
+        const results = await getNeighborhoods(language);
 
         if (active) {
           setNeighborhoods(results);
+          setNeighborhoodError(false);
+          setSelectedNeighborhood("");
+          setNeighborhoodLanguage(language);
         }
       } catch {
         if (active) {
+          setNeighborhoods([]);
           setNeighborhoodError(true);
+          setSelectedNeighborhood("");
+          setNeighborhoodLanguage(language);
         }
       }
     }
@@ -48,7 +66,7 @@ function Cafe() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     let active = true;
@@ -60,9 +78,10 @@ function Cafe() {
       try {
         const results = await getCafes(
           selectedAmenities,
-          selectedNeighborhood,
+          activeNeighborhood,
           selectedMaxPrice,
-          debouncedSearchQuery
+          debouncedSearchQuery,
+          language
         );
 
         if (active) {
@@ -87,9 +106,10 @@ function Cafe() {
     };
   }, [
     selectedAmenities,
-    selectedNeighborhood,
+    activeNeighborhood,
     selectedMaxPrice,
     debouncedSearchQuery,
+    language,
   ]);
 
   return (
@@ -132,8 +152,12 @@ function Cafe() {
 
       <div className="basic-filters-row">
         <NeighborhoodFilter
-          neighborhoods={neighborhoods}
-          selectedNeighborhood={selectedNeighborhood}
+          neighborhoods={
+            neighborhoodLanguage === language
+              ? neighborhoods
+              : []
+          }
+          selectedNeighborhood={activeNeighborhood}
           onChange={setSelectedNeighborhood}
         />
 
@@ -189,12 +213,7 @@ function Cafe() {
 
                     <p>
                       {t("cafe.location")}:{" "}
-                      {t(
-                        `neighborhoodNames.${cafe.neighborhood}`,
-                        {
-                          defaultValue: cafe.neighborhood,
-                        }
-                      )}
+                      {cafe.neighborhood}
                     </p>
 
                     <p className="cafe-rating">

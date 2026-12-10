@@ -20,9 +20,9 @@ const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_API_KEY;
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
-  searchTerm = "",
   selectedMaxPrice = "",
   searchQuery = "",
+  language = "en",
 }) {
   const { t } = useTranslation();
 
@@ -38,7 +38,13 @@ export default function CafeMap({
       setError(false);
 
       try {
-        const loadedCafes = await getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery);
+        const loadedCafes = await getCafes(
+          selectedAmenities,
+          selectedNeighborhood,
+          selectedMaxPrice,
+          searchQuery,
+          language
+        );
 
         if (!Array.isArray(loadedCafes)) {
           throw new Error("Invalid café data");
@@ -50,6 +56,7 @@ export default function CafeMap({
       } catch {
         if (active) {
           setError(true);
+          setCafes([]);
         }
       } finally {
         if (active) {
@@ -63,7 +70,13 @@ export default function CafeMap({
     return () => {
       active = false;
     };
-  }, [selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery]);
+  }, [
+    selectedAmenities,
+    selectedNeighborhood,
+    selectedMaxPrice,
+    searchQuery,
+    language,
+  ]);
 
   const validCafes = cafes.filter(
     (cafe) =>
@@ -75,17 +88,6 @@ export default function CafeMap({
       cafe.longitude <= 180
   );
 
-  const filteredCafes = validCafes.filter((cafe) => {
-    const searchableText = `
-      ${cafe.name || ""}
-      ${cafe.neighborhood || ""}
-    `.toLowerCase();
-
-    return searchableText.includes(
-      searchTerm.toLowerCase()
-    );
-  });
-
   return (
     <div className="map-wrapper">
       {loading && (
@@ -96,8 +98,7 @@ export default function CafeMap({
 
       {error && (
         <p role="alert">
-          {t("mapControls.error")}{" "}
-          {t("mapControls.showingPrevious")}
+          {t("mapControls.error")}
         </p>
       )}
 
@@ -152,25 +153,35 @@ export default function CafeMap({
           </LayersControl.BaseLayer>
         </LayersControl>
 
-        {filteredCafes.map((cafe) => (
+        {validCafes.map((cafe) => (
           <Marker
             key={cafe.id ?? cafe.cafe_id}
-            position={[cafe.latitude, cafe.longitude]}
+            position={[
+              cafe.latitude,
+              cafe.longitude,
+            ]}
             icon={cafeMarkerIcon}
           />
         ))}
       </MapContainer>
 
-      {searchTerm.trim() !== "" && (
+      {searchQuery.trim() !== "" && (
         <section className="map-cafe-list">
-          {filteredCafes.length > 0 ? (
-            filteredCafes.map((cafe) => (
+          {loading ? (
+            <p role="status">
+              {t("mapControls.loading")}
+            </p>
+          ) : !error && validCafes.length > 0 ? (
+            validCafes.map((cafe) => (
               <article
                 className="map-cafe-card"
                 key={cafe.id ?? cafe.cafe_id}
               >
                 <img
-                  src={cafe.image_url || "/cafe-image.jpg"}
+                  src={
+                    cafe.image_url ||
+                    "/cafe-image.jpg"
+                  }
                   alt={cafe.name}
                 />
 
@@ -182,9 +193,14 @@ export default function CafeMap({
                 </p>
 
                 <p className="map-rating">
-                  ★★★★★{" "}
-                  {cafe.average_rating ??
-                    t("cafe.noRating")}
+                  {cafe.average_rating == null ? (
+                    t("cafe.noRating")
+                  ) : (
+                    <>
+                      ★★★★★{" "}
+                      {cafe.average_rating}
+                    </>
+                  )}
                 </p>
 
                 <Link
@@ -198,9 +214,9 @@ export default function CafeMap({
                 </Link>
               </article>
             ))
-          ) : (
+          ) : !error ? (
             <p>{t("cafe.noResults")}</p>
-          )}
+          ) : null}
         </section>
       )}
     </div>

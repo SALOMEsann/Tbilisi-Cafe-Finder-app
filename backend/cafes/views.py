@@ -1,8 +1,10 @@
+from django.db.models import Q
+
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Cafes, Amenities, CafeAmenities
+from .models import Cafes, CafeAmenities
 from .serializers import CafeSerializer
 
 
@@ -15,19 +17,39 @@ AMENITY_NAMES = {
 }
 
 
+def get_language(request):
+    language = request.query_params.get("lang", "en").strip().lower()
+
+    if language not in ("en", "ka"):
+        return None
+
+    return language
+
+
 @api_view(["GET"])
 def cafe_list(request):
+    language = get_language(request)
+
+    if language is None:
+        return Response(
+            {"error": "lang must be 'en' or 'ka'."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     cafes = Cafes.objects.filter(is_active=True)
 
-    # Search cafés by name
-    search_query = request.query_params.get("search", "").strip()
+    # Search cafes by English or Georgian name.
+    search_query = request.query_params.get(
+        "search", ""
+    ).strip()
 
     if search_query:
         cafes = cafes.filter(
-            name__icontains=search_query
+            Q(name_en__icontains=search_query)
+            | Q(name_ka__icontains=search_query)
         )
 
-    # Filter by maximum price level
+    # Filter by maximum price level.
     max_price_param = request.query_params.get("max_price")
 
     if max_price_param is not None:
@@ -41,16 +63,27 @@ def cafe_list(request):
             price_level__lte=int(max_price_param)
         )
 
+    # Filter by neighborhood in the selected language.
     selected_neighborhood = request.query_params.get(
-    "neighborhood", ""
+        "neighborhood", ""
     ).strip()
 
     if selected_neighborhood:
-        cafes = cafes.filter(
-            neighborhood__iexact=selected_neighborhood
-    )
+        neighborhood_field = (
+            f"neighborhood_{language}__iexact"
+        )
 
-    amenities_param = request.query_params.get("amenities", "")
+        cafes = cafes.filter(
+            **{
+                neighborhood_field:
+                    selected_neighborhood
+            }
+        )
+
+    # Filter by selected amenities.
+    amenities_param = request.query_params.get(
+        "amenities", ""
+    )
 
     if amenities_param:
         selected_amenities = [
@@ -80,9 +113,11 @@ def cafe_list(request):
             )
 
         for amenity in set(selected_amenities):
-            matching_cafe_ids = CafeAmenities.objects.filter(
-                amenity__name=AMENITY_NAMES[amenity]
-            ).values("cafe_id")
+            matching_cafe_ids = (
+                CafeAmenities.objects.filter(
+                    amenity__name_en=AMENITY_NAMES[amenity]
+                ).values("cafe_id")
+            )
 
             cafes = cafes.filter(
                 cafe_id__in=matching_cafe_ids
@@ -90,21 +125,40 @@ def cafe_list(request):
 
     cafes = cafes.order_by("cafe_id")
 
-    serializer = CafeSerializer(cafes, many=True)
+    serializer = CafeSerializer(
+        cafes,
+        many=True,
+        context={"request": request},
+    )
 
     return Response({
         "count": cafes.count(),
         "results": serializer.data,
     })
 
+
 @api_view(["GET"])
 def neighborhood_list(request):
+    language = get_language(request)
+
+    if language is None:
+        return Response(
+            {"error": "lang must be 'en' or 'ka'."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    neighborhood_field = f"neighborhood_{language}"
+
     neighborhoods = (
         Cafes.objects.filter(is_active=True)
-        .exclude(neighborhood__isnull=True)
-        .exclude(neighborhood__exact="")
-        .order_by("neighborhood")
-        .values_list("neighborhood", flat=True)
+        .exclude(
+            **{f"{neighborhood_field}__isnull": True}
+        )
+        .exclude(
+            **{f"{neighborhood_field}__exact": ""}
+        )
+        .order_by(neighborhood_field)
+        .values_list(neighborhood_field, flat=True)
         .distinct()
     )
 

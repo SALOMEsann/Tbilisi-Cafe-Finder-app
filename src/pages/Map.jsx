@@ -12,8 +12,10 @@ import { getNeighborhoods } from "../services/cafeService";
 import "./Map.css";
 
 function MapPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const searchInputRef = useRef(null);
+
+  const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
@@ -25,19 +27,34 @@ function MapPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
+  // Track which language the selected neighborhood belongs to.
+  const [neighborhoodLanguage, setNeighborhoodLanguage] =
+    useState(language);
+
+  const activeNeighborhood =
+    neighborhoodLanguage === language
+      ? selectedNeighborhood
+      : "";
+
   useEffect(() => {
     let active = true;
 
     async function loadNeighborhoods() {
       try {
-        const results = await getNeighborhoods();
+        const results = await getNeighborhoods(language);
 
         if (active) {
           setNeighborhoods(results);
+          setNeighborhoodError(false);
+          setSelectedNeighborhood("");
+          setNeighborhoodLanguage(language);
         }
       } catch {
         if (active) {
+          setNeighborhoods([]);
           setNeighborhoodError(true);
+          setSelectedNeighborhood("");
+          setNeighborhoodLanguage(language);
         }
       }
     }
@@ -47,7 +64,7 @@ function MapPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [language]);
 
   return (
     <main className="page-content map-page">
@@ -91,8 +108,12 @@ function MapPage() {
 
       <div className="basic-filters-row">
         <NeighborhoodFilter
-          neighborhoods={neighborhoods}
-          selectedNeighborhood={selectedNeighborhood}
+          neighborhoods={
+            neighborhoodLanguage === language
+              ? neighborhoods
+              : []
+          }
+          selectedNeighborhood={activeNeighborhood}
           onChange={setSelectedNeighborhood}
         />
 
@@ -117,9 +138,10 @@ function MapPage() {
 
       <CafeMap
         selectedAmenities={selectedAmenities}
-        selectedNeighborhood={selectedNeighborhood}
+        selectedNeighborhood={activeNeighborhood}
         selectedMaxPrice={selectedMaxPrice}
         searchQuery={debouncedSearchQuery}
+        language={language}
       />
     </main>
   );
