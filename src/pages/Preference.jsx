@@ -51,7 +51,8 @@ const foodCategories = [
 
 function Preference() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [preferences, setPreferences] =
     useState(initialPreferences);
@@ -69,32 +70,40 @@ function Preference() {
   useEffect(() => {
     let active = true;
 
-    async function loadNeighborhoods() {
-      try {
-        const results = await getNeighborhoods();
+async function loadNeighborhoods() {
+  try {
+    const results = await getNeighborhoods(language);
 
-        if (active) {
-          setNeighborhoods(results);
-          setNeighborhoodError("");
-        }
-      } catch {
-        if (active) {
-          setNeighborhoodError(
-            t(
-              "preferences.neighborhoodError",
-              "Could not load neighborhoods."
-            )
-          );
-        }
-      }
+    if (active) {
+      setNeighborhoods(results);
+      setNeighborhoodError("");
+
+      // Reset the selected neighborhood when language changes.
+      setPreferences((previous) => ({
+        ...previous,
+        neighborhood: "",
+      }));
     }
+  } catch {
+    if (active) {
+      setNeighborhoods([]);
+      setNeighborhoodError(
+        t(
+          "preferences.neighborhoodError",
+          "Could not load neighborhoods."
+        )
+      );
+    }
+  }
+}
+
 
     loadNeighborhoods();
 
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [language, t]);
 
   function updatePreference(field, value) {
     setPreferences((previous) => ({
@@ -169,7 +178,7 @@ function Preference() {
       }
 
       const response = await fetch(
-        "http://127.0.0.1:8000/api/recommendations/",
+        `http://127.0.0.1:8000/api/recommendations/?lang=${language}`,
         {
           method: "POST",
           headers: {
@@ -194,6 +203,7 @@ function Preference() {
       navigate("/recommendations-preview", {
         state: {
           recommendations: data.results,
+          requestPayload: payload,
         },
       });
     } catch (error) {

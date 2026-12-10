@@ -12,11 +12,85 @@ BEGIN;
 -- 1. SAFETY CHECK
 -- =========================================================
 
+
+-- Verify that this database still uses the original schema.
+-- This migration must not run twice or on a fresh bilingual database.
+
+
+-- =========================================================
+-- 1. SAFETY CHECK
+-- =========================================================
+
+-- Migration 001 requires the original English-only schema.
+-- Reject missing legacy columns or existing bilingual columns.
+
 DO $$
+DECLARE
+    missing_legacy_columns TEXT;
+    existing_bilingual_columns TEXT;
 BEGIN
-    IF current_database() <> 'tcf_bilingual_verify' THEN
+    -- Check that all required original columns exist.
+    SELECT string_agg(
+        required.table_name || '.' || required.column_name,
+        ', '
+    )
+    INTO missing_legacy_columns
+    FROM (
+        VALUES
+            ('cafes', 'name'),
+            ('cafes', 'description'),
+            ('cafes', 'neighborhood'),
+            ('cafes', 'address'),
+            ('amenities', 'name'),
+            ('food_categories', 'name')
+    ) AS required(table_name, column_name)
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns AS actual
+        WHERE actual.table_schema = 'public'
+          AND actual.table_name = required.table_name
+          AND actual.column_name = required.column_name
+    );
+
+    IF missing_legacy_columns IS NOT NULL THEN
         RAISE EXCEPTION
-            'Migration test must run on tcf_bilingual_verify';
+            'Migration 001 cannot run. Missing legacy columns: %',
+            missing_legacy_columns;
+    END IF;
+
+    -- Check that none of the new bilingual columns exist.
+    SELECT string_agg(
+        expected.table_name || '.' || expected.column_name,
+        ', '
+    )
+    INTO existing_bilingual_columns
+    FROM (
+        VALUES
+            ('cafes', 'name_en'),
+            ('cafes', 'name_ka'),
+            ('cafes', 'description_en'),
+            ('cafes', 'description_ka'),
+            ('cafes', 'neighborhood_en'),
+            ('cafes', 'neighborhood_ka'),
+            ('cafes', 'address_en'),
+            ('cafes', 'address_ka'),
+            ('amenities', 'name_en'),
+            ('amenities', 'name_ka'),
+            ('food_categories', 'name_en'),
+            ('food_categories', 'name_ka')
+    ) AS expected(table_name, column_name)
+    WHERE EXISTS (
+        SELECT 1
+        FROM information_schema.columns AS actual
+        WHERE actual.table_schema = 'public'
+          AND actual.table_name = expected.table_name
+          AND actual.column_name = expected.column_name
+    );
+
+    IF existing_bilingual_columns IS NOT NULL THEN
+        RAISE EXCEPTION
+            'Migration 001 cannot run. Bilingual columns already exist: %',
+            existing_bilingual_columns;
     END IF;
 END $$;
 
@@ -321,6 +395,21 @@ BEGIN
     ) THEN
         RAISE EXCEPTION
             'Migration failed: missing food category translations.';
+    END IF;
+END $$;
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM cafes
+        WHERE name_ka IS NULL
+           OR description_ka IS NULL
+           OR neighborhood_ka IS NULL
+           OR address_ka IS NULL
+    ) THEN
+        RAISE EXCEPTION
+            'Migration 001 failed: some cafes have no Georgian translations.';
     END IF;
 END $$;
 

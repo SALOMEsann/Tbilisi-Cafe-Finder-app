@@ -1,4 +1,3 @@
-
 from math import isfinite
 
 from rest_framework import status
@@ -27,6 +26,17 @@ VALID_SELECTIONS = {
 
 @api_view(["GET", "POST"])
 def recommendation_list(request):
+
+
+    # Select the language for recommendation results.
+    language = request.query_params.get("lang", "en").strip().lower()
+
+    if language not in ("en", "ka"):
+        return Response(
+            {"error": "lang must be 'en' or 'ka'."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
 
     user_lat = None
     user_lon = None
@@ -196,6 +206,7 @@ def recommendation_list(request):
     cafes = get_cafes_for_recommendations(
         user_lat=user_lat,
         user_lon=user_lon,
+        language=language,
     )
 
     # 9. FILTER BY NEIGHBORHOOD
@@ -210,6 +221,7 @@ def recommendation_list(request):
     recommendations = recommend_cafes(
         preferences,
         cafes,
+        language=language,
     )
 
     # 11. RETURN RESULTS

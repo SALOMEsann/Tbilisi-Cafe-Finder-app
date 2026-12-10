@@ -91,7 +91,7 @@ def calculate_match_percentage(points_earned, maximum_points):
     return round((points_earned / maximum_points) * 100, 2)
 
 
-def score_cafe(user_preferences, cafe):
+def score_cafe(user_preferences, cafe, language="en"):
     """
     Calculate a cafe's personalized recommendation result.
 
@@ -189,7 +189,7 @@ def score_cafe(user_preferences, cafe):
     }
 
 
-def recommend_cafes(user_preferences, cafes):
+def recommend_cafes(user_preferences, cafes, language="en"):
     """
     Recommend eligible cafes ranked by match percentage.
 
@@ -213,13 +213,18 @@ def recommend_cafes(user_preferences, cafes):
 
         
         recommendations.append({
+            "cafe_id": cafe["cafe_id"],
             "name": cafe["name"],
             "match_percentage": result["match_percentage"],
             "explanations": (
-                explain_recommendation(user_preferences, cafe)
+                explain_recommendation(
+                    user_preferences,
+                    cafe,
+                    language=language,
+                )
                 if result["status"] == "scored"
                 else []
-            )
+            ),
         })
 
 

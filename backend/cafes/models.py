@@ -4,12 +4,6 @@ from django.db import models
 class Cafes(models.Model):
     cafe_id = models.AutoField(primary_key=True)
 
-    # Original fields retained during the migration.
-    name = models.CharField(max_length=150)
-    description = models.TextField(blank=True, null=True)
-    neighborhood = models.CharField(max_length=100)
-    address = models.CharField(max_length=255)
-
     # New bilingual fields.
     name_en = models.CharField(max_length=150)
     name_ka = models.CharField(max_length=150)
@@ -45,9 +39,6 @@ class Cafes(models.Model):
 class Amenities(models.Model):
     amenity_id = models.AutoField(primary_key=True)
 
-    # Original field.
-    name = models.CharField(unique=True, max_length=100)
-
     # New bilingual fields.
     name_en = models.CharField(max_length=100, unique=True)
     name_ka = models.CharField(max_length=100, unique=True)
@@ -76,9 +67,6 @@ class CafeAmenities(models.Model):
 
 class FoodCategories(models.Model):
     category_id = models.AutoField(primary_key=True)
-
-    # Original field.
-    name = models.CharField(max_length=100, unique=True)
 
     # New bilingual fields.
     name_en = models.CharField(max_length=100, unique=True)
