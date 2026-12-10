@@ -1,7 +1,19 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-export async function getCafes(selectedAmenities = [], selectedNeighborhood = "", selectedMaxPrice = "", searchQuery = "") {
+function normalizeLanguage(language) {
+  return language === "ka" ? "ka" : "en";
+}
+
+export async function getCafes(
+  selectedAmenities = [],
+  selectedNeighborhood = "",
+  selectedMaxPrice = "",
+  searchQuery = "",
+  language = "en"
+) {
   const params = new URLSearchParams();
+
+  params.set("lang", normalizeLanguage(language));
 
   if (selectedNeighborhood) {
     params.set("neighborhood", selectedNeighborhood);
@@ -21,9 +33,7 @@ export async function getCafes(selectedAmenities = [], selectedNeighborhood = ""
 
   const queryString = params.toString();
 
-  const url = `${API_BASE_URL}/cafes/${
-    queryString ? `?${queryString}` : ""
-  }`;
+  const url = `${API_BASE_URL}/cafes/?${queryString}`;
 
   const response = await fetch(url);
 
@@ -49,14 +59,25 @@ export async function getCafesForMap(
   selectedAmenities = [],
   selectedNeighborhood = "",
   selectedMaxPrice = "",
-  searchQuery = ""
+  searchQuery = "",
+  language = "en"
 ) {
-  return getCafes(selectedAmenities, selectedNeighborhood, selectedMaxPrice, searchQuery);
+  return getCafes(
+    selectedAmenities,
+    selectedNeighborhood,
+    selectedMaxPrice,
+    searchQuery,
+    language
+  );
 }
 
-export async function getNeighborhoods() {
+export async function getNeighborhoods(language = "en") {
+  const params = new URLSearchParams({
+    lang: normalizeLanguage(language),
+  });
+
   const response = await fetch(
-    "http://127.0.0.1:8000/api/cafes/neighborhoods/"
+    `${API_BASE_URL}/cafes/neighborhoods/?${params.toString()}`
   );
 
   if (!response.ok) {
@@ -64,6 +85,10 @@ export async function getNeighborhoods() {
   }
 
   const data = await response.json();
+
+  if (!Array.isArray(data.neighborhoods)) {
+    throw new Error("Invalid neighborhood data received");
+  }
 
   return data.neighborhoods;
 }

@@ -1,60 +1,77 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 
 function RecommendedCafes({
   recommendations: providedRecommendations,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+
+  const language =
+    i18n.resolvedLanguage === "ka" ? "ka" : "en";
+
+  const requestPayload = location.state?.requestPayload;
 
   const [fetchedRecommendations, setFetchedRecommendations] =
     useState([]);
 
-  const [loading, setLoading] = useState(
-    providedRecommendations === undefined
-  );
-
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (providedRecommendations !== undefined) {
+    // Existing supplied results can be displayed directly
+    // when no saved preference payload is available.
+    if (
+      providedRecommendations !== undefined &&
+      !requestPayload
+    ) {
       return;
     }
 
     const controller = new AbortController();
 
     async function fetchRecommendations() {
-      try {
-        setLoading(true);
-        setError("");
+      setLoading(true);
+      setError("");
+      setFetchedRecommendations([]);
 
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/recommendations/",
-          {
-            signal: controller.signal,
-          }
-        );
+      try {
+        const url =
+          `http://127.0.0.1:8000/api/recommendations/` +
+          `?lang=${language}`;
+
+        const options = requestPayload
+          ? {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(requestPayload),
+              signal: controller.signal,
+            }
+          : {
+              signal: controller.signal,
+            };
+
+        const response = await fetch(url, options);
 
         if (!response.ok) {
-          throw new Error(
-            t("recommendations.error")
-          );
+          throw new Error(t("recommendations.error"));
         }
 
         const data = await response.json();
 
         if (!Array.isArray(data.results)) {
-          throw new Error(
-            t("recommendations.error")
-          );
+          throw new Error(t("recommendations.error"));
         }
 
-        setFetchedRecommendations(data.results);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(
-            t("recommendations.error")
-          );
+        if (!controller.signal.aborted) {
+          setFetchedRecommendations(data.results);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setError(t("recommendations.error"));
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -66,31 +83,27 @@ function RecommendedCafes({
     fetchRecommendations();
 
     return () => controller.abort();
-  }, [providedRecommendations, t]);
+  }, [language, requestPayload, providedRecommendations, t]);
 
-  const recommendations =
-    providedRecommendations ?? fetchedRecommendations;
+  const useProvidedResults =
+    providedRecommendations !== undefined &&
+    !requestPayload;
 
-  if (
-    loading &&
-    providedRecommendations === undefined
-  ) {
+  const recommendations = useProvidedResults
+    ? providedRecommendations
+    : fetchedRecommendations;
+
+  if (!useProvidedResults && loading) {
     return (
-      <p className="recommendations-message">
+      <p className="recommendations-message" role="status">
         {t("recommendations.loading")}
       </p>
     );
   }
 
-  if (
-    error &&
-    providedRecommendations === undefined
-  ) {
+  if (error && !useProvidedResults) {
     return (
-      <p
-        className="recommendations-message"
-        role="alert"
-      >
+      <p className="recommendations-message" role="alert">
         {error}
       </p>
     );
@@ -128,8 +141,7 @@ function RecommendedCafes({
           >
             <h3>{cafe.name}</h3>
 
-            {cafe.match_percentage !== null &&
-            cafe.match_percentage !== undefined ? (
+            {cafe.match_percentage != null ? (
               <p className="match-score">
                 {t("recommendations.match", {
                   percentage: cafe.match_percentage,
@@ -153,15 +165,18 @@ function RecommendedCafes({
               </ul>
             )}
 
-            <Link
-              to={`/cafe-details/${
-                cafe.cafe_id ?? cafe.id
-              }`}
-              state={{ cafe }}
-              className="recommendation-details-button"
-            >
-              {t("recommendations.details")}
-            </Link>
+            {(cafe.cafe_id != null ||
+              cafe.id != null) && (
+              <Link
+                to={`/cafe-details/${
+                  cafe.cafe_id ?? cafe.id
+                }`}
+                state={{ cafe }}
+                className="recommendation-details-button"
+              >
+                {t("recommendations.details")}
+              </Link>
+            )}
           </article>
         ))}
       </div>

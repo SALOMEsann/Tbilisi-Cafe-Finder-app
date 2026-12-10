@@ -4,24 +4,48 @@ import { useTranslation } from "react-i18next";
 import { getCafes } from "../services/cafeService";
 
 function Home() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
+
   const [cafes, setCafes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     async function loadCafes() {
+      setLoading(true);
+
       try {
-        const results = await getCafes([], "");
-        setCafes(results.slice(0, 3));
+        const results = await getCafes(
+          [],
+          "",
+          "",
+          "",
+          language
+        );
+
+        if (active) {
+          setCafes(results.slice(0, 3));
+        }
       } catch {
-        setCafes([]);
+        if (active) {
+          setCafes([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     loadCafes();
-  }, []);
+
+    return () => {
+      active = false;
+    };
+  }, [language]);
 
   return (
     <main className="home-page">
@@ -45,14 +69,19 @@ function Home() {
         ) : (
           <div className="featured-grid">
             {cafes.map((cafe) => (
-              <article className="featured-card" key={cafe.id}>
+              <article
+                className="featured-card"
+                key={cafe.id}
+              >
                 <img
                   src={cafe.image_url || "/cafe-image.jpg"}
                   alt={cafe.name}
                 />
 
                 <div className="featured-card-content">
-                  <h2 title={cafe.name}>{cafe.name}</h2>
+                  <h2 title={cafe.name}>
+                    {cafe.name}
+                  </h2>
 
                   <p>
                     {t("neighborhoodFilter.label")}:{" "}

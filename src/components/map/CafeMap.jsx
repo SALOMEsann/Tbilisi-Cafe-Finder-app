@@ -45,10 +45,10 @@ function FocusSelectedCafe({ cafe }) {
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
-  searchTerm = "",
   selectedMaxPrice = "",
   selectedCafe = null,
   searchQuery = "",
+  language = "en",
 }) {
   const { t } = useTranslation();
 
@@ -68,7 +68,8 @@ export default function CafeMap({
           selectedAmenities,
           selectedNeighborhood,
           selectedMaxPrice,
-          searchQuery
+          searchQuery,
+          language
         );
 
         if (!Array.isArray(loadedCafes)) {
@@ -81,6 +82,7 @@ export default function CafeMap({
       } catch {
         if (active) {
           setError(true);
+          setCafes([]);
         }
       } finally {
         if (active) {
@@ -99,6 +101,7 @@ export default function CafeMap({
     selectedNeighborhood,
     selectedMaxPrice,
     searchQuery,
+    language,
   ]);
 
   const validCafes = cafes.filter((cafe) => {
@@ -115,17 +118,6 @@ export default function CafeMap({
     );
   });
 
-  const filteredCafes = validCafes.filter((cafe) => {
-    const searchableText = `
-      ${cafe.name || ""}
-      ${cafe.neighborhood || ""}
-    `.toLowerCase();
-
-    return searchableText.includes(
-      searchTerm.toLowerCase()
-    );
-  });
-
   return (
     <div className="map-wrapper">
       {loading && (
@@ -136,8 +128,7 @@ export default function CafeMap({
 
       {error && (
         <p role="alert">
-          {t("mapControls.error")}{" "}
-          {t("mapControls.showingPrevious")}
+          {t("mapControls.error")}
         </p>
       )}
 
@@ -194,83 +185,95 @@ export default function CafeMap({
           </LayersControl.BaseLayer>
         </LayersControl>
 
-        {filteredCafes.map((cafe) => {
-          const cafeId = cafe.id ?? cafe.cafe_id;
 
-          return (
-            <Marker
-              key={cafeId}
-              position={[
-                Number(cafe.latitude),
-                Number(cafe.longitude),
-              ]}
-              icon={cafeMarkerIcon}
-            >
-              <Popup>
-                <div className="map-marker-popup">
-                  <h3>{cafe.name}</h3>
+{validCafes.map((cafe) => {
+  const cafeId = cafe.id ?? cafe.cafe_id;
 
-                  <p>
-                    {t("cafe.location")}:{" "}
-                    {cafe.neighborhood}
-                  </p>
+  return (
+    <Marker
+      key={cafeId}
+      position={[
+        cafe.latitude,
+        cafe.longitude,
+      ]}
+      icon={cafeMarkerIcon}
+    >
+      <Popup>
+        <div className="map-marker-popup">
+          <h3>{cafe.name}</h3>
 
-                  <Link
-                    to={`/cafe-details/${cafeId}`}
-                    state={{ cafe }}
-                    className="details-button"
-                  >
-                    {t("cafe.details")}
-                  </Link>
-                </div>
-              </Popup>
-            </Marker>
-          );
-        })}
+          <p>
+            {t("cafe.location")}:{" "}
+            {cafe.neighborhood}
+          </p>
+
+          <Link
+            to={`/cafe-details/${cafeId}`}
+            state={{ cafe }}
+            className="details-button"
+          >
+            {t("cafe.details")}
+          </Link>
+        </div>
+      </Popup>
+    </Marker>
+  );
+})}
+
       </MapContainer>
 
-      {searchTerm.trim() !== "" && (
+      {searchQuery.trim() !== "" && (
         <section className="map-cafe-list">
-          {filteredCafes.length > 0 ? (
-            filteredCafes.map((cafe) => {
-              const cafeId = cafe.id ?? cafe.cafe_id;
+          {loading ? (
+            <p role="status">
+              {t("mapControls.loading")}
+            </p>
+          ) : !error && validCafes.length > 0 ? (
+            validCafes.map((cafe) => (
+              <article
+                className="map-cafe-card"
+                key={cafe.id ?? cafe.cafe_id}
+              >
+                <img
+                  src={
+                    cafe.image_url ||
+                    "/cafe-image.jpg"
+                  }
+                  alt={cafe.name}
+                />
 
-              return (
-                <article
-                  className="map-cafe-card"
-                  key={cafeId}
+                <h2>{cafe.name}</h2>
+
+                <p>
+                  {t("cafe.location")}:{" "}
+                  {cafe.neighborhood}
+                </p>
+
+                <p className="map-rating">
+                  {cafe.average_rating == null ? (
+                    t("cafe.noRating")
+                  ) : (
+                    <>
+                      ★★★★★{" "}
+                      {cafe.average_rating}
+                    </>
+                  )}
+                </p>
+
+                <Link
+                  to={`/cafe-details/${
+                    cafe.id ?? cafe.cafe_id
+                  }`}
+                  state={{ cafe }}
+                  className="details-button"
                 >
-                  <img
-                    src={cafe.image_url || "/cafe-image.jpg"}
-                    alt={cafe.name}
-                  />
-
-                  <h2>{cafe.name}</h2>
-
-                  <p>
-                    {t("cafe.location")}:{" "}
-                    {cafe.neighborhood}
-                  </p>
-
-                  <p className="map-rating">
-                    ★★★★★{" "}
-                    {cafe.average_rating ??
-                      t("cafe.noRating")}
-                  </p>
-
-                  <Link
-                    to={`/cafe-details/${cafeId}`}
-                    state={{ cafe }}
-                    className="details-button"
-                  >
-                    {t("cafe.details")}
-                  </Link>
-                </article>
-              );
-            })
-          ) : (
+                  {t("cafe.details")}
+                </Link>
+              </article>
+            ))
+          ) : !error ? (
             <p>{t("cafe.noResults")}</p>
-          )}
+          ) : null}
         </section>
       )}
     </div>
