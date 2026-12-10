@@ -1,7 +1,13 @@
 from unittest.mock import patch, MagicMock
+from types import SimpleNamespace
+
+from cafes.scoring import calculate_distance
+from cafes.serializers import CafeSerializer
+from cafes.views import get_user_coordinates
 
 from django.db.models import Q
 from django.test import SimpleTestCase
+from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory
 
 from cafes.views import (
@@ -441,4 +447,264 @@ class LanguageValidationTests(CafeAPITestBase):
                 "lang", "en"
             ),
             "en",
+        )
+
+
+
+class CoordinateValidationTests(SimpleTestCase):
+
+    def setUp(self):
+        self.factory = APIRequestFactory()
+
+
+    def check_coordinates(self, params):
+        django_request = self.factory.get(
+            "/api/cafes/",
+            params,
+        )
+
+        drf_request = Request(django_request)
+
+        return get_user_coordinates(drf_request)
+
+    def test_coordinates_are_optional(self):
+        coordinates, error = self.check_coordinates({})
+
+        self.assertIsNone(coordinates)
+        self.assertIsNone(error)
+
+    def test_valid_coordinates(self):
+        coordinates, error = self.check_coordinates({
+            "user_latitude": "41.7151",
+            "user_longitude": "44.8271",
+        })
+
+        self.assertEqual(coordinates, (41.7151, 44.8271))
+        self.assertIsNone(error)
+
+    def test_missing_coordinate(self):
+        coordinates, error = self.check_coordinates({
+            "user_latitude": "41.7151",
+        })
+
+        self.assertIsNone(coordinates)
+        self.assertIsNotNone(error)
+
+    def test_invalid_coordinates(self):
+        for value in ["abc", "", "NaN", "Infinity"]:
+            with self.subTest(value=value):
+                coordinates, error = self.check_coordinates({
+                    "user_latitude": value,
+                    "user_longitude": "44.8271",
+                })
+
+                self.assertIsNone(coordinates)
+                self.assertIsNotNone(error)
+
+    def test_out_of_range_coordinates(self):
+        for latitude, longitude in [
+            ("91", "44"),
+            ("-91", "44"),
+            ("41", "181"),
+            ("41", "-181"),
+        ]:
+            with self.subTest(
+                latitude=latitude,
+                longitude=longitude,
+            ):
+                coordinates, error = self.check_coordinates({
+                    "user_latitude": latitude,
+                    "user_longitude": longitude,
+                })
+
+                self.assertIsNone(coordinates)
+                self.assertIsNotNone(error)
+
+
+class CafeDistanceTests(SimpleTestCase):
+
+    def test_same_location_has_zero_distance(self):
+        distance = calculate_distance(
+            41.7151, 44.8271,
+            41.7151, 44.8271,
+        )
+
+        self.assertAlmostEqual(distance, 0, places=5)
+
+    def test_distance_is_symmetric(self):
+        distance_a = calculate_distance(
+            41.7151, 44.8271,
+            41.7006, 44.7959,
+        )
+
+        distance_b = calculate_distance(
+            41.7006, 44.7959,
+            41.7151, 44.8271,
+        )
+
+        self.assertAlmostEqual(
+            distance_a, distance_b, places=5
+        )
+
+    def test_known_distance(self):
+        # Approximately one degree of latitude at the equator.
+        distance = calculate_distance(
+            0, 0,
+            1, 0,
+        )
+
+        self.assertAlmostEqual(
+            distance, 111.195, delta=0.01
+        )
+
+    def test_serializer_returns_distance(self):
+        cafe = SimpleNamespace(
+            latitude=41.7151,
+            longitude=44.8271,
+        )
+
+        serializer = CafeSerializer(
+            context={
+                "user_coordinates": (41.7151, 44.8271)
+            }
+        )
+
+        self.assertEqual(
+            serializer.get_distance_km(cafe),
+            0.0,
+        )
+
+    def test_serializer_without_coordinates(self):
+        cafe = SimpleNamespace(
+            latitude=41.7151,
+            longitude=44.8271,
+        )
+
+        serializer = CafeSerializer(
+            context={"user_coordinates": None}
+        )
+
+        self.assertIsNone(
+            serializer.get_distance_km(cafe)
+        )
+
+
+class CafeDistanceAPITests(CafeAPITestBase):
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_valid_coordinates_passed_to_serializer(
+        self, mock_filter, mock_serializer
+    ):
+        self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {
+                "lang": "en",
+                "user_latitude": "41.7151",
+                "user_longitude": "44.8271",
+            },
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+
+        context = mock_serializer.call_args.kwargs["context"]
+
+        self.assertEqual(
+            context["user_coordinates"],
+            (41.7151, 44.8271),
+        )
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_no_coordinates_passes_none(
+        self, mock_filter, mock_serializer
+    ):
+        self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get("/api/cafes/")
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+
+        context = mock_serializer.call_args.kwargs["context"]
+
+        self.assertIsNone(context["user_coordinates"])
+
+    def test_incomplete_coordinates_return_400(self):
+        for params in [
+            {"user_latitude": "41.7151"},
+            {"user_longitude": "44.8271"},
+        ]:
+            with self.subTest(params=params):
+                request = self.factory.get(
+                    "/api/cafes/", params
+                )
+
+                response = cafe_list(request)
+
+                self.assertEqual(response.status_code, 400)
+
+    def test_invalid_coordinates_return_400(self):
+        for params in [
+            {
+                "user_latitude": "abc",
+                "user_longitude": "44.8271",
+            },
+            {
+                "user_latitude": "91",
+                "user_longitude": "44.8271",
+            },
+            {
+                "user_latitude": "41.7151",
+                "user_longitude": "Infinity",
+            },
+        ]:
+            with self.subTest(params=params):
+                request = self.factory.get(
+                    "/api/cafes/", params
+                )
+
+                response = cafe_list(request)
+
+                self.assertEqual(response.status_code, 400)
+
+    @patch("cafes.views.CafeSerializer")
+    @patch("cafes.views.Cafes.objects.filter")
+    def test_georgian_request_supports_coordinates(
+        self, mock_filter, mock_serializer
+    ):
+        self.create_mock_queryset(
+            mock_filter, mock_serializer
+        )
+
+        request = self.factory.get(
+            "/api/cafes/",
+            {
+                "lang": "ka",
+                "user_latitude": "41.7151",
+                "user_longitude": "44.8271",
+            },
+        )
+
+        response = cafe_list(request)
+
+        self.assertEqual(response.status_code, 200)
+
+        context = mock_serializer.call_args.kwargs["context"]
+
+        self.assertEqual(
+            context["user_coordinates"],
+            (41.7151, 44.8271),
+        )
+        self.assertEqual(
+            context["request"].query_params["lang"],
+            "ka",
         )
