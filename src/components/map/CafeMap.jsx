@@ -6,6 +6,7 @@ import {
   TileLayer,
   Marker,
   Popup,
+  CircleMarker,
   LayersControl,
   useMap,
 } from "react-leaflet";
@@ -42,6 +43,28 @@ function FocusSelectedCafe({ cafe }) {
   return null;
 }
 
+
+function FocusUserLocation({ coordinates, enabled }) {
+  const map = useMap();
+
+  const latitude = coordinates?.latitude;
+  const longitude = coordinates?.longitude;
+
+  useEffect(() => {
+    if (
+      !enabled ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude)
+    ) {
+      return;
+    }
+
+    map.setView([latitude, longitude], 15);
+  }, [map, latitude, longitude, enabled]);
+
+  return null;
+}
+
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
@@ -49,6 +72,8 @@ export default function CafeMap({
   selectedCafe = null,
   searchQuery = "",
   language = "en",
+  userCoordinates = null,
+  showUserLocation = false,
 }) {
   const { t } = useTranslation();
 
@@ -138,6 +163,31 @@ export default function CafeMap({
         className="cafe-map"
       >
         <FocusSelectedCafe cafe={selectedCafe} />
+
+
+        <FocusUserLocation
+          coordinates={userCoordinates}
+          enabled={showUserLocation && !selectedCafe}
+        />
+
+        {showUserLocation && userCoordinates && (
+          <CircleMarker
+            center={[
+              userCoordinates.latitude,
+              userCoordinates.longitude,
+            ]}
+            radius={9}
+            pathOptions={{
+              color: "#ffffff",
+              weight: 3,
+              fillColor: "#2563eb",
+              fillOpacity: 1,
+            }}
+          >
+            <Popup>{t("map.yourLocation")}</Popup>
+          </CircleMarker>
+        )}
+
 
         <LayersControl position="topright">
           <LayersControl.BaseLayer
