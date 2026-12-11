@@ -34,3 +34,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Uploaded media files
+backend/media/

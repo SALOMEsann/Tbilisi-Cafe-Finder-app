@@ -22,11 +22,12 @@ class Cafes(models.Model):
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
     price_level = models.SmallIntegerField()
     opening_hours = models.TextField(blank=True, null=True)
-    image_url = models.CharField(
-        max_length=500,
+    image_url = models.JSONField(
+        default=list,
         blank=True,
         null=True,
-    )
+)
+
     is_active = models.BooleanField()
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()

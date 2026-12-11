@@ -4,6 +4,8 @@ from .models import Cafes, CafeAmenities
 
 
 class CafeSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    image_urls = serializers.SerializerMethodField()
     distance_km = serializers.SerializerMethodField()
     name = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
@@ -25,6 +27,7 @@ class CafeSerializer(serializers.ModelSerializer):
             "price_level",
             "opening_hours",
             "image_url",
+            "image_urls",
             "amenities",
         ]
 
@@ -83,3 +86,33 @@ class CafeSerializer(serializers.ModelSerializer):
         )
 
         return round(distance, 2)
+
+    def get_image_urls(self, cafe):
+        images = cafe.image_url
+
+        if not isinstance(images, list):
+            return []
+
+        request = self.context.get("request")
+
+        urls = [
+            image
+            for image in images
+            if isinstance(image, str) and image.strip()
+        ]
+
+        if request is None:
+            return urls
+
+        return [
+            request.build_absolute_uri(url)
+            if url.startswith("/") and not url.startswith("//")
+            else url
+            for url in urls
+        ]
+
+
+    def get_image_url(self, cafe):
+        images = self.get_image_urls(cafe)
+
+        return images[0] if images else None
