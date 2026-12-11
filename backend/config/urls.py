@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 from cafes.recommendation_views import recommendation_list
 
 def health_check(request):
@@ -33,3 +35,11 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/recommendations/", recommendation_list, name="recommendations"),
 ]
+
+
+# Serve uploaded images during local development only.
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+    )
