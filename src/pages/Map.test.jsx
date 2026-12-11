@@ -6,6 +6,7 @@ import {
   it,
   vi,
 } from "vitest";
+
 import {
   act,
   cleanup,
@@ -17,21 +18,58 @@ import {
 
 import MapPage from "./Map";
 
+// Shared mocks for Nearby Cafés and language changes.
+const mocks = vi.hoisted(() => ({
+  getNearbyCafes: vi.fn(),
+  getNeighborhoods: vi.fn(),
+  language: "en",
+}));
+
+const testCoordinates = {
+  latitude: 41.7151,
+  longitude: 44.8271,
+};
+
+const nearbyCafe = {
+  id: 1,
+  cafe_id: 1,
+  name: "Tbilisi Roasters",
+  neighborhood: "Marjanishvili",
+  latitude: 41.72,
+  longitude: 44.82,
+  distance_km: 1.5,
+};
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key) =>
-      ({
+    t: (key, options = {}) => {
+      const translations = {
         "map.title": "Map",
         "map.description": "Explore cafés",
         "map.showMyLocation": "Show My Location",
         "map.hideMyLocation": "Hide My Location",
         "map.locationLoading": "Finding your location...",
+        "map.showNearbyCafes": "Nearby Cafés",
+        "map.hideNearbyCafes": "Hide Nearby Cafés",
+        "map.nearbyLoading": "Finding nearby cafés...",
+        "map.nearbyError": "Could not load nearby cafés.",
+        "map.nearbyTitle": "Cafés within 3 km",
+        "map.noNearbyCafes": "No cafés found nearby.",
         "preferences.locationDenied": "Location denied",
         "preferences.locationUnavailable": "Location unavailable",
         "preferences.locationTimeout": "Location timed out",
         "preferences.locationUnsupported": "Location unsupported",
-      })[key] ?? key,
-    i18n: { resolvedLanguage: "en" },
+      };
+
+      if (key === "map.distanceAway") {
+        return `${options.distance} km away`;
+      }
+
+      return translations[key] ?? key;
+    },
+    i18n: {
+      resolvedLanguage: mocks.language,
+    },
   }),
 }));
 
@@ -45,7 +83,8 @@ vi.mock("react-router", async (importOriginal) => {
 });
 
 vi.mock("../services/cafeService", () => ({
-  getNeighborhoods: vi.fn().mockResolvedValue([]),
+  getNeighborhoods: mocks.getNeighborhoods,
+  getNearbyCafes: mocks.getNearbyCafes,
 }));
 
 vi.mock("../hooks/useDebounce", () => ({
@@ -64,9 +103,13 @@ vi.mock("../components/NeighborhoodFilter", () => ({
   default: () => null,
 }));
 
-// Mock Leaflet so we can test the Map page independently.
+// Mock Leaflet to test the page independently.
 vi.mock("../components/map/CafeMap", () => ({
-  default: ({ userCoordinates, showUserLocation }) => (
+  default: ({
+    userCoordinates,
+    showUserLocation,
+    selectedCafe,
+  }) => (
     <div data-testid="cafe-map">
       {showUserLocation && userCoordinates && (
         <div data-testid="user-location-marker">
@@ -74,19 +117,28 @@ vi.mock("../components/map/CafeMap", () => ({
           {userCoordinates.longitude}
         </div>
       )}
+
+      {selectedCafe && (
+        <div data-testid="selected-cafe">
+          {selectedCafe.name}
+        </div>
+      )}
     </div>
   ),
 }));
 
 beforeEach(() => {
+  vi.clearAllMocks();
+
+  mocks.language = "en";
+  mocks.getNeighborhoods.mockResolvedValue([]);
+  mocks.getNearbyCafes.mockResolvedValue([nearbyCafe]);
+
   vi.stubGlobal("navigator", {
     geolocation: {
       getCurrentPosition: vi.fn((onSuccess) => {
         onSuccess({
-          coords: {
-            latitude: 41.7151,
-            longitude: 44.8271,
-          },
+          coords: testCoordinates,
         });
       }),
     },
@@ -191,5 +243,211 @@ describe("Map user location", () => {
     expect(
       screen.queryByTestId("user-location-marker")
     ).toBeNull();
+  });
+});
+
+describe("Map nearby cafés", () => {
+  it("does not fetch nearby cafés automatically", () => {
+    render(<MapPage />);
+
+    expect(
+      mocks.getNearbyCafes
+    ).not.toHaveBeenCalled();
+  });
+
+  it("retrieves nearby cafés after clicking the button", async () => {
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByText("Nearby Cafés")
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tbilisi Roasters")
+      ).toBeTruthy();
+    });
+
+    expect(
+      mocks.getNearbyCafes
+    ).toHaveBeenCalledWith(
+      testCoordinates,
+      "en",
+      3
+    );
+
+    expect(
+      screen.getByText("Marjanishvili")
+    ).toBeTruthy();
+
+    expect(
+      screen.getByText("1.5 km away")
+    ).toBeTruthy();
+  });
+
+  it("displays a message when no cafés are nearby", async () => {
+    mocks.getNearbyCafes.mockResolvedValue([]);
+
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByText("Nearby Cafés")
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("No cafés found nearby.")
+      ).toBeTruthy();
+    });
+  });
+
+  it("displays an error when the API fails", async () => {
+    mocks.getNearbyCafes.mockRejectedValue(
+      new Error("Server error")
+    );
+
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByText("Nearby Cafés")
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("alert").textContent
+      ).toContain(
+        "Could not load nearby cafés."
+      );
+    });
+  });
+
+  it("selects a nearby café on the map", async () => {
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByText("Nearby Cafés")
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tbilisi Roasters")
+      ).toBeTruthy();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Tbilisi Roasters/,
+      })
+    );
+
+    expect(
+      screen.getByTestId("selected-cafe")
+        .textContent
+    ).toBe("Tbilisi Roasters");
+  });
+
+  it("hides nearby results and clears the selection", async () => {
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByText("Nearby Cafés")
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Tbilisi Roasters")
+      ).toBeTruthy();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Tbilisi Roasters/,
+      })
+    );
+
+    expect(
+      screen.getByTestId("selected-cafe")
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByText("Hide Nearby Cafés")
+    );
+
+    expect(
+      screen.queryByText("Tbilisi Roasters")
+    ).toBeNull();
+
+    expect(
+      screen.queryByTestId("selected-cafe")
+    ).toBeNull();
+  });
+
+  it("refreshes nearby cafés when the language changes", async () => {
+    const { rerender } = render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Nearby Cafés"));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Tbilisi Roasters")).toBeTruthy();
+    });
+
+    mocks.getNearbyCafes.mockResolvedValue([
+      {
+        ...nearbyCafe,
+        name: "თბილისი როსტერსი",
+        neighborhood: "მარჯანიშვილი",
+      },
+    ]);
+
+    mocks.language = "ka";
+
+    await act(async () => {
+      rerender(<MapPage />);
+    });
+
+    await waitFor(() => {
+      expect(mocks.getNearbyCafes).toHaveBeenCalledWith(
+        testCoordinates,
+        "ka",
+        3
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("თბილისი როსტერსი")).toBeTruthy();
+    });
+
+    expect(screen.queryByText("Tbilisi Roasters")).toBeNull();
+  });
+
+  it("fetches nearby cafés only once when opening the list", async () => {
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Nearby Cafés"));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Tbilisi Roasters")).toBeTruthy();
+    });
+
+    expect(mocks.getNearbyCafes).toHaveBeenCalledTimes(1);
+    expect(mocks.getNearbyCafes).toHaveBeenCalledWith(
+      testCoordinates,
+      "en",
+      3
+    );
   });
 });

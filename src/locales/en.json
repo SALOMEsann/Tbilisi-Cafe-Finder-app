@@ -77,7 +77,14 @@
         "showMyLocation": "Show My Location",
         "hideMyLocation": "Hide My Location",
         "locationLoading": "Finding your location...",
-        "yourLocation": "Your current location"
+        "yourLocation": "Your current location",
+        "showNearbyCafes": "Nearby Cafés",
+        "hideNearbyCafes": "Hide Nearby Cafés",
+        "nearbyLoading": "Finding nearby cafés...",
+        "nearbyError": "Could not load nearby cafés.",
+        "nearbyTitle": "Cafés within 3 km",
+        "noNearbyCafes": "No cafés found within 3 km of your location.",
+        "distanceAway": "{{distance}} km away"
     },
     "mapControls": {
         "loading": "Updating café markers...",

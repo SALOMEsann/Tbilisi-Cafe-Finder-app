@@ -9,30 +9,51 @@ export async function getCafes(
   selectedNeighborhood = "",
   selectedMaxPrice = "",
   searchQuery = "",
-  language = "en"
+  language = "en",
+  userCoordinates = null
 ) {
   const params = new URLSearchParams();
 
   params.set("lang", normalizeLanguage(language));
 
+  // Include user coordinates when available.
+  if (userCoordinates) {
+    const { latitude, longitude } = userCoordinates;
+
+    if (
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      longitude >= -180 &&
+      longitude <= 180
+    ) {
+      params.set("user_latitude", String(latitude));
+      params.set("user_longitude", String(longitude));
+    }
+  }
+
+  // Neighborhood filter.
   if (selectedNeighborhood) {
     params.set("neighborhood", selectedNeighborhood);
   }
 
+  // Café search.
   if (searchQuery.trim()) {
     params.set("search", searchQuery.trim());
   }
 
+  // Amenity filters.
   if (selectedAmenities.length > 0) {
     params.set("amenities", selectedAmenities.join(","));
   }
 
+  // Price filter.
   if (selectedMaxPrice !== "") {
     params.set("max_price", selectedMaxPrice);
   }
 
   const queryString = params.toString();
-
   const url = `${API_BASE_URL}/cafes/?${queryString}`;
 
   const response = await fetch(url);
@@ -52,25 +73,33 @@ export async function getCafes(
     id: cafe.cafe_id,
     latitude: Number(cafe.latitude),
     longitude: Number(cafe.longitude),
+    distance_km:
+      cafe.distance_km == null
+        ? null
+        : Number(cafe.distance_km),
   }));
 }
 
+// Retrieve cafés for the interactive map.
 export async function getCafesForMap(
   selectedAmenities = [],
   selectedNeighborhood = "",
   selectedMaxPrice = "",
   searchQuery = "",
-  language = "en"
+  language = "en",
+  userCoordinates = null
 ) {
   return getCafes(
     selectedAmenities,
     selectedNeighborhood,
     selectedMaxPrice,
     searchQuery,
-    language
+    language,
+    userCoordinates
   );
 }
 
+// Retrieve neighborhoods in the selected language.
 export async function getNeighborhoods(language = "en") {
   const params = new URLSearchParams({
     lang: normalizeLanguage(language),
@@ -91,4 +120,42 @@ export async function getNeighborhoods(language = "en") {
   }
 
   return data.neighborhoods;
+}
+
+// Retrieve cafés within a fixed radius of the user's location.
+export async function getNearbyCafes(
+  userCoordinates,
+  language = "en",
+  radiusKm = 3
+) {
+  if (
+    !userCoordinates ||
+    !Number.isFinite(userCoordinates.latitude) ||
+    !Number.isFinite(userCoordinates.longitude) ||
+    userCoordinates.latitude < -90 ||
+    userCoordinates.latitude > 90 ||
+    userCoordinates.longitude < -180 ||
+    userCoordinates.longitude > 180
+  ) {
+    throw new Error("Valid user coordinates are required.");
+  }
+
+  if (!Number.isFinite(radiusKm) || radiusKm <= 0) {
+    throw new Error("A valid nearby radius is required.");
+  }
+
+  const cafes = await getCafes(
+    [],
+    "",
+    "",
+    "",
+    language,
+    userCoordinates
+  );
+
+  return cafes.filter(
+    (cafe) =>
+      Number.isFinite(cafe.distance_km) &&
+      cafe.distance_km <= radiusKm
+  );
 }
