@@ -3,13 +3,26 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
 function Favorites() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [favoriteCafes, setFavoriteCafes] = useState(() => {
     return JSON.parse(
       localStorage.getItem("favoriteCafes") || "[]"
     );
   });
+
+  const language =
+    i18n.resolvedLanguage === "ka" ? "ka" : "en";
+
+  function getLocalizedValue(cafe, field) {
+    return (
+      cafe[`${field}_${language}`] ||
+      cafe[field] ||
+      cafe[`${field}_en`] ||
+      cafe[`${field}_ka`] ||
+      ""
+    );
+  }
 
   function removeFavorite(cafeId) {
     const updatedFavorites = favoriteCafes.filter(
@@ -53,12 +66,30 @@ function Favorites() {
           {favoriteCafes.map((cafe) => {
             const cafeId = cafe.id ?? cafe.cafe_id;
 
-            const neighborhood = t(
-              `neighborhoodNames.${cafe.neighborhood}`,
-              {
-                defaultValue: cafe.neighborhood,
-              }
+            const cafeName = getLocalizedValue(
+              cafe,
+              "name"
             );
+
+            const cafeDescription = getLocalizedValue(
+              cafe,
+              "description"
+            );
+
+            const neighborhoodValue = getLocalizedValue(
+              cafe,
+              "neighborhood"
+            );
+
+            const neighborhood =
+              language === "ka"
+                ? neighborhoodValue
+                : t(
+                    `neighborhoodNames.${neighborhoodValue}`,
+                    {
+                      defaultValue: neighborhoodValue,
+                    }
+                  );
 
             return (
               <article
@@ -66,20 +97,24 @@ function Favorites() {
                 key={cafeId}
               >
                 <img
-                  src={cafe.image_url || "/cafe-image.jpg"}
-                  alt={cafe.name}
+                  src={
+                    cafe.image_url ||
+                    cafe.imageUrl ||
+                    "/cafe-image.jpg"
+                  }
+                  alt={cafeName}
                   className="favorite-image"
                 />
 
                 <div className="favorite-information">
-                  <h2>{cafe.name}</h2>
+                  <h2>{cafeName}</h2>
 
                   <p>
                     {t("cafe.location")}:{" "}
                     {neighborhood}
                   </p>
 
-                  <p>{cafe.description}</p>
+                  <p>{cafeDescription}</p>
                 </div>
 
                 <Link
@@ -97,7 +132,7 @@ function Favorites() {
                   aria-label={`${t(
                     "favorites.remove",
                     "Remove"
-                  )} ${cafe.name}`}
+                  )} ${cafeName}`}
                 >
                   ♥
                 </button>

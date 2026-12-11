@@ -1,4 +1,5 @@
 from django.urls import path
+
 from . import views
 from .image_views import (
     upload_cafe_images,
@@ -8,8 +9,21 @@ from .image_views import (
 
 
 urlpatterns = [
-    path("", views.cafe_list, name="cafe-list"),
-    path("neighborhoods/", views.neighborhood_list, name="neighborhood-list"),
+    path(
+        "create/",
+        views.cafe_create,
+        name="cafe-create",
+    ),
+    path(
+        "",
+        views.cafe_list,
+        name="cafe-list",
+    ),
+    path(
+        "neighborhoods/",
+        views.neighborhood_list,
+        name="neighborhood-list",
+    ),
     path(
         "<int:cafe_id>/images/",
         upload_cafe_images,

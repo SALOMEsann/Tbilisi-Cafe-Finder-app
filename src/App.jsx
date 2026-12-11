@@ -18,6 +18,8 @@ import Reviews from "./pages/Reviews";
 import RecommendationPreview from "./pages/RecommendationPreview";
 import Terms from "./pages/Terms";
 
+import CreateCafe from "./pages/CreateCafe";
+
 function App() {
   return (
     <>
@@ -45,7 +47,14 @@ function App() {
           path="/recommendations-preview"
           element={<RecommendationPreview />}
         />
+
+        <Route
+  path="/create-cafe"
+  element={<CreateCafe />}
+/>
       </Routes>
+
+      
 
       <Footer />
     </>

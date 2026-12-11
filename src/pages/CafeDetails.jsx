@@ -15,28 +15,26 @@ function DetailRow({ icon, label, children }) {
   );
 }
 
+function getLocalizedValue(cafe, field, language) {
+  return (
+    cafe[`${field}_${language}`] ||
+    cafe[field] ||
+    cafe[`${field}_en`] ||
+    cafe[`${field}_ka`] ||
+    ""
+  );
+}
+
 function getAmenityKey(amenity) {
   const value = amenity.toLowerCase();
 
-  if (value.includes("wifi")) {
-    return "wifi";
-  }
-
+  if (value.includes("wifi")) return "wifi";
   if (value.includes("quiet") || value.includes("noise")) {
     return "quiet";
   }
-
-  if (value.includes("laptop")) {
-    return "laptop_friendly";
-  }
-
-  if (value.includes("outdoor")) {
-    return "outdoor_seating";
-  }
-
-  if (value.includes("pet")) {
-    return "pet_friendly";
-  }
+  if (value.includes("laptop")) return "laptop_friendly";
+  if (value.includes("outdoor")) return "outdoor_seating";
+  if (value.includes("pet")) return "pet_friendly";
 
   return amenity;
 }
@@ -57,10 +55,15 @@ function getAmenityIcon(amenity) {
 
 function CafeDetails() {
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const cafe = location.state?.cafe;
   const cafeId = cafe?.id ?? cafe?.cafe_id;
+
+  const [favoriteError, setFavoriteError] = useState("");
+
+  const language =
+    i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [isFavorite, setIsFavorite] = useState(() => {
     const savedFavorites = JSON.parse(
@@ -74,6 +77,20 @@ function CafeDetails() {
   });
 
   function toggleFavorite() {
+    const token = localStorage.getItem("authToken");
+
+    if (!token) {
+      setFavoriteError(
+        t(
+          "favorites.loginRequired",
+          "You should be logged in to save favorites."
+        )
+      );
+      return;
+    }
+
+    setFavoriteError("");
+
     const savedFavorites = JSON.parse(
       localStorage.getItem("favoriteCafes") || "[]"
     );
@@ -110,12 +127,39 @@ function CafeDetails() {
     );
   }
 
-  const neighborhood = t(
-    `neighborhoodNames.${cafe.neighborhood}`,
-    {
-      defaultValue: cafe.neighborhood,
-    }
+  const cafeName = getLocalizedValue(
+    cafe,
+    "name",
+    language
   );
+
+  const cafeDescription = getLocalizedValue(
+    cafe,
+    "description",
+    language
+  );
+
+  const neighborhoodValue = getLocalizedValue(
+    cafe,
+    "neighborhood",
+    language
+  );
+
+  const address = getLocalizedValue(
+    cafe,
+    "address",
+    language
+  );
+
+  const neighborhood =
+    language === "ka"
+      ? neighborhoodValue
+      : t(
+          `neighborhoodNames.${neighborhoodValue}`,
+          {
+            defaultValue: neighborhoodValue,
+          }
+        );
 
   return (
     <main className="cafe-details-page">
@@ -127,37 +171,52 @@ function CafeDetails() {
         <div className="cafe-details-image-section">
           <img
             src={cafe.image_url || "/cafe-image.jpg"}
-            alt={cafe.name}
+            alt={cafeName}
           />
         </div>
 
         <div className="cafe-details-info">
-          <h1>{cafe.name}</h1>
+          <h1>{cafeName}</h1>
+
+          {cafeDescription && (
+            <p className="cafe-details-description">
+              {cafeDescription}
+            </p>
+          )}
 
           <Link
-  to="/map"
-  state={{ selectedCafe: cafe }}
-  className="location-map-link"
-  title={t("cafeDetails.viewOnMap", "View café on map")}
->
-  <DetailRow
-    icon="location-icon.png"
-    label={`${t("cafeDetails.location")}: `}
-  >
-    {neighborhood}
-  </DetailRow>
-</Link>
+            to="/map"
+            state={{ selectedCafe: cafe }}
+            className="location-map-link"
+            title={t(
+              "cafeDetails.viewOnMap",
+              "View café on map"
+            )}
+          >
+            <DetailRow
+              icon="location-icon.png"
+              label={`${t(
+                "cafeDetails.location"
+              )}: `}
+            >
+              {neighborhood}
+            </DetailRow>
+          </Link>
 
           <DetailRow
             icon="location-icon.png"
-            label={`${t("cafeDetails.address")}: `}
+            label={`${t(
+              "cafeDetails.address"
+            )}: `}
           >
-            {cafe.address || "—"}
+            {address || "—"}
           </DetailRow>
 
           <DetailRow
             icon="time-icon.png"
-            label={`${t("cafeDetails.openingHours")}: `}
+            label={`${t(
+              "cafeDetails.openingHours"
+            )}: `}
           >
             {cafe.opening_hours || "—"}
           </DetailRow>
@@ -166,7 +225,9 @@ function CafeDetails() {
             <span className="star-icon">★</span>
 
             <p>
-              <strong>{t("cafeDetails.rating")}: </strong>
+              <strong>
+                {t("cafeDetails.rating")}:{" "}
+              </strong>
 
               {cafe.average_rating == null ? (
                 t("cafeDetails.noRating")
@@ -184,20 +245,27 @@ function CafeDetails() {
 
             <div className="amenities-grid">
               {(cafe.amenities || []).map((amenity) => (
-                <div className="amenity-item" key={amenity}>
+                <div
+                  className="amenity-item"
+                  key={amenity}
+                >
                   <img
-                    src={`/icons/${getAmenityIcon(amenity)}`}
+                    src={`/icons/${getAmenityIcon(
+                      amenity
+                    )}`}
                     alt=""
                     className="amenity-icon"
                   />
 
                   <span>
                     {t(
-  `amenityFilter.options.${getAmenityKey(amenity)}`,
-  {
-    defaultValue: amenity,
-  }
-)}
+                      `amenityFilter.options.${getAmenityKey(
+                        amenity
+                      )}`,
+                      {
+                        defaultValue: amenity,
+                      }
+                    )}
                   </span>
                 </div>
               ))}
@@ -211,7 +279,9 @@ function CafeDetails() {
           >
             <DetailRow
               icon="reviews-icon.png"
-              label={`${t("cafeDetails.reviews")}: `}
+              label={`${t(
+                "cafeDetails.reviews"
+              )}: `}
             >
               {t("cafeDetails.viewReviews")}
             </DetailRow>
@@ -219,25 +289,38 @@ function CafeDetails() {
 
           <DetailRow
             icon="money-icon.png"
-            label={`${t("cafeDetails.priceLevel")}: `}
+            label={`${t(
+              "cafeDetails.priceLevel"
+            )}: `}
           >
             {cafe.price_level}
           </DetailRow>
 
-          <button
-            type="button"
-            className={`favorite-button ${
-              isFavorite ? "is-favorite" : ""
-            }`}
-            onClick={toggleFavorite}
-            aria-label={
-              isFavorite
-                ? t("cafeDetails.removeFavorite")
-                : t("cafeDetails.addFavorite")
-            }
-          >
-            {isFavorite ? "♥" : "♡"}
-          </button>
+          <div className="favorite-action">
+            <button
+              type="button"
+              className={`favorite-button ${
+                isFavorite ? "is-favorite" : ""
+              }`}
+              onClick={toggleFavorite}
+              aria-label={
+                isFavorite
+                  ? t("cafeDetails.removeFavorite")
+                  : t("cafeDetails.addFavorite")
+              }
+            >
+              {isFavorite ? "♥" : "♡"}
+            </button>
+
+            {favoriteError && (
+              <p
+                role="alert"
+                className="favorite-login-error"
+              >
+                {favoriteError}
+              </p>
+            )}
+          </div>
         </div>
       </section>
     </main>
