@@ -125,7 +125,26 @@
         "account": "Account",
         "active": "Active",
         "inactive": "Inactive",
-        "memberSince": "Member since"
+        "memberSince": "Member since",
+        "moderatorTitle": "Moderator access",
+        "moderatorDescription": "Request access to help manage café information.",
+        "moderatorReasonPlaceholder": "Why would you like moderator access?",
+        "moderatorReasonRequired": "Please explain why you want moderator access.",
+        "requestModerator": "Request moderator access",
+        "submitting": "Submitting...",
+        "moderatorRequestSent": "Your moderator request was submitted.",
+        "moderatorRequestError": "Could not submit your moderator request.",
+        "moderatorLoadError": "Could not load moderator request status.",
+        "moderatorPending": "Your moderator request is pending review.",
+        "moderatorApproved": "Your moderator request was approved.",
+        "moderatorRejected": "Your moderator request was rejected.",
+        "adminRequestsTitle": "Moderator requests",
+        "adminRequestsError": "Could not load moderator requests.",
+        "noModeratorRequests": "No moderator requests yet.",
+        "status": "Status",
+        "approve": "Approve",
+        "reject": "Reject",
+        "reviewError": "Could not review this request."
     },
     "favorites": {
         "title": "Your Favorite Cafés",
@@ -252,5 +271,17 @@
         "contactText": "If you have questions about these terms, please contact us through the contact page.",
         "changesTitle": "Changes to these terms",
         "changesText": "These terms may be updated when necessary. Any changes will be displayed on this page."
+    },
+
+    "roles": {
+        "regularUser": "Regular User",
+        "administrator": "Administrator",
+        "moderator": "Moderator"
+    },
+    "moderatorStatuses": {
+        "none": "No request",
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
     }
 }

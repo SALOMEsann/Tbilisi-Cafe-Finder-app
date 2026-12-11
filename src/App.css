@@ -1610,6 +1610,129 @@ body {
   opacity: 0.75;
 }
 
+.moderator-request-section,
+.admin-moderator-section {
+  width: 100%;
+  max-width: 650px;
+  margin-top: 45px;
+  padding: 28px 32px;
+  border: 3px solid #075b3f;
+  border-radius: 24px;
+  background-color: #eef4ec;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.moderator-request-section h3,
+.admin-moderator-section h3 {
+  margin: 0 0 18px;
+  color: #075b3f;
+  font-size: 28px;
+}
+
+.moderator-request-section p,
+.admin-moderator-section p {
+  margin: 12px 0;
+  color: #075b3f;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.moderator-request-section textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  margin: 20px 0;
+  padding: 14px;
+  border: 2px solid #8a6a55;
+  border-radius: 12px;
+  background-color: #fffdf9;
+  color: #075b3f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.moderator-request-section textarea:focus {
+  outline: 2px solid #075b3f;
+}
+
+.moderator-request-section .profile-outline-button {
+  width: 100%;
+  background-color: #fffdf9;
+  cursor: pointer;
+}
+
+.moderator-request-section .profile-outline-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.moderator-request-card {
+  margin-top: 22px;
+  padding: 22px;
+  border: 2px solid #c79d7e;
+  border-radius: 18px;
+  background-color: #fffdf9;
+  text-align: center;
+}
+
+.moderator-request-card h4 {
+  margin: 0 0 8px;
+  color: #075b3f;
+  font-size: 22px;
+}
+
+.moderator-request-card p {
+  margin: 8px 0;
+  font-size: 17px;
+}
+
+.moderator-review-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.moderator-review-actions button {
+  padding: 10px 22px;
+  border: 2px solid #075b3f;
+  border-radius: 22px;
+  background-color: #075b3f;
+  color: white;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.moderator-review-actions button:last-child {
+  border-color: #8a6a55;
+  background-color: #8a6a55;
+}
+
+.moderator-review-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .moderator-request-section,
+  .admin-moderator-section {
+    padding: 22px 18px;
+  }
+
+  .moderator-review-actions {
+    flex-direction: column;
+  }
+
+  .moderator-review-actions button {
+    width: 100%;
+  }
+}
+
 @media (max-width: 950px) {
   .profile-layout {
     grid-template-columns: 1fr;
