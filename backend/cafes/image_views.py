@@ -237,3 +237,73 @@ def delete_cafe_image(request, cafe_id):
         response_data,
         status=status.HTTP_200_OK,
     )
+
+
+@api_view(["PATCH"])
+@permission_classes([IsModeratorOrAdministrator])
+def set_primary_cafe_image(request, cafe_id):
+    image_url = request.data.get("image_url")
+
+    if not isinstance(image_url, str) or not image_url.strip():
+        return Response(
+            {"error": "image_url is required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    image_url = image_url.strip()
+
+    with transaction.atomic():
+        cafe = get_object_or_404(
+            Cafes.objects.select_for_update(),
+            cafe_id=cafe_id,
+        )
+
+        images = cafe.image_url or []
+
+        if not isinstance(images, list):
+            return Response(
+                {"error": "Invalid existing image data."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        # Accept the absolute URL returned by our API
+        # or the relative URL stored in PostgreSQL.
+        request_urls = absolute_image_urls(request, images)
+
+        if image_url in request_urls:
+            selected_index = request_urls.index(image_url)
+        elif image_url in images:
+            selected_index = images.index(image_url)
+        else:
+            return Response(
+                {"error": "Image not found for this café."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        selected_image = images[selected_index]
+
+        reordered_images = [
+            selected_image,
+            *(
+                image
+                for index, image in enumerate(images)
+                if index != selected_index
+            ),
+        ]
+
+        cafe.image_url = reordered_images
+        cafe.save(update_fields=["image_url"])
+
+        response_data = image_response_data(
+            request,
+            cafe,
+            reordered_images,
+        )
+        response_data["message"] = (
+            "Primary image updated successfully."
+        )
+
+    return Response(
+        response_data,
+        status=status.HTTP_200_OK,
+    )

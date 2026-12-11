@@ -8,7 +8,7 @@ from django.test import SimpleTestCase
 from PIL import Image
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from cafes.image_views import upload_cafe_images, delete_cafe_image
+from cafes.image_views import upload_cafe_images, delete_cafe_image, set_primary_cafe_image
 
 
 def make_test_image(name="photo.jpg"):
@@ -430,3 +430,149 @@ class CafeImageDeletionTests(SimpleTestCase):
         response = self.send_delete("")
 
         self.assertEqual(response.status_code, 400)
+
+
+class CafePrimaryImageTests(SimpleTestCase):
+    def setUp(self):
+        self.factory = APIRequestFactory()
+        self.url = "/api/cafes/15/images/primary/"
+
+        self.first_image = "/media/cafes/cafe_15/first.jpg"
+        self.second_image = "/media/cafes/cafe_15/second.jpg"
+        self.third_image = "/media/cafes/cafe_15/third.jpg"
+
+    def send_patch(self, image_url, role_id=3):
+        request = self.factory.patch(
+            self.url,
+            {"image_url": image_url},
+            format="json",
+        )
+        force_authenticate(
+            request,
+            user=make_user(role_id),
+        )
+
+        return set_primary_cafe_image(request, cafe_id=15)
+
+    def test_moderator_can_change_primary_image(self):
+        cafe = Mock()
+        cafe.cafe_id = 15
+        cafe.image_url = [
+            self.first_image,
+            self.second_image,
+            self.third_image,
+        ]
+
+        with (
+            patch(
+                "cafes.image_views.get_object_or_404",
+                return_value=cafe,
+            ),
+            patch(
+                "cafes.image_views.transaction.atomic",
+                return_value=nullcontext(),
+            ),
+        ):
+            response = self.send_patch(self.third_image)
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                cafe.image_url,
+                [
+                    self.third_image,
+                    self.first_image,
+                    self.second_image,
+                ],
+            )
+            self.assertEqual(
+                response.data["image_url"],
+                f"http://testserver{self.third_image}",
+            )
+            cafe.save.assert_called_once_with(
+                update_fields=["image_url"]
+            )
+
+    def test_already_primary_image_remains_first(self):
+        cafe = Mock()
+        cafe.cafe_id = 15
+        cafe.image_url = [
+            self.first_image,
+            self.second_image,
+        ]
+
+        with (
+            patch(
+                "cafes.image_views.get_object_or_404",
+                return_value=cafe,
+            ),
+            patch(
+                "cafes.image_views.transaction.atomic",
+                return_value=nullcontext(),
+            ),
+        ):
+            response = self.send_patch(self.first_image)
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                cafe.image_url,
+                [self.first_image, self.second_image],
+            )
+
+    def test_absolute_image_url_is_accepted(self):
+        cafe = Mock()
+        cafe.cafe_id = 15
+        cafe.image_url = [
+            self.first_image,
+            self.second_image,
+        ]
+
+        with (
+            patch(
+                "cafes.image_views.get_object_or_404",
+                return_value=cafe,
+            ),
+            patch(
+                "cafes.image_views.transaction.atomic",
+                return_value=nullcontext(),
+            ),
+        ):
+            response = self.send_patch(
+                f"http://testserver{self.second_image}"
+            )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                cafe.image_url[0],
+                self.second_image,
+            )
+
+    def test_regular_user_cannot_change_primary_image(self):
+        response = self.send_patch(
+            self.second_image,
+            role_id=1,
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_unknown_image_is_rejected(self):
+        cafe = Mock()
+        cafe.cafe_id = 15
+        cafe.image_url = [self.first_image]
+
+        with (
+            patch(
+                "cafes.image_views.get_object_or_404",
+                return_value=cafe,
+            ),
+            patch(
+                "cafes.image_views.transaction.atomic",
+                return_value=nullcontext(),
+            ),
+        ):
+            response = self.send_patch(
+                "/media/cafes/cafe_20/other.jpg"
+            )
+
+            self.assertEqual(response.status_code, 404)
+            cafe.save.assert_not_called()
+            
