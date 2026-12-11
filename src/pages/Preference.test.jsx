@@ -1,51 +1,199 @@
-import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, screen, within, cleanup } from "@testing-library/react";
+import {
+  beforeEach,
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+
+import {
+  cleanup,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
 import userEvent from "@testing-library/user-event";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router";
+
 import Preference from "./Preference";
 
-describe("User Preference Form", () => {
+const mocks = vi.hoisted(() => ({
+  getNeighborhoods: vi.fn(),
+  getLocation: vi.fn(),
+}));
 
-  it("displays the preference page heading", () => {
-    render(<Preference />);
+vi.mock("../services/cafeService", () => ({
+  getNeighborhoods: mocks.getNeighborhoods,
+}));
 
-    const heading = screen.getByRole("heading", {
-      name: /your café preferences/i,
-    });
+vi.mock("../hooks/useGeolocation", () => ({
+  default: () => ({
+    getLocation: mocks.getLocation,
+  }),
+}));
 
-    expect(heading).toBeTruthy();
+vi.mock("../components/NeighborhoodFilter", () => ({
+  default: ({
+    selectedNeighborhood,
+    onChange,
+  }) => (
+    <select
+      aria-label="Neighborhood"
+      value={selectedNeighborhood}
+      onChange={(event) =>
+        onChange(event.target.value)
+      }
+    >
+      <option value="">All neighborhoods</option>
+      <option value="Vake">Vake</option>
+    </select>
+  ),
+}));
+
+vi.mock("react-i18next", () => {
+  const translations = {
+    "preferences.title": "My preferences",
+    "preferences.location": "My preferred location",
+    "preferences.maxDistance": "Maximum distance",
+    "preferences.priceRange": "Price range",
+    "preferences.noPreference": "No Preference",
+    "preferences.preferred": "Preferred",
+    "preferences.required": "Required",
+    "preferences.affordable": "$ - Affordable",
+    "preferences.moderate": "$$ - Moderate",
+    "preferences.expensive": "$$$ - Expensive",
+    "preferences.wifi": "Wi-Fi",
+    "preferences.preferredFoodCategory":
+      "Preferred food category",
+    "preferences.getRecommendations":
+      "Get recommendations",
+    "preferences.loading": "Loading...",
+    "preferences.foodCategories.georgian": "Georgian",
+    "preferences.foodCategories.asian": "Asian",
+    "preferences.foodCategories.mexican": "Mexican",
+    "preferences.foodCategories.italian": "Italian",
+  };
+
+  const t = (key, options) => {
+    if (key === "preferences.withinKm") {
+      return `${options.count} km`;
+    }
+
+    return translations[key] ??
+      (typeof options === "string" ? options : key);
+  };
+
+  return {
+    useTranslation: () => ({
+      t,
+      i18n: { resolvedLanguage: "en" },
+    }),
+  };
+});
+
+function RecommendationPreview() {
+  const location = useLocation();
+
+  return (
+    <div data-testid="recommendation-preview">
+      {JSON.stringify(location.state)}
+    </div>
+  );
+}
+
+function renderPreference() {
+  return render(
+    <MemoryRouter initialEntries={["/preferences"]}>
+      <Routes>
+        <Route
+          path="/preferences"
+          element={<Preference />}
+        />
+        <Route
+          path="/recommendations-preview"
+          element={<RecommendationPreview />}
+        />
+      </Routes>
+    </MemoryRouter>
+  );
+}
+
+beforeEach(() => {
+  mocks.getNeighborhoods.mockResolvedValue([]);
+  mocks.getLocation.mockResolvedValue({
+    latitude: 41.7151,
+    longitude: 44.8271,
   });
 
-  it("displays all eight preference dropdowns", () => {
-    render(<Preference />);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        results: [],
+      }),
+    })
+  );
+});
 
-    const dropdowns = screen.getAllByRole("combobox");
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
 
-    expect(dropdowns).toHaveLength(8);
+describe("User Preference Form", () => {
+  it("displays the preference page heading", () => {
+    renderPreference();
+
+    expect(
+      screen.getByRole("heading", {
+        name: "My preferences",
+      })
+    ).toBeTruthy();
+  });
+
+  it("displays all nine preference dropdowns", () => {
+    renderPreference();
+
+    expect(
+      screen.getAllByRole("combobox")
+    ).toHaveLength(9);
   });
 
   it("allows users to change price and distance", async () => {
     const user = userEvent.setup();
+    renderPreference();
 
-    render(<Preference />);
+    const priceDropdown =
+      screen.getByLabelText("Price range");
 
-    const dropdowns = screen.getAllByRole("combobox");
-
-    const priceDropdown = dropdowns[0];
-    const distanceDropdown = dropdowns[1];
+    const distanceDropdown =
+      screen.getByLabelText("Maximum distance");
 
     await user.selectOptions(priceDropdown, "2");
     await user.selectOptions(distanceDropdown, "3");
 
+    expect(priceDropdown.value).toBe("2");
+    expect(distanceDropdown.value).toBe("3");
+
     expect(
       within(priceDropdown).getByRole("option", {
-        name: /\$\$.*moderate/i,
+        name: "$$ - Moderate",
         selected: true,
       })
     ).toBeTruthy();
 
     expect(
       within(distanceDropdown).getByRole("option", {
-        name: /3 km/i,
+        name: "3 km",
         selected: true,
       })
     ).toBeTruthy();
@@ -53,138 +201,172 @@ describe("User Preference Form", () => {
 
   it("allows users to select amenity preferences", async () => {
     const user = userEvent.setup();
-    render(<Preference />);
+    const { container } = renderPreference();
 
-    const dropdowns = screen.getAllByRole("combobox");
+    const wifi = container.querySelector("#wifi");
+    const quiet = container.querySelector("#quiet");
+    const laptop = container.querySelector(
+      "#laptop_friendly"
+    );
+    const outdoor = container.querySelector(
+      "#outdoor_seating"
+    );
+    const pets = container.querySelector(
+      "#pet_friendly"
+    );
 
-    // Dropdowns 2-6 represent the five amenities
-    await user.selectOptions(dropdowns[2], "required");
-    await user.selectOptions(dropdowns[3], "preferred");
-    await user.selectOptions(dropdowns[4], "preferred");
-    await user.selectOptions(dropdowns[5], "no_preference");
-    await user.selectOptions(dropdowns[6], "required");
+    await user.selectOptions(wifi, "required");
+    await user.selectOptions(quiet, "preferred");
+    await user.selectOptions(laptop, "preferred");
+    await user.selectOptions(outdoor, "no_preference");
+    await user.selectOptions(pets, "required");
 
-    expect(dropdowns[2].value).toBe("required");
-    expect(dropdowns[3].value).toBe("preferred");
-    expect(dropdowns[4].value).toBe("preferred");
-    expect(dropdowns[5].value).toBe("no_preference");
-    expect(dropdowns[6].value).toBe("required");
+    expect(wifi.value).toBe("required");
+    expect(quiet.value).toBe("preferred");
+    expect(laptop.value).toBe("preferred");
+    expect(outdoor.value).toBe("no_preference");
+    expect(pets.value).toBe("required");
   });
 
   it("allows users to choose a food category", async () => {
     const user = userEvent.setup();
-    render(<Preference />);
+    const { container } = renderPreference();
 
-    const dropdowns = screen.getAllByRole("combobox");
+    const foodDropdown =
+      container.querySelector("#food");
 
-    // Last dropdown is the food category
-    await user.selectOptions(dropdowns[7], "4");
+    await user.selectOptions(foodDropdown, "4");
 
-    expect(dropdowns[7].value).toBe("4");
+    expect(foodDropdown.value).toBe("4");
   });
 
-  it("shows confirmation when preferences are saved", async () => {
+  it("navigates to recommendations after successful submission", async () => {
     const user = userEvent.setup();
-    render(<Preference />);
+    renderPreference();
 
-    const saveButton = screen.getByRole("button", {
-      name: /save preferences/i,
-    });
-
-    await user.click(saveButton);
+    await user.click(
+      screen.getByRole("button", {
+        name: "Get recommendations",
+      })
+    );
 
     expect(
-      screen.getByText(
-        /preferences captured! backend saving is not connected yet/i
+      await screen.findByTestId(
+        "recommendation-preview"
       )
     ).toBeTruthy();
+
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("captures the correct values when preferences are saved", async () => {
+  it("submits the correct preferences to the API", async () => {
     const user = userEvent.setup();
+    const { container } = renderPreference();
 
-    // Spy on console.log to inspect submitted preferences
-    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    await user.selectOptions(
+      container.querySelector("#price"),
+      "2"
+    );
 
-    try {
-      render(<Preference />);
+    await user.selectOptions(
+      container.querySelector("#distance"),
+      "3"
+    );
 
-      const dropdowns = screen.getAllByRole("combobox");
+    await user.selectOptions(
+      container.querySelector("#wifi"),
+      "required"
+    );
 
-      // Select user preferences
-      await user.selectOptions(dropdowns[0], "2"); // Price
-      await user.selectOptions(dropdowns[1], "3"); // Distance
-      await user.selectOptions(dropdowns[2], "required"); // Wi-Fi
-      await user.selectOptions(dropdowns[3], "preferred"); // Quiet
-      await user.selectOptions(dropdowns[7], "4"); // Italian food
+    await user.selectOptions(
+      container.querySelector("#quiet"),
+      "preferred"
+    );
 
-      // Click Save
-      await user.click(
-        screen.getByRole("button", { name: /save preferences/i })
-      );
+    await user.selectOptions(
+      container.querySelector("#food"),
+      "4"
+    );
 
-      // Verify the values captured by the form
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "Selected preferences:",
-        expect.objectContaining({
-          max_price_level: "2",
-          max_distance_km: "3",
-          preferred_food_category_id: "4",
-          amenities: expect.objectContaining({
-            wifi: "required",
-            quiet: "preferred",
-            laptop_friendly: "no_preference",
-            outdoor_seating: "no_preference",
-            pet_friendly: "no_preference",
-          }),
-        })
-      );
-    } finally {
-      consoleSpy.mockRestore();
-    }
+    await user.click(
+      screen.getByRole("button", {
+        name: "Get recommendations",
+      })
+    );
+
+    await screen.findByTestId(
+      "recommendation-preview"
+    );
+
+    expect(fetch).toHaveBeenCalledOnce();
+
+    const [url, options] = fetch.mock.calls[0];
+    const payload = JSON.parse(options.body);
+
+    expect(url).toContain(
+      "/api/recommendations/?lang=en"
+    );
+
+    expect(options.method).toBe("POST");
+
+    expect(payload).toEqual(
+      expect.objectContaining({
+        max_price_level: "2",
+        max_distance_km: "3",
+        preferred_food_category_id: "4",
+        user_latitude: 41.7151,
+        user_longitude: 44.8271,
+        amenities: expect.objectContaining({
+          wifi: "required",
+          quiet: "preferred",
+          laptop_friendly: "no_preference",
+          outdoor_seating: "no_preference",
+          pet_friendly: "no_preference",
+        }),
+      })
+    );
+
+    expect(
+      mocks.getLocation
+    ).toHaveBeenCalledOnce();
   });
 
   it("allows users to reset a preference to No Preference", async () => {
     const user = userEvent.setup();
-    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { container } = renderPreference();
 
-    try {
-      render(<Preference />);
+    const wifiDropdown =
+      container.querySelector("#wifi");
 
-      const dropdowns = screen.getAllByRole("combobox");
-      const wifiDropdown = dropdowns[2];
+    await user.selectOptions(
+      wifiDropdown,
+      "required"
+    );
 
-      // First, require Wi-Fi
-      await user.selectOptions(wifiDropdown, "required");
-      expect(wifiDropdown.value).toBe("required");
+    expect(wifiDropdown.value).toBe("required");
 
-      // Change back to No Preference
-      await user.selectOptions(wifiDropdown, "no_preference");
-      expect(wifiDropdown.value).toBe("no_preference");
+    await user.selectOptions(
+      wifiDropdown,
+      "no_preference"
+    );
 
-      // Save the updated preferences
-      await user.click(
-        screen.getByRole("button", { name: /save preferences/i })
-      );
+    expect(wifiDropdown.value).toBe("no_preference");
 
-      // Verify that the updated selection was captured
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "Selected preferences:",
-        expect.objectContaining({
-          amenities: expect.objectContaining({
-            wifi: "no_preference",
-          }),
-        })
-      );
-    } finally {
-      consoleSpy.mockRestore();
-    }
+    await user.click(
+      screen.getByRole("button", {
+        name: "Get recommendations",
+      })
+    );
+
+    await screen.findByTestId(
+      "recommendation-preview"
+    );
+
+    const [, options] = fetch.mock.calls[0];
+    const payload = JSON.parse(options.body);
+
+    expect(payload.amenities.wifi).toBe(
+      "no_preference"
+    );
   });
-
-
-
-afterEach(() => {
-  cleanup();
-});
-
 });
