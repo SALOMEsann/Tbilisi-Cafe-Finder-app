@@ -94,7 +94,9 @@
         "defaultSort": "Default",
         "nearestFirst": "Nearest first",
         "farthestFirst": "Farthest first",
-        "noCafesWithinDistance": "No cafés found within the selected distance."
+        "noCafesWithinDistance": "No cafés found within the selected distance.",
+        "minimumRating": "Minimum Rating",
+        "anyRating": "Any rating"
     },
     "mapControls": {
         "loading": "Updating café markers...",

@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, Avg, Count
 
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -168,7 +168,50 @@ def cafe_list(request):
                 cafe_id__in=matching_cafe_ids
             )
 
-    cafes = cafes.order_by("cafe_id")
+
+    # Calculate average ratings from active reviews only.
+    cafes = cafes.annotate(
+        average_rating=Avg(
+            "reviews__rating",
+            filter=Q(reviews__is_active=True),
+        ),
+        review_count=Count(
+            "reviews",
+            filter=Q(reviews__is_active=True),
+            distinct=True,
+        ),
+    ).order_by("cafe_id")
+
+
+    # Filter cafés by minimum average rating.
+    min_rating = request.query_params.get("min_rating")
+
+    if min_rating is not None:
+        try:
+            rating_value = float(min_rating)
+        except (TypeError, ValueError):
+            rating_value = None
+
+        if (
+            rating_value is None
+            or not isfinite(rating_value)
+            or not 1 <= rating_value <= 5
+            or (rating_value * 2) % 1 != 0
+        ):
+            return Response(
+                {
+                    "error": (
+                        "min_rating must be between 1 and 5 "
+                        "in increments of 0.5."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cafes = cafes.filter(
+            average_rating__gte=rating_value
+        )
+
 
     serializer = CafeSerializer(
         cafes,

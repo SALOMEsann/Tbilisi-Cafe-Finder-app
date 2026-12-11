@@ -10,7 +10,8 @@ export async function getCafes(
   selectedMaxPrice = "",
   searchQuery = "",
   language = "en",
-  userCoordinates = null
+  userCoordinates = null,
+  minrating = null
 ) {
   const params = new URLSearchParams();
 
@@ -53,6 +54,11 @@ export async function getCafes(
     params.set("max_price", selectedMaxPrice);
   }
 
+  // Minimum average rating filter.
+  if (minrating !== null && minrating !== "") {
+    params.set("min_rating", String(minrating));
+  }
+
   const queryString = params.toString();
   const url = `${API_BASE_URL}/cafes/?${queryString}`;
 
@@ -68,6 +74,7 @@ export async function getCafes(
     throw new Error("Invalid café data received");
   }
 
+
   return data.results.map((cafe) => ({
     ...cafe,
     id: cafe.cafe_id,
@@ -77,6 +84,11 @@ export async function getCafes(
       cafe.distance_km == null
         ? null
         : Number(cafe.distance_km),
+    average_rating:
+      cafe.average_rating == null
+        ? null
+        : Number(cafe.average_rating),
+    review_count: Number(cafe.review_count ?? 0),
   }));
 }
 
@@ -87,7 +99,8 @@ export async function getCafesForMap(
   selectedMaxPrice = "",
   searchQuery = "",
   language = "en",
-  userCoordinates = null
+  userCoordinates = null,
+  minrating = null
 ) {
   return getCafes(
     selectedAmenities,
@@ -95,7 +108,8 @@ export async function getCafesForMap(
     selectedMaxPrice,
     searchQuery,
     language,
-    userCoordinates
+    userCoordinates,
+    minrating
   );
 }
 

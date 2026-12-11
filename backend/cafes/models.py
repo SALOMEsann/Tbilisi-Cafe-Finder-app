@@ -1,6 +1,5 @@
 from django.db import models
 
-
 class Cafes(models.Model):
     cafe_id = models.AutoField(primary_key=True)
 
@@ -93,3 +92,32 @@ class CafeFoodCategories(models.Model):
     class Meta:
         managed = False
         db_table = "cafe_food_categories"
+
+
+class Review(models.Model):
+    review_id = models.AutoField(primary_key=True)
+
+    cafe = models.ForeignKey(
+        Cafes,
+        on_delete=models.DO_NOTHING,
+        db_column="cafe_id",
+        related_name="reviews",
+    )
+
+    user_id = models.IntegerField()
+
+    rating = models.SmallIntegerField()
+
+    review_text = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = "reviews"

@@ -76,6 +76,7 @@ function MapPage() {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+  const [minRating, setMinRating] = useState("");
 
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [neighborhoodError, setNeighborhoodError] = useState(false);
@@ -524,6 +525,29 @@ async function handleDistanceSortChange(value) {
           selectedMaxPrice={selectedMaxPrice}
           onChange={setSelectedMaxPrice}
         />
+
+
+        <div className="rating-filter">
+          <label htmlFor="map-min-rating">
+            {t("map.minimumRating")}
+          </label>
+
+          <select
+            id="map-min-rating"
+            value={minRating}
+            onChange={(event) => setMinRating(event.target.value)}
+          >
+            <option value="">
+              {t("map.anyRating")}
+            </option>
+            <option value="3">3+ ★</option>
+            <option value="3.5">3.5+ ★</option>
+            <option value="4">4+ ★</option>
+            <option value="4.5">4.5+ ★</option>
+            <option value="5">5 ★</option>
+          </select>
+        </div>
+
       </div>
 
       {/* Amenity filters */}
@@ -558,7 +582,7 @@ async function handleDistanceSortChange(value) {
         showUserLocation={showUserLocation}
         maxDistanceKm={maxDistanceKm}
         distanceSortOrder={distanceSortOrder}
-
+        minRating={minRating}
       />
 
       {/* Nearby cafés results, displayed below the map */}

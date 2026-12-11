@@ -94,7 +94,9 @@
         "defaultSort": "ნაგულისხმევი",
         "nearestFirst": "ჯერ უახლოესი",
         "farthestFirst": "ჯერ ყველაზე შორეული",
-        "noCafesWithinDistance": "არჩეული მანძილის ფარგლებში კაფეები ვერ მოიძებნა."
+        "noCafesWithinDistance": "არჩეული მანძილის ფარგლებში კაფეები ვერ მოიძებნა.",
+        "minimumRating": "მინიმალური რეიტინგი",
+        "anyRating": "ნებისმიერი რეიტინგი"
     },
     "mapControls": {
         "loading": "კაფეების ნიშნულები ახლდება...",
