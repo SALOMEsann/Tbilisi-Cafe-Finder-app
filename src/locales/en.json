@@ -73,7 +73,11 @@
         "description": "Discover cafés around Tbilisi using our interactive map.",
         "neighborhoodError": "Could not load neighborhoods.",
         "searchPlaceholder": "Search by café or location",
-        "searchAriaLabel": "Search cafés"
+        "searchAriaLabel": "Search cafés",
+        "showMyLocation": "Show My Location",
+        "hideMyLocation": "Hide My Location",
+        "locationLoading": "Finding your location...",
+        "yourLocation": "Your current location"
     },
     "mapControls": {
         "loading": "Updating café markers...",

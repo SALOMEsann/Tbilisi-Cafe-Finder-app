@@ -3,6 +3,7 @@ from django.db.models import Q
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from math import isfinite
 
 from .models import Cafes, CafeAmenities
 from .serializers import CafeSerializer
@@ -26,6 +27,37 @@ def get_language(request):
     return language
 
 
+def get_user_coordinates(request):
+    """Validate optional user coordinates from query parameters."""
+    raw_latitude = request.query_params.get("user_latitude")
+    raw_longitude = request.query_params.get("user_longitude")
+
+    # Coordinates are optional, but must be provided together.
+    if raw_latitude is None and raw_longitude is None:
+        return None, None
+
+    if raw_latitude is None or raw_longitude is None:
+        return None, (
+            "user_latitude and user_longitude "
+            "must be provided together."
+        )
+
+    try:
+        latitude = float(raw_latitude)
+        longitude = float(raw_longitude)
+    except (ValueError, TypeError):
+        return None, "Coordinates must be valid numbers."
+
+    if not (
+        isfinite(latitude)
+        and isfinite(longitude)
+        and -90 <= latitude <= 90
+        and -180 <= longitude <= 180
+    ):
+        return None, "Coordinates are out of range."
+
+    return (latitude, longitude), None
+
 @api_view(["GET"])
 def cafe_list(request):
     language = get_language(request)
@@ -35,6 +67,19 @@ def cafe_list(request):
             {"error": "lang must be 'en' or 'ka'."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+
+    # Validate optional user coordinates.
+    user_coordinates, coordinate_error = get_user_coordinates(
+        request
+    )
+
+    if coordinate_error:
+        return Response(
+            {"error": coordinate_error},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
 
     cafes = Cafes.objects.filter(is_active=True)
 
@@ -128,7 +173,10 @@ def cafe_list(request):
     serializer = CafeSerializer(
         cafes,
         many=True,
-        context={"request": request},
+        context={
+            "request": request,
+            "user_coordinates": user_coordinates,
+        },
     )
 
     return Response({

@@ -73,7 +73,11 @@
         "description": "აღმოაჩინე თბილისის კაფეები ინტერაქტიული რუკის დახმარებით.",
         "neighborhoodError": "უბნების ჩატვირთვა ვერ მოხერხდა.",
         "searchPlaceholder": "მოძებნე კაფე ან მდებარეობა",
-        "searchAriaLabel": "კაფეების ძიება"
+        "searchAriaLabel": "კაფეების ძიება",
+        "showMyLocation": "ჩემი მდებარეობის ჩვენება",
+        "hideMyLocation": "ჩემი მდებარეობის დამალვა",
+        "locationLoading": "მდებარეობის განსაზღვრა...",
+        "yourLocation": "თქვენი ამჟამინდელი მდებარეობა"
     },
     "mapControls": {
         "loading": "კაფეების ნიშნულები ახლდება...",

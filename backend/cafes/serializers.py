@@ -1,9 +1,10 @@
 from rest_framework import serializers
-
+from .scoring import calculate_distance
 from .models import Cafes, CafeAmenities
 
 
 class CafeSerializer(serializers.ModelSerializer):
+    distance_km = serializers.SerializerMethodField()
     name = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
     neighborhood = serializers.SerializerMethodField()
@@ -13,6 +14,7 @@ class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafes
         fields = [
+            "distance_km",
             "cafe_id",
             "name",
             "description",
@@ -64,3 +66,20 @@ class CafeSerializer(serializers.ModelSerializer):
             )
             for relationship in relationships
         ]
+
+    def get_distance_km(self, cafe):
+        user_coordinates = self.context.get("user_coordinates")
+
+        if user_coordinates is None:
+            return None
+
+        user_latitude, user_longitude = user_coordinates
+
+        distance = calculate_distance(
+            user_latitude,
+            user_longitude,
+            float(cafe.latitude),
+            float(cafe.longitude),
+        )
+
+        return round(distance, 2)
