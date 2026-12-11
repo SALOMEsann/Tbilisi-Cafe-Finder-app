@@ -59,6 +59,15 @@ vi.mock("react-i18next", () => ({
         "preferences.locationUnavailable": "Location unavailable",
         "preferences.locationTimeout": "Location timed out",
         "preferences.locationUnsupported": "Location unsupported",
+        "map.maxDistance": "Maximum distance",
+        "map.anyDistance": "Any distance",
+        "map.within1Km": "Within 1 km",
+        "map.within3Km": "Within 3 km",
+        "map.within5Km": "Within 5 km",
+        "map.sortByDistance": "Sort by distance",
+        "map.defaultSort": "Default",
+        "map.nearestFirst": "Nearest first",
+        "map.farthestFirst": "Farthest first",
       };
 
       if (key === "map.distanceAway") {
@@ -104,13 +113,25 @@ vi.mock("../components/NeighborhoodFilter", () => ({
 }));
 
 // Mock Leaflet to test the page independently.
+
 vi.mock("../components/map/CafeMap", () => ({
   default: ({
     userCoordinates,
     showUserLocation,
     selectedCafe,
+    maxDistanceKm,
+    distanceSortOrder,
+    searchQuery,
   }) => (
-    <div data-testid="cafe-map">
+    <div
+      data-testid="cafe-map"
+      data-max-distance={maxDistanceKm ?? "any"}
+      data-distance-sort={distanceSortOrder}
+      data-search-query={searchQuery}
+      data-user-latitude={
+        userCoordinates?.latitude ?? ""
+      }
+    >
       {showUserLocation && userCoordinates && (
         <div data-testid="user-location-marker">
           {userCoordinates.latitude},
@@ -449,5 +470,222 @@ describe("Map nearby cafés", () => {
       "en",
       3
     );
+  });
+});
+
+
+describe("Map distance filtering and sorting", () => {
+  it("does not request location automatically", () => {
+    render(<MapPage />);
+
+    expect(
+      navigator.geolocation.getCurrentPosition
+    ).not.toHaveBeenCalled();
+
+    expect(
+      screen.getByLabelText("Maximum distance").value
+    ).toBe("any");
+
+    expect(
+      screen.getByLabelText("Sort by distance").value
+    ).toBe("none");
+  });
+
+  it("supports 1, 3, and 5 km distance filters", async () => {
+    render(<MapPage />);
+
+    const distanceSelect =
+      screen.getByLabelText("Maximum distance");
+
+    await act(async () => {
+      fireEvent.change(distanceSelect, {
+        target: { value: "1" },
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("cafe-map")
+          .getAttribute("data-max-distance")
+      ).toBe("1");
+    });
+
+    await act(async () => {
+      fireEvent.change(distanceSelect, {
+        target: { value: "3" },
+      });
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-max-distance")
+    ).toBe("3");
+
+    await act(async () => {
+      fireEvent.change(distanceSelect, {
+        target: { value: "5" },
+      });
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-max-distance")
+    ).toBe("5");
+
+    // Existing coordinates should be reused.
+    expect(
+      navigator.geolocation.getCurrentPosition
+    ).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports nearest and farthest sorting", async () => {
+    render(<MapPage />);
+
+    const sortSelect =
+      screen.getByLabelText("Sort by distance");
+
+    await act(async () => {
+      fireEvent.change(sortSelect, {
+        target: { value: "nearest" },
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("cafe-map")
+          .getAttribute("data-distance-sort")
+      ).toBe("nearest");
+    });
+
+    await act(async () => {
+      fireEvent.change(sortSelect, {
+        target: { value: "farthest" },
+      });
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-distance-sort")
+    ).toBe("farthest");
+
+    expect(
+      navigator.geolocation.getCurrentPosition
+    ).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the distance filter", async () => {
+    render(<MapPage />);
+
+    const distanceSelect =
+      screen.getByLabelText("Maximum distance");
+
+    await act(async () => {
+      fireEvent.change(distanceSelect, {
+        target: { value: "3" },
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("cafe-map")
+          .getAttribute("data-max-distance")
+      ).toBe("3");
+    });
+
+    await act(async () => {
+      fireEvent.change(distanceSelect, {
+        target: { value: "any" },
+      });
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-max-distance")
+    ).toBe("any");
+  });
+
+  it("handles denied location permission", async () => {
+    navigator.geolocation.getCurrentPosition =
+      vi.fn((onSuccess, onError) => {
+        onError({
+          code: 1,
+          message: "Permission denied",
+        });
+      });
+
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.change(
+        screen.getByLabelText("Maximum distance"),
+        { target: { value: "3" } }
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("alert").textContent
+      ).toContain("Location denied");
+    });
+
+    // The distance filter should remain unrestricted.
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-max-distance")
+    ).toBe("any");
+  });
+
+  it("combines distance filtering with café search", async () => {
+    render(<MapPage />);
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "coffee" },
+    });
+
+    await act(async () => {
+      fireEvent.change(
+        screen.getByLabelText("Maximum distance"),
+        { target: { value: "3" } }
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("cafe-map")
+          .getAttribute("data-max-distance")
+      ).toBe("3");
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-search-query")
+    ).toBe("coffee");
+  });
+
+  it("can sort without showing the user marker", async () => {
+    render(<MapPage />);
+
+    await act(async () => {
+      fireEvent.change(
+        screen.getByLabelText("Sort by distance"),
+        { target: { value: "nearest" } }
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("cafe-map")
+          .getAttribute("data-distance-sort")
+      ).toBe("nearest");
+    });
+
+    expect(
+      screen.getByTestId("cafe-map")
+        .getAttribute("data-user-latitude")
+    ).toBe("41.7151");
+
+    expect(
+      screen.queryByTestId("user-location-marker")
+    ).toBeNull();
   });
 });

@@ -13,6 +13,7 @@ import {
 
 import { useTranslation } from "react-i18next";
 import { getCafes } from "../../services/cafeService";
+import { filterAndSortByDistance } from "../../utils/distanceUtils";
 
 import "leaflet/dist/leaflet.css";
 import "./CafeMap.css";
@@ -65,6 +66,7 @@ function FocusUserLocation({ coordinates, enabled }) {
   return null;
 }
 
+
 export default function CafeMap({
   selectedAmenities = [],
   selectedNeighborhood = "",
@@ -74,6 +76,8 @@ export default function CafeMap({
   language = "en",
   userCoordinates = null,
   showUserLocation = false,
+  maxDistanceKm = null,
+  distanceSortOrder = "none",
 }) {
   const { t } = useTranslation();
 
@@ -94,7 +98,8 @@ export default function CafeMap({
           selectedNeighborhood,
           selectedMaxPrice,
           searchQuery,
-          language
+          language,
+          userCoordinates
         );
 
         if (!Array.isArray(loadedCafes)) {
@@ -127,6 +132,7 @@ export default function CafeMap({
     selectedMaxPrice,
     searchQuery,
     language,
+    userCoordinates,
   ]);
 
   const validCafes = cafes.filter((cafe) => {
@@ -142,6 +148,14 @@ export default function CafeMap({
       longitude <= 180
     );
   });
+
+
+  const displayedCafes = filterAndSortByDistance(
+    validCafes,
+    maxDistanceKm,
+    distanceSortOrder
+  );
+
 
   return (
     <div className="map-wrapper">
@@ -236,7 +250,7 @@ export default function CafeMap({
         </LayersControl>
 
 
-{validCafes.map((cafe) => {
+{displayedCafes.map((cafe) => {
   const cafeId = cafe.id ?? cafe.cafe_id;
 
   return (
@@ -272,14 +286,16 @@ export default function CafeMap({
 
       </MapContainer>
 
-      {searchQuery.trim() !== "" && (
-        <section className="map-cafe-list">
+      {(searchQuery.trim() !== "" ||
+          maxDistanceKm !== null ||
+          distanceSortOrder !== "none") && (
+          <section className="map-cafe-list">
           {loading ? (
             <p role="status">
               {t("mapControls.loading")}
             </p>
-          ) : !error && validCafes.length > 0 ? (
-            validCafes.map((cafe) => (
+          ) : !error && displayedCafes.length > 0 ? (
+              displayedCafes.map((cafe) => (
               <article
                 className="map-cafe-card"
                 key={cafe.id ?? cafe.cafe_id}
@@ -298,6 +314,14 @@ export default function CafeMap({
                   {t("cafe.location")}:{" "}
                   {cafe.neighborhood}
                 </p>
+
+                {Number.isFinite(cafe.distance_km) && (
+                  <p className="map-cafe-distance">
+                    {t("map.distanceAway", {
+                      distance: cafe.distance_km,
+                    })}
+                  </p>
+                )}
 
                 <p className="map-rating">
                   {cafe.average_rating == null ? (
@@ -322,7 +346,11 @@ export default function CafeMap({
               </article>
             ))
           ) : !error ? (
-            <p>{t("cafe.noResults")}</p>
+              <p>
+                {maxDistanceKm !== null
+                  ? t("map.noCafesWithinDistance")
+                  : t("cafe.noResults")}
+              </p>
           ) : null}
         </section>
       )}
