@@ -36,13 +36,14 @@
 .map-location-controls {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
-  margin: 20px 0;
+  margin: 24px 0 30px;
+  text-align: center;
 }
 
 .map-location-button {
-  padding: 12px 22px;
+  padding: 12px 28px;
   border: 2px solid #086447;
   border-radius: 30px;
   background-color: #086447;
@@ -52,12 +53,14 @@
   cursor: pointer;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .map-location-button:hover:not(:disabled) {
   background-color: #ffffff;
   color: #086447;
+  transform: translateY(-2px);
 }
 
 .map-location-button:focus-visible {
@@ -74,4 +77,5 @@
   margin: 0;
   color: #b42318;
   font-size: 0.95rem;
+  text-align: center;
 }

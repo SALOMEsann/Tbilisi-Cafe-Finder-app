@@ -155,7 +155,8 @@
         "description": "Your saved favorite cafés will appear here.",
         "emptyTitle": "No favorite cafés yet",
         "emptyDescription": "The cafés you save will appear here.",
-        "browse": "Browse cafés"
+        "browse": "Browse cafés",
+        "loginRequired": "You should be logged in to save favorites."
     },
     "cafeDetails": {
         "title": "Café Details",
@@ -287,5 +288,21 @@
         "pending": "Pending",
         "approved": "Approved",
         "rejected": "Rejected"
+    },
+
+    "reviews": {
+        "title": "Reviews",
+        "cafeNotFound": "Café not found",
+        "backToBrowsing": "Back to browsing",
+        "noReviews": "No reviews available.",
+        "addReview": "Add a review",
+        "rating": "Rating",
+        "yourReview": "Your review",
+        "placeholder": "Write your review...",
+        "submit": "Add review",
+        "postedBy": "Posted by",
+        "anonymous": "Anonymous user",
+        "loginRequired": "You should be logged in to add a review.",
+        "commentRequired": "Please write a review."
     }
 }
