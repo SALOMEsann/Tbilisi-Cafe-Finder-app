@@ -1,6 +1,14 @@
 from rest_framework import serializers
 from .scoring import calculate_distance
 from .models import Cafes, CafeAmenities
+from django.db import transaction
+from django.utils import timezone
+
+from .models import (
+    Cafes,
+    CafeAmenities,
+    Amenities,
+)
 
 
 class CafeSerializer(serializers.ModelSerializer):
@@ -83,3 +91,74 @@ class CafeSerializer(serializers.ModelSerializer):
         )
 
         return round(distance, 2)
+
+class CafeCreateSerializer(serializers.ModelSerializer):
+    amenity_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        write_only=True,
+        default=list,
+    )
+
+    class Meta:
+        model = Cafes
+        fields = [
+            "name_en",
+            "name_ka",
+            "description_en",
+            "description_ka",
+            "neighborhood_en",
+            "neighborhood_ka",
+            "address_en",
+            "address_ka",
+            "latitude",
+            "longitude",
+            "price_level",
+            "opening_hours",
+            "image_url",
+            "amenity_ids",
+        ]
+
+    def validate_price_level(self, value):
+        if value not in (1, 2, 3):
+            raise serializers.ValidationError(
+                "Price level must be 1, 2, or 3."
+            )
+
+        return value
+
+    def validate_amenity_ids(self, value):
+        existing_ids = set(
+            Amenities.objects.filter(
+                amenity_id__in=value
+            ).values_list("amenity_id", flat=True)
+        )
+
+        missing_ids = set(value) - existing_ids
+
+        if missing_ids:
+            raise serializers.ValidationError(
+                f"Invalid amenity IDs: {sorted(missing_ids)}"
+            )
+
+        return value
+
+    @transaction.atomic
+    def create(self, validated_data):
+        amenity_ids = validated_data.pop("amenity_ids", [])
+        current_time = timezone.now()
+
+        cafe = Cafes.objects.create(
+            **validated_data,
+            is_active=True,
+            created_at=current_time,
+            updated_at=current_time,
+        )
+
+        for amenity_id in amenity_ids:
+            CafeAmenities.objects.create(
+                cafe_id=cafe.cafe_id,
+                amenity_id=amenity_id,
+            )
+
+        return cafe

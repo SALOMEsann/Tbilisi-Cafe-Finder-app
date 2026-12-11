@@ -1,12 +1,19 @@
 from django.db.models import Q
-
-from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 from math import isfinite
 
+from rest_framework import status
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+)
+from rest_framework.response import Response
+
+from accounts.permissions import IsModeratorOrAdministrator
 from .models import Cafes, CafeAmenities
-from .serializers import CafeSerializer
+from .serializers import (
+    CafeSerializer,
+    CafeCreateSerializer,
+)
 
 
 AMENITY_NAMES = {
@@ -213,3 +220,24 @@ def neighborhood_list(request):
     return Response({
         "neighborhoods": list(neighborhoods)
     })
+
+
+@api_view(["POST"])
+@permission_classes([IsModeratorOrAdministrator])
+def cafe_create(request):
+    serializer = CafeCreateSerializer(
+        data=request.data
+    )
+
+    serializer.is_valid(raise_exception=True)
+    cafe = serializer.save()
+
+    response_serializer = CafeSerializer(
+        cafe,
+        context={"request": request},
+    )
+
+    return Response(
+        response_serializer.data,
+        status=status.HTTP_201_CREATED,
+    )
