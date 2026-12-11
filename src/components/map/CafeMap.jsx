@@ -78,6 +78,7 @@ export default function CafeMap({
   showUserLocation = false,
   maxDistanceKm = null,
   distanceSortOrder = "none",
+  minRating = "",
 }) {
   const { t } = useTranslation();
 
@@ -99,7 +100,8 @@ export default function CafeMap({
           selectedMaxPrice,
           searchQuery,
           language,
-          userCoordinates
+          userCoordinates,
+          minRating
         );
 
         if (!Array.isArray(loadedCafes)) {
@@ -133,6 +135,7 @@ export default function CafeMap({
     searchQuery,
     language,
     userCoordinates,
+    minRating,
   ]);
 
   const validCafes = cafes.filter((cafe) => {

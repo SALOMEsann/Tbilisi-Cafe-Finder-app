@@ -20,6 +20,8 @@ class CafeSerializer(serializers.ModelSerializer):
     neighborhood = serializers.SerializerMethodField()
     address = serializers.SerializerMethodField()
     amenities = serializers.SerializerMethodField()
+    average_rating = serializers.SerializerMethodField()
+    review_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Cafes
@@ -37,6 +39,8 @@ class CafeSerializer(serializers.ModelSerializer):
             "image_url",
             "image_urls",
             "amenities",
+            "average_rating",
+            "review_count",
         ]
 
     def get_language(self):
@@ -123,6 +127,17 @@ class CafeSerializer(serializers.ModelSerializer):
         images = self.get_image_urls(cafe)
 
         return images[0] if images else None
+
+    def get_average_rating(self, cafe):
+        rating = getattr(cafe, "average_rating", None)
+
+        if rating is None:
+            return None
+
+        return round(float(rating), 2)
+
+    def get_review_count(self, cafe):
+        return getattr(cafe, "review_count", 0)
 
 
 class CafeCreateSerializer(serializers.ModelSerializer):

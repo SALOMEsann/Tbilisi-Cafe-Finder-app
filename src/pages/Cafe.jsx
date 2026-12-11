@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import AmenityFilter from "../components/AmenityFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import PriceFilter from "../components/PriceFilter";
+import RatingFilter from "../components/RatingFilter";
 import useDebounce from "../hooks/useDebounce";
 import { getCafes, getNeighborhoods } from "../services/cafeService";
 
@@ -17,6 +18,7 @@ function Cafe() {
   const [selectedAmenities, setSelectedAmenities] = useState([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
   const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+  const [minRating, setMinRating] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
@@ -81,7 +83,9 @@ function Cafe() {
           activeNeighborhood,
           selectedMaxPrice,
           debouncedSearchQuery,
-          language
+          language,
+          null,
+          minRating
         );
 
         if (active) {
@@ -110,6 +114,7 @@ function Cafe() {
     selectedMaxPrice,
     debouncedSearchQuery,
     language,
+    minRating,
   ]);
 
   return (
@@ -164,6 +169,11 @@ function Cafe() {
         <PriceFilter
           selectedMaxPrice={selectedMaxPrice}
           onChange={setSelectedMaxPrice}
+        />
+
+        <RatingFilter
+          minRating={minRating}
+          onChange={setMinRating}
         />
       </div>
 

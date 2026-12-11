@@ -6,7 +6,7 @@ import {
   vi,
 } from "vitest";
 
-import { getNearbyCafes } from "./cafeService";
+import { getCafes, getNearbyCafes } from "./cafeService";
 
 const coordinates = {
   latitude: 41.7151,
@@ -129,5 +129,66 @@ describe("getNearbyCafes", () => {
     await expect(
       getNearbyCafes(coordinates)
     ).rejects.toThrow("Failed to fetch cafés");
+  });
+});
+
+
+describe("getCafes rating filtering", () => {
+  it("does not send min_rating when no filter is selected", async () => {
+    mockCafeResponse([]);
+
+    await getCafes();
+
+    const url = new URL(fetch.mock.calls[0][0]);
+
+    expect(url.searchParams.has("min_rating")).toBe(false);
+  });
+
+  it("sends the selected minimum rating to the API", async () => {
+    mockCafeResponse([]);
+
+    await getCafes(
+      [],       // Amenities
+      "",       // Neighborhood
+      "",       // Max price
+      "",       // Search query
+      "en",     // Language
+      null,     // User coordinates
+      "4.5"     // Minimum rating
+    );
+
+    const url = new URL(fetch.mock.calls[0][0]);
+
+    expect(url.searchParams.get("min_rating")).toBe("4.5");
+    expect(url.searchParams.get("lang")).toBe("en");
+  });
+
+  it("preserves average rating and review count in results", async () => {
+    mockCafeResponse([
+      {
+        cafe_id: 1,
+        name: "Rated Cafe",
+        latitude: "41.7151",
+        longitude: "44.8271",
+        average_rating: "4.50",
+        review_count: 2,
+      },
+      {
+        cafe_id: 2,
+        name: "Unrated Cafe",
+        latitude: "41.7200",
+        longitude: "44.8300",
+        average_rating: null,
+        review_count: 0,
+      },
+    ]);
+
+    const results = await getCafes();
+
+    expect(results[0].average_rating).toBe(4.5);
+    expect(results[0].review_count).toBe(2);
+
+    expect(results[1].average_rating).toBeNull();
+    expect(results[1].review_count).toBe(0);
   });
 });
