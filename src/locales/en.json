@@ -84,7 +84,17 @@
         "nearbyError": "Could not load nearby cafés.",
         "nearbyTitle": "Cafés within 3 km",
         "noNearbyCafes": "No cafés found within 3 km of your location.",
-        "distanceAway": "{{distance}} km away"
+        "distanceAway": "{{distance}} km away",
+        "maxDistance": "Maximum distance",
+        "anyDistance": "Any distance",
+        "within1Km": "Within 1 km",
+        "within3Km": "Within 3 km",
+        "within5Km": "Within 5 km",
+        "sortByDistance": "Sort by distance",
+        "defaultSort": "Default",
+        "nearestFirst": "Nearest first",
+        "farthestFirst": "Farthest first",
+        "noCafesWithinDistance": "No cafés found within the selected distance."
     },
     "mapControls": {
         "loading": "Updating café markers...",
@@ -234,8 +244,8 @@
         "label": "Maximum price",
         "all": "Any price",
         "level1": "$ - Affordable",
-        "level2": "$$ - Moderate or less",
-        "level3": "$$$ - Any price level"
+        "level2": "$$ - Moderate",
+        "level3": "$$$ - Expensive"
     },
     "cafeSearch": {
         "label": "Search cafés",

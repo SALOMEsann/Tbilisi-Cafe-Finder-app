@@ -51,6 +51,11 @@ function MapPage() {
   // User location state.
   const [showUserLocation, setShowUserLocation] = useState(false);
   const [locationError, setLocationError] = useState("");
+  const [maxDistanceKm, setMaxDistanceKm] = useState(null);
+  const [distanceSortOrder, setDistanceSortOrder] = useState("none");
+  const [distanceError, setDistanceError] = useState("");
+  const [distanceLoading, setDistanceLoading] = useState(false);
+
 
   // Nearby cafés state.
   const [nearbyCafes, setNearbyCafes] = useState([]);
@@ -200,6 +205,70 @@ function MapPage() {
       }
     }
   }
+
+
+async function handleDistanceChange(value) {
+  setDistanceError("");
+
+  // Clearing the distance filter doesn't require location.
+  if (value === "any") {
+    setMaxDistanceKm(null);
+    return;
+  }
+
+  const radius = Number(value);
+
+  if (![1, 3, 5].includes(radius)) {
+    return;
+  }
+
+  // Reuse coordinates if we already have them.
+  if (coordinates) {
+    setMaxDistanceKm(radius);
+    return;
+  }
+
+  setDistanceLoading(true);
+
+  try {
+    await getLocation();
+    setMaxDistanceKm(radius);
+  } catch (error) {
+    setDistanceError(getLocationErrorKey(error));
+  } finally {
+    setDistanceLoading(false);
+  }
+}
+
+async function handleDistanceSortChange(value) {
+  setDistanceError("");
+
+  if (value === "none") {
+    setDistanceSortOrder("none");
+    return;
+  }
+
+  if (value !== "nearest" && value !== "farthest") {
+    return;
+  }
+
+  if (coordinates) {
+    setDistanceSortOrder(value);
+    return;
+  }
+
+  setDistanceLoading(true);
+
+  try {
+    await getLocation();
+    setDistanceSortOrder(value);
+  } catch (error) {
+    setDistanceError(getLocationErrorKey(error));
+  } finally {
+    setDistanceLoading(false);
+  }
+}
+
 
   // Refresh nearby cafés only when the language changes.
   useEffect(() => {
@@ -366,6 +435,79 @@ function MapPage() {
         </button>
       </div>
 
+      <div className="map-distance-controls">
+        <div className="map-distance-field">
+          <label htmlFor="map-max-distance">
+            {t("map.maxDistance")}
+          </label>
+
+          <select
+            id="map-max-distance"
+            value={maxDistanceKm ?? "any"}
+            onChange={(event) =>
+              handleDistanceChange(event.target.value)
+            }
+            disabled={distanceLoading || locationLoading}
+          >
+            <option value="any">
+              {t("map.anyDistance")}
+            </option>
+
+            <option value="1">
+              {t("map.within1Km")}
+            </option>
+
+            <option value="3">
+              {t("map.within3Km")}
+            </option>
+
+            <option value="5">
+              {t("map.within5Km")}
+            </option>
+          </select>
+        </div>
+
+        <div className="map-distance-field">
+          <label htmlFor="map-distance-sort">
+            {t("map.sortByDistance")}
+          </label>
+
+          <select
+            id="map-distance-sort"
+            value={distanceSortOrder}
+            onChange={(event) =>
+              handleDistanceSortChange(event.target.value)
+            }
+            disabled={distanceLoading || locationLoading}
+          >
+            <option value="none">
+              {t("map.defaultSort")}
+            </option>
+
+            <option value="nearest">
+              {t("map.nearestFirst")}
+            </option>
+
+            <option value="farthest">
+              {t("map.farthestFirst")}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      {distanceLoading && (
+        <p role="status">
+          {t("map.locationLoading")}
+        </p>
+      )}
+
+      {distanceError && (
+        <p role="alert" className="map-location-error">
+          {t(distanceError)}
+        </p>
+      )}
+
+
       {/* Neighborhood and price filters */}
       <div className="basic-filters-row">
         <NeighborhoodFilter
@@ -407,9 +549,16 @@ function MapPage() {
         searchQuery={debouncedSearchQuery}
         language={language}
         userCoordinates={
-          showUserLocation ? coordinates : null
+          showUserLocation ||
+          maxDistanceKm !== null ||
+          distanceSortOrder !== "none"
+            ? coordinates
+            : null
         }
         showUserLocation={showUserLocation}
+        maxDistanceKm={maxDistanceKm}
+        distanceSortOrder={distanceSortOrder}
+
       />
 
       {/* Nearby cafés results, displayed below the map */}
