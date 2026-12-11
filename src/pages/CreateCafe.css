@@ -1,0 +1,158 @@
+.create-cafe-page {
+  min-height: 80vh;
+  padding: 50px 24px;
+  background-color: #f8f4ef;
+  color: #075b3f;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.create-cafe-card {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 35px 45px 45px;
+  border: 2px solid #075b3f;
+  border-radius: 24px;
+  background-color: #eef3ea;
+}
+
+.create-cafe-back {
+  color: #654632;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.create-cafe-card h1 {
+  margin: 25px 0 8px;
+  font-size: 40px;
+  text-align: center;
+}
+
+.create-cafe-description {
+  margin-bottom: 30px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.create-cafe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.create-cafe-language-section,
+.create-cafe-details-section {
+  padding: 24px;
+  border: 1px solid #9bb69a;
+  border-radius: 16px;
+  background-color: #f8f4ef;
+}
+
+.create-cafe-language-section h2,
+.create-cafe-details-section h2 {
+  margin: 0 0 20px;
+  font-size: 25px;
+  text-align: center;
+}
+
+.create-cafe-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 18px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.create-cafe-form input,
+.create-cafe-form textarea,
+.create-cafe-form select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 13px;
+  border: 2px solid #086447;
+  border-radius: 9px;
+  background-color: white;
+  color: #075b3f;
+  font: inherit;
+  font-size: 16px;
+}
+
+.create-cafe-form textarea {
+  resize: vertical;
+}
+
+.create-cafe-form input:focus,
+.create-cafe-form textarea:focus,
+.create-cafe-form select:focus {
+  outline: 3px solid #bcd3fa;
+  outline-offset: 2px;
+}
+
+.create-cafe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.create-cafe-error,
+.create-cafe-success {
+  padding: 12px 16px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.create-cafe-error {
+  border: 1px solid #c85c5c;
+  background-color: #fff0f0;
+  color: #a52e3b;
+}
+
+.create-cafe-success {
+  border: 1px solid #568b5c;
+  background-color: #edf8ed;
+  color: #286334;
+}
+
+.create-cafe-submit {
+  align-self: center;
+  padding: 14px 34px;
+  border: 2px solid #075b3f;
+  border-radius: 30px;
+  background-color: #075b3f;
+  color: white;
+  font: inherit;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.create-cafe-submit:hover:not(:disabled) {
+  background-color: white;
+  color: #075b3f;
+}
+
+.create-cafe-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .create-cafe-page {
+    padding: 25px 12px;
+  }
+
+  .create-cafe-card {
+    padding: 25px 18px;
+  }
+
+  .create-cafe-card h1 {
+    font-size: 30px;
+  }
+
+  .create-cafe-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

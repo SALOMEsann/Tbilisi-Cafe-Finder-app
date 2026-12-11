@@ -173,3 +173,36 @@ export async function getNearbyCafes(
       cafe.distance_km <= radiusKm
   );
 }
+
+export async function createCafe(cafeData) {
+  const token = localStorage.getItem("authToken");
+
+  if (!token) {
+    throw new Error("Authentication is required.");
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/cafes/create/`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Token ${token}`,
+      },
+      body: JSON.stringify(cafeData),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const errorMessage =
+      data.detail ||
+      data.error ||
+      "Could not create café.";
+
+    throw new Error(errorMessage);
+  }
+
+  return data;
+}

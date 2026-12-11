@@ -1,12 +1,21 @@
-from django.db.models import Q, Avg, Count
-
-from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 from math import isfinite
 
+from django.db.models import Avg, Count, Q
+
+from rest_framework import status
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+)
+from rest_framework.response import Response
+
+from accounts.permissions import IsModeratorOrAdministrator
+
 from .models import Cafes, CafeAmenities
-from .serializers import CafeSerializer
+from .serializers import (
+    CafeCreateSerializer,
+    CafeSerializer,
+)
 
 
 AMENITY_NAMES = {
@@ -19,7 +28,10 @@ AMENITY_NAMES = {
 
 
 def get_language(request):
-    language = request.query_params.get("lang", "en").strip().lower()
+    language = request.query_params.get(
+        "lang",
+        "en",
+    ).strip().lower()
 
     if language not in ("en", "ka"):
         return None
@@ -32,7 +44,6 @@ def get_user_coordinates(request):
     raw_latitude = request.query_params.get("user_latitude")
     raw_longitude = request.query_params.get("user_longitude")
 
-    # Coordinates are optional, but must be provided together.
     if raw_latitude is None and raw_longitude is None:
         return None, None
 
@@ -58,6 +69,7 @@ def get_user_coordinates(request):
 
     return (latitude, longitude), None
 
+
 @api_view(["GET"])
 def cafe_list(request):
     language = get_language(request)
@@ -68,8 +80,6 @@ def cafe_list(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-
-    # Validate optional user coordinates.
     user_coordinates, coordinate_error = get_user_coordinates(
         request
     )
@@ -80,12 +90,11 @@ def cafe_list(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-
     cafes = Cafes.objects.filter(is_active=True)
 
-    # Search cafes by English or Georgian name.
     search_query = request.query_params.get(
-        "search", ""
+        "search",
+        "",
     ).strip()
 
     if search_query:
@@ -94,7 +103,6 @@ def cafe_list(request):
             | Q(name_ka__icontains=search_query)
         )
 
-    # Filter by maximum price level.
     max_price_param = request.query_params.get("max_price")
 
     if max_price_param is not None:
@@ -108,9 +116,9 @@ def cafe_list(request):
             price_level__lte=int(max_price_param)
         )
 
-    # Filter by neighborhood in the selected language.
     selected_neighborhood = request.query_params.get(
-        "neighborhood", ""
+        "neighborhood",
+        "",
     ).strip()
 
     if selected_neighborhood:
@@ -120,14 +128,13 @@ def cafe_list(request):
 
         cafes = cafes.filter(
             **{
-                neighborhood_field:
-                    selected_neighborhood
+                neighborhood_field: selected_neighborhood,
             }
         )
 
-    # Filter by selected amenities.
     amenities_param = request.query_params.get(
-        "amenities", ""
+        "amenities",
+        "",
     )
 
     if amenities_param:
@@ -168,8 +175,6 @@ def cafe_list(request):
                 cafe_id__in=matching_cafe_ids
             )
 
-
-    # Calculate average ratings from active reviews only.
     cafes = cafes.annotate(
         average_rating=Avg(
             "reviews__rating",
@@ -182,8 +187,6 @@ def cafe_list(request):
         ),
     ).order_by("cafe_id")
 
-
-    # Filter cafés by minimum average rating.
     min_rating = request.query_params.get("min_rating")
 
     if min_rating is not None:
@@ -212,7 +215,6 @@ def cafe_list(request):
             average_rating__gte=rating_value
         )
 
-
     serializer = CafeSerializer(
         cafes,
         many=True,
@@ -222,10 +224,12 @@ def cafe_list(request):
         },
     )
 
-    return Response({
-        "count": cafes.count(),
-        "results": serializer.data,
-    })
+    return Response(
+        {
+            "count": cafes.count(),
+            "results": serializer.data,
+        }
+    )
 
 
 @api_view(["GET"])
@@ -243,16 +247,48 @@ def neighborhood_list(request):
     neighborhoods = (
         Cafes.objects.filter(is_active=True)
         .exclude(
-            **{f"{neighborhood_field}__isnull": True}
+            **{
+                f"{neighborhood_field}__isnull": True,
+            }
         )
         .exclude(
-            **{f"{neighborhood_field}__exact": ""}
+            **{
+                f"{neighborhood_field}__exact": "",
+            }
         )
         .order_by(neighborhood_field)
-        .values_list(neighborhood_field, flat=True)
+        .values_list(
+            neighborhood_field,
+            flat=True,
+        )
         .distinct()
     )
 
-    return Response({
-        "neighborhoods": list(neighborhoods)
-    })
+    return Response(
+        {
+            "neighborhoods": list(neighborhoods),
+        }
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsModeratorOrAdministrator])
+def cafe_create(request):
+    serializer = CafeCreateSerializer(
+        data=request.data
+    )
+
+    serializer.is_valid(raise_exception=True)
+    cafe = serializer.save()
+
+    response_serializer = CafeSerializer(
+        cafe,
+        context={
+            "request": request,
+        },
+    )
+
+    return Response(
+        response_serializer.data,
+        status=status.HTTP_201_CREATED,
+    )

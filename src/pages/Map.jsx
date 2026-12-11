@@ -7,6 +7,7 @@ import AmenityFilter from "../components/AmenityFilter";
 import PriceFilter from "../components/PriceFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
 import RatingFilter from "../components/RatingFilter";
+
 import useDebounce from "../hooks/useDebounce";
 import useGeolocation from "../hooks/useGeolocation";
 
@@ -17,6 +18,7 @@ import {
 
 import "./Map.css";
 
+
 const NEARBY_RADIUS_KM = 3;
 
 const LOCATION_ERROR_KEYS = {
@@ -26,6 +28,7 @@ const LOCATION_ERROR_KEYS = {
   3: "locationTimeout",
 };
 
+
 function getLocationErrorKey(error) {
   const key = LOCATION_ERROR_KEYS[error?.code];
 
@@ -34,6 +37,7 @@ function getLocationErrorKey(error) {
     : "preferences.locationUnavailable";
 }
 
+
 function MapPage() {
   const location = useLocation();
   const selectedCafe = location.state?.selectedCafe;
@@ -41,7 +45,9 @@ function MapPage() {
   const { t, i18n } = useTranslation();
 
   const language =
-    i18n.resolvedLanguage === "ka" ? "ka" : "en";
+    i18n.resolvedLanguage === "ka"
+      ? "ka"
+      : "en";
 
   const {
     coordinates,
@@ -49,57 +55,124 @@ function MapPage() {
     getLocation,
   } = useGeolocation();
 
-  // User location state.
-  const [showUserLocation, setShowUserLocation] = useState(false);
-  const [locationError, setLocationError] = useState("");
-  const [maxDistanceKm, setMaxDistanceKm] = useState(null);
-  const [distanceSortOrder, setDistanceSortOrder] = useState("none");
-  const [distanceError, setDistanceError] = useState("");
-  const [distanceLoading, setDistanceLoading] = useState(false);
+  const [
+    showUserLocation,
+    setShowUserLocation,
+  ] = useState(false);
 
+  const [
+    locationError,
+    setLocationError,
+  ] = useState("");
 
-  // Nearby cafés state.
-  const [nearbyCafes, setNearbyCafes] = useState([]);
-  const [showNearbyCafes, setShowNearbyCafes] = useState(false);
-  const [nearbyLoading, setNearbyLoading] = useState(false);
-  const [nearbyError, setNearbyError] = useState("");
-  const [selectedNearbyCafe, setSelectedNearbyCafe] = useState(null);
+  const [
+    maxDistanceKm,
+    setMaxDistanceKm,
+  ] = useState(null);
 
-  // Track the language of the nearby results.
+  const [
+    distanceSortOrder,
+    setDistanceSortOrder,
+  ] = useState("none");
+
+  const [
+    distanceError,
+    setDistanceError,
+  ] = useState("");
+
+  const [
+    distanceLoading,
+    setDistanceLoading,
+  ] = useState(false);
+
+  const [
+    nearbyCafes,
+    setNearbyCafes,
+  ] = useState([]);
+
+  const [
+    showNearbyCafes,
+    setShowNearbyCafes,
+  ] = useState(false);
+
+  const [
+    nearbyLoading,
+    setNearbyLoading,
+  ] = useState(false);
+
+  const [
+    nearbyError,
+    setNearbyError,
+  ] = useState("");
+
+  const [
+    selectedNearbyCafe,
+    setSelectedNearbyCafe,
+  ] = useState(null);
+
   const nearbyLanguageRef = useRef(language);
-
-  // Prevent outdated nearby requests from updating the page.
   const nearbyRequestIdRef = useRef(0);
-
   const searchInputRef = useRef(null);
 
-  // Existing filters.
-  const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
-  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
-  const [minRating, setMinRating] = useState("");
+  const [
+    selectedAmenities,
+    setSelectedAmenities,
+  ] = useState([]);
 
-  const [neighborhoods, setNeighborhoods] = useState([]);
-  const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [
+    selectedNeighborhood,
+    setSelectedNeighborhood,
+  ] = useState("");
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const [
+    selectedMaxPrice,
+    setSelectedMaxPrice,
+  ] = useState("");
 
-  const [neighborhoodLanguage, setNeighborhoodLanguage] =
-    useState(language);
+  const [
+    minRating,
+    setMinRating,
+  ] = useState("");
+
+  const [
+    neighborhoods,
+    setNeighborhoods,
+  ] = useState([]);
+
+  const [
+    neighborhoodError,
+    setNeighborhoodError,
+  ] = useState(false);
+
+  const [
+    searchQuery,
+    setSearchQuery,
+  ] = useState("");
+
+  const debouncedSearchQuery = useDebounce(
+    searchQuery,
+    300
+  );
+
+  const [
+    neighborhoodLanguage,
+    setNeighborhoodLanguage,
+  ] = useState(language);
 
   const activeNeighborhood =
     neighborhoodLanguage === language
       ? selectedNeighborhood
       : "";
 
-  // Load neighborhoods whenever the language changes.
+
   useEffect(() => {
     let active = true;
 
     async function loadNeighborhoods() {
       try {
-        const results = await getNeighborhoods(language);
+        const results = await getNeighborhoods(
+          language
+        );
 
         if (active) {
           setNeighborhoods(results);
@@ -124,7 +197,7 @@ function MapPage() {
     };
   }, [language]);
 
-  // Show or hide the user's current location.
+
   async function handleLocationClick() {
     if (showUserLocation) {
       setShowUserLocation(false);
@@ -138,11 +211,13 @@ function MapPage() {
       await getLocation();
       setShowUserLocation(true);
     } catch (error) {
-      setLocationError(getLocationErrorKey(error));
+      setLocationError(
+        getLocationErrorKey(error)
+      );
     }
   }
 
-  // Show or hide nearby cafés.
+
   async function handleNearbyClick() {
     if (showNearbyCafes) {
       nearbyRequestIdRef.current += 1;
@@ -150,51 +225,58 @@ function MapPage() {
       setShowNearbyCafes(false);
       setSelectedNearbyCafe(null);
       setNearbyError("");
+
       return;
     }
 
-    const requestId = ++nearbyRequestIdRef.current;
+    const requestId =
+      ++nearbyRequestIdRef.current;
 
     setNearbyLoading(true);
     setNearbyError("");
 
     try {
-      // Reuse existing coordinates when possible.
       const userLocation =
         coordinates ?? (await getLocation());
 
-      if (requestId !== nearbyRequestIdRef.current) {
+      if (
+        requestId !==
+        nearbyRequestIdRef.current
+      ) {
         return;
       }
 
-      // Show the user's position on the map.
       setShowUserLocation(true);
 
-      // Retrieve cafés within the fixed 3 km radius.
       const results = await getNearbyCafes(
         userLocation,
         language,
         NEARBY_RADIUS_KM
       );
 
-      if (requestId !== nearbyRequestIdRef.current) {
+      if (
+        requestId !==
+        nearbyRequestIdRef.current
+      ) {
         return;
       }
 
-      // Remember the language used for this response.
       nearbyLanguageRef.current = language;
-
       setNearbyCafes(results);
       setSelectedNearbyCafe(null);
       setShowNearbyCafes(true);
     } catch (error) {
-      if (requestId !== nearbyRequestIdRef.current) {
+      if (
+        requestId !==
+        nearbyRequestIdRef.current
+      ) {
         return;
       }
 
       const isLocationError =
         error?.code !== undefined &&
-        LOCATION_ERROR_KEYS[error.code] !== undefined;
+        LOCATION_ERROR_KEYS[error.code] !==
+          undefined;
 
       setNearbyError(
         isLocationError
@@ -202,90 +284,101 @@ function MapPage() {
           : "map.nearbyError"
       );
     } finally {
-      if (requestId === nearbyRequestIdRef.current) {
+      if (
+        requestId ===
+        nearbyRequestIdRef.current
+      ) {
         setNearbyLoading(false);
       }
     }
   }
 
 
-async function handleDistanceChange(value) {
-  setDistanceError("");
+  async function handleDistanceChange(value) {
+    setDistanceError("");
 
-  // Clearing the distance filter doesn't require location.
-  if (value === "any") {
-    setMaxDistanceKm(null);
-    return;
+    if (value === "any") {
+      setMaxDistanceKm(null);
+      return;
+    }
+
+    const radius = Number(value);
+
+    if (![1, 3, 5].includes(radius)) {
+      return;
+    }
+
+    if (coordinates) {
+      setMaxDistanceKm(radius);
+      return;
+    }
+
+    setDistanceLoading(true);
+
+    try {
+      await getLocation();
+      setMaxDistanceKm(radius);
+    } catch (error) {
+      setDistanceError(
+        getLocationErrorKey(error)
+      );
+    } finally {
+      setDistanceLoading(false);
+    }
   }
 
-  const radius = Number(value);
 
-  if (![1, 3, 5].includes(radius)) {
-    return;
+  async function handleDistanceSortChange(value) {
+    setDistanceError("");
+
+    if (value === "none") {
+      setDistanceSortOrder("none");
+      return;
+    }
+
+    if (
+      value !== "nearest" &&
+      value !== "farthest"
+    ) {
+      return;
+    }
+
+    if (coordinates) {
+      setDistanceSortOrder(value);
+      return;
+    }
+
+    setDistanceLoading(true);
+
+    try {
+      await getLocation();
+      setDistanceSortOrder(value);
+    } catch (error) {
+      setDistanceError(
+        getLocationErrorKey(error)
+      );
+    } finally {
+      setDistanceLoading(false);
+    }
   }
 
-  // Reuse coordinates if we already have them.
-  if (coordinates) {
-    setMaxDistanceKm(radius);
-    return;
-  }
 
-  setDistanceLoading(true);
-
-  try {
-    await getLocation();
-    setMaxDistanceKm(radius);
-  } catch (error) {
-    setDistanceError(getLocationErrorKey(error));
-  } finally {
-    setDistanceLoading(false);
-  }
-}
-
-async function handleDistanceSortChange(value) {
-  setDistanceError("");
-
-  if (value === "none") {
-    setDistanceSortOrder("none");
-    return;
-  }
-
-  if (value !== "nearest" && value !== "farthest") {
-    return;
-  }
-
-  if (coordinates) {
-    setDistanceSortOrder(value);
-    return;
-  }
-
-  setDistanceLoading(true);
-
-  try {
-    await getLocation();
-    setDistanceSortOrder(value);
-  } catch (error) {
-    setDistanceError(getLocationErrorKey(error));
-  } finally {
-    setDistanceLoading(false);
-  }
-}
-
-
-  // Refresh nearby cafés only when the language changes.
   useEffect(() => {
     if (!showNearbyCafes || !coordinates) {
       return;
     }
 
-    // Avoid a duplicate request when the list first opens.
-    if (nearbyLanguageRef.current === language) {
+    if (
+      nearbyLanguageRef.current === language
+    ) {
       return;
     }
 
     nearbyLanguageRef.current = language;
 
-    const requestId = ++nearbyRequestIdRef.current;
+    const requestId =
+      ++nearbyRequestIdRef.current;
+
     let active = true;
 
     async function refreshNearbyCafes() {
@@ -301,14 +394,14 @@ async function handleDistanceSortChange(value) {
 
         if (
           !active ||
-          requestId !== nearbyRequestIdRef.current
+          requestId !==
+            nearbyRequestIdRef.current
         ) {
           return;
         }
 
         setNearbyCafes(results);
 
-        // Update the selected café in the new language.
         setSelectedNearbyCafe((previous) => {
           if (!previous) {
             return null;
@@ -325,7 +418,8 @@ async function handleDistanceSortChange(value) {
       } catch {
         if (
           !active ||
-          requestId !== nearbyRequestIdRef.current
+          requestId !==
+            nearbyRequestIdRef.current
         ) {
           return;
         }
@@ -336,7 +430,8 @@ async function handleDistanceSortChange(value) {
       } finally {
         if (
           active &&
-          requestId === nearbyRequestIdRef.current
+          requestId ===
+            nearbyRequestIdRef.current
         ) {
           setNearbyLoading(false);
         }
@@ -348,7 +443,12 @@ async function handleDistanceSortChange(value) {
     return () => {
       active = false;
     };
-  }, [language, showNearbyCafes, coordinates]);
+  }, [
+    language,
+    showNearbyCafes,
+    coordinates,
+  ]);
+
 
   return (
     <main className="page-content map-page">
@@ -356,58 +456,70 @@ async function handleDistanceSortChange(value) {
 
       <p>{t("map.description")}</p>
 
-      {/* User location controls */}
-      <div className="map-location-controls">
-        <button
-          type="button"
-          className="map-location-button"
-          onClick={handleLocationClick}
-          disabled={locationLoading}
-        >
-          {locationLoading
-            ? t("map.locationLoading")
-            : showUserLocation
-              ? t("map.hideMyLocation")
-              : t("map.showMyLocation")}
-        </button>
+      <div className="map-location-actions">
+        <div className="map-location-controls">
+          <button
+            type="button"
+            className="map-location-button"
+            onClick={handleLocationClick}
+            disabled={locationLoading}
+          >
+            {locationLoading
+              ? t("map.locationLoading")
+              : showUserLocation
+                ? t("map.hideMyLocation")
+                : t("map.showMyLocation")}
+          </button>
 
-        {locationError && (
-          <p role="alert" className="map-location-error">
-            {t(locationError)}
-          </p>
-        )}
+          {locationError && (
+            <p
+              role="alert"
+              className="map-location-error"
+            >
+              {t(locationError)}
+            </p>
+          )}
+        </div>
+
+        <div className="map-nearby-controls">
+          <button
+            type="button"
+            className="map-location-button"
+            onClick={handleNearbyClick}
+            disabled={
+              nearbyLoading ||
+              locationLoading
+            }
+          >
+            {nearbyLoading
+              ? t("map.nearbyLoading")
+              : showNearbyCafes
+                ? t("map.hideNearbyCafes")
+                : t("map.showNearbyCafes")}
+          </button>
+
+          {nearbyError && (
+            <p
+              role="alert"
+              className="map-location-error"
+            >
+              {t(nearbyError)}
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Nearby cafés controls */}
-      <div className="map-nearby-controls">
-        <button
-          type="button"
-          className="map-location-button"
-          onClick={handleNearbyClick}
-          disabled={nearbyLoading || locationLoading}
-        >
-          {nearbyLoading
-            ? t("map.nearbyLoading")
-            : showNearbyCafes
-              ? t("map.hideNearbyCafes")
-              : t("map.showNearbyCafes")}
-        </button>
-
-        {nearbyError && (
-          <p role="alert" className="map-location-error">
-            {t(nearbyError)}
-          </p>
-        )}
-      </div>
-
-      {/* Search bar */}
       <div className="map-search-row">
         <input
           ref={searchInputRef}
           className="map-search"
           type="search"
-          aria-label={t("map.searchAriaLabel")}
-          placeholder={t("map.searchPlaceholder")}
+          aria-label={t(
+            "map.searchAriaLabel"
+          )}
+          placeholder={t(
+            "map.searchPlaceholder"
+          )}
           value={searchQuery}
           onChange={(event) =>
             setSearchQuery(event.target.value)
@@ -417,7 +529,9 @@ async function handleDistanceSortChange(value) {
         <button
           className="map-search-button"
           type="button"
-          aria-label={t("map.searchAriaLabel")}
+          aria-label={t(
+            "map.searchAriaLabel"
+          )}
           onClick={() =>
             searchInputRef.current?.focus()
           }
@@ -426,7 +540,12 @@ async function handleDistanceSortChange(value) {
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
-            <circle cx="10" cy="10" r="6" />
+            <circle
+              cx="10"
+              cy="10"
+              r="6"
+            />
+
             <line
               x1="15"
               y1="15"
@@ -447,9 +566,14 @@ async function handleDistanceSortChange(value) {
             id="map-max-distance"
             value={maxDistanceKm ?? "any"}
             onChange={(event) =>
-              handleDistanceChange(event.target.value)
+              handleDistanceChange(
+                event.target.value
+              )
             }
-            disabled={distanceLoading || locationLoading}
+            disabled={
+              distanceLoading ||
+              locationLoading
+            }
           >
             <option value="any">
               {t("map.anyDistance")}
@@ -478,9 +602,14 @@ async function handleDistanceSortChange(value) {
             id="map-distance-sort"
             value={distanceSortOrder}
             onChange={(event) =>
-              handleDistanceSortChange(event.target.value)
+              handleDistanceSortChange(
+                event.target.value
+              )
             }
-            disabled={distanceLoading || locationLoading}
+            disabled={
+              distanceLoading ||
+              locationLoading
+            }
           >
             <option value="none">
               {t("map.defaultSort")}
@@ -504,13 +633,14 @@ async function handleDistanceSortChange(value) {
       )}
 
       {distanceError && (
-        <p role="alert" className="map-location-error">
+        <p
+          role="alert"
+          className="map-location-error"
+        >
           {t(distanceError)}
         </p>
       )}
 
-
-      {/* Neighborhood and price filters */}
       <div className="basic-filters-row">
         <NeighborhoodFilter
           neighborhoods={
@@ -518,15 +648,18 @@ async function handleDistanceSortChange(value) {
               ? neighborhoods
               : []
           }
-          selectedNeighborhood={activeNeighborhood}
+          selectedNeighborhood={
+            activeNeighborhood
+          }
           onChange={setSelectedNeighborhood}
         />
 
         <PriceFilter
-          selectedMaxPrice={selectedMaxPrice}
+          selectedMaxPrice={
+            selectedMaxPrice
+          }
           onChange={setSelectedMaxPrice}
         />
-
 
         <RatingFilter
           minRating={minRating}
@@ -534,7 +667,6 @@ async function handleDistanceSortChange(value) {
         />
       </div>
 
-      {/* Amenity filters */}
       <AmenityFilter
         selectedAmenities={selectedAmenities}
         onChange={setSelectedAmenities}
@@ -543,17 +675,21 @@ async function handleDistanceSortChange(value) {
       {neighborhoodError && (
         <p role="alert">
           {t("map.neighborhoodError", {
-            defaultValue: "Could not load neighborhoods.",
+            defaultValue:
+              "Could not load neighborhoods.",
           })}
         </p>
       )}
 
-      {/* Interactive café map */}
       <CafeMap
         selectedAmenities={selectedAmenities}
-        selectedNeighborhood={activeNeighborhood}
+        selectedNeighborhood={
+          activeNeighborhood
+        }
         selectedMaxPrice={selectedMaxPrice}
-        selectedCafe={selectedNearbyCafe ?? selectedCafe}
+        selectedCafe={
+          selectedNearbyCafe ?? selectedCafe
+        }
         searchQuery={debouncedSearchQuery}
         language={language}
         userCoordinates={
@@ -569,17 +705,20 @@ async function handleDistanceSortChange(value) {
         minRating={minRating}
       />
 
-      {/* Nearby cafés results, displayed below the map */}
       {showNearbyCafes && (
         <section className="map-nearby-results">
           <h2>{t("map.nearbyTitle")}</h2>
 
           {nearbyCafes.length === 0 ? (
-            <p>{t("map.noNearbyCafes")}</p>
+            <p>
+              {t("map.noNearbyCafes")}
+            </p>
           ) : (
             <ul>
               {nearbyCafes.map((cafe) => (
-                <li key={cafe.id ?? cafe.cafe_id}>
+                <li
+                  key={cafe.id ?? cafe.cafe_id}
+                >
                   <button
                     type="button"
                     className="map-nearby-cafe-button"
@@ -587,13 +726,18 @@ async function handleDistanceSortChange(value) {
                       setSelectedNearbyCafe(cafe)
                     }
                   >
-                    <strong>{cafe.name}</strong>
+                    <strong>
+                      {cafe.name}
+                    </strong>
 
-                    <span>{cafe.neighborhood}</span>
+                    <span>
+                      {cafe.neighborhood}
+                    </span>
 
                     <span>
                       {t("map.distanceAway", {
-                        distance: cafe.distance_km,
+                        distance:
+                          cafe.distance_km,
                       })}
                     </span>
                   </button>
