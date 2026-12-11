@@ -6,6 +6,7 @@ import CafeMap from "../components/map/CafeMap";
 import AmenityFilter from "../components/AmenityFilter";
 import PriceFilter from "../components/PriceFilter";
 import NeighborhoodFilter from "../components/NeighborhoodFilter";
+import RatingFilter from "../components/RatingFilter";
 import useDebounce from "../hooks/useDebounce";
 import useGeolocation from "../hooks/useGeolocation";
 
@@ -527,27 +528,10 @@ async function handleDistanceSortChange(value) {
         />
 
 
-        <div className="rating-filter">
-          <label htmlFor="map-min-rating">
-            {t("map.minimumRating")}
-          </label>
-
-          <select
-            id="map-min-rating"
-            value={minRating}
-            onChange={(event) => setMinRating(event.target.value)}
-          >
-            <option value="">
-              {t("map.anyRating")}
-            </option>
-            <option value="3">3+ ★</option>
-            <option value="3.5">3.5+ ★</option>
-            <option value="4">4+ ★</option>
-            <option value="4.5">4.5+ ★</option>
-            <option value="5">5 ★</option>
-          </select>
-        </div>
-
+        <RatingFilter
+          minRating={minRating}
+          onChange={setMinRating}
+        />
       </div>
 
       {/* Amenity filters */}
