@@ -229,6 +229,12 @@ function Profile() {
     user.role_id === 2 ||
     normalizedRole.includes("administrator");
 
+  const canManageCafes =
+    user.role_id === 2 ||
+    user.role_id === 3 ||
+    normalizedRole.includes("administrator") ||
+    normalizedRole.includes("moderator");
+
   const requestStatus =
     moderatorRequest?.status || "none";
 
@@ -261,6 +267,15 @@ function Profile() {
                 {t("profile.favorites", "My favorites")}
               </Link>
             </div>
+
+            {canManageCafes && (
+              <Link
+                to="/create-cafe"
+                className="profile-outline-button profile-create-cafe-button"
+              >
+                {t("profile.createCafe", "Create a café")}
+              </Link>
+            )}
           </div>
 
           <div className="profile-details">

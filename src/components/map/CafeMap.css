@@ -16,3 +16,16 @@
     border-radius: 8px;
   }
 }
+
+.map-marker-popup .details-button,
+.map-cafe-card .details-button,
+.map-marker-popup .details-button:visited,
+.map-cafe-card .details-button:visited {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.map-marker-popup .details-button:hover,
+.map-cafe-card .details-button:hover {
+  color: #ffffff;
+}

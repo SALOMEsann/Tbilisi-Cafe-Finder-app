@@ -165,7 +165,8 @@
         "status": "Status",
         "approve": "Approve",
         "reject": "Reject",
-        "reviewError": "Could not review this request."
+        "reviewError": "Could not review this request.",
+        "createCafe": "Create a café"
     },
     "favorites": {
         "title": "Your Favorite Cafés",

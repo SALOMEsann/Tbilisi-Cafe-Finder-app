@@ -1610,6 +1610,11 @@ body {
   opacity: 0.75;
 }
 
+.profile-create-cafe-button {
+  display: inline-block;
+  margin-top: 25px;
+}
+
 .moderator-request-section,
 .admin-moderator-section {
   width: 100%;

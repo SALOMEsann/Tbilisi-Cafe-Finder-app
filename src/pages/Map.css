@@ -125,3 +125,139 @@
   outline: 3px solid #2563eb;
   outline-offset: 3px;
 }
+
+.map-distance-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  margin: 8px 0 22px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.map-distance-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #086447;
+  font-weight: 600;
+}
+
+.map-distance-field select {
+  min-width: 125px;
+  padding: 8px 10px;
+  border: 2px solid #086447;
+  border-radius: 8px;
+  background-color: #d4e2d0;
+  color: #086447;
+  font: inherit;
+}
+
+.amenity-filter {
+  box-sizing: border-box;
+  padding: 18px 28px 24px;
+}
+
+.amenity-options {
+  margin-top: 8px;
+}
+
+.amenity-filter > button {
+  margin-top: 18px;
+}
+
+@media (max-width: 650px) {
+  .map-distance-controls {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .map-distance-field {
+    justify-content: space-between;
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+.map-distance-field,
+.basic-filters-row label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #086447;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.map-distance-field select,
+.basic-filters-row select {
+  min-width: 205px;
+  padding: 9px 14px;
+  border: 2px solid #086447;
+  border-radius: 10px;
+  background-color: #d4e2d0;
+  color: #086447;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.map-distance-field select {
+  min-width: 205px;
+}
+
+@media (max-width: 700px) {
+  .map-distance-field,
+  .basic-filters-row label {
+    font-size: 18px;
+  }
+
+  .map-distance-field select,
+  .basic-filters-row select {
+    font-size: 17px;
+  }
+}
+
+.map-location-actions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 24px 0 30px;
+}
+
+@media (max-width: 600px) {
+  .map-location-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+
+.map-location-actions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  margin: 24px 0 30px;
+}
+
+.map-location-controls,
+.map-nearby-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .map-location-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+}
