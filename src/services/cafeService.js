@@ -206,3 +206,84 @@ export async function createCafe(cafeData) {
 
   return data;
 }
+
+export async function getAmenities(language = "en") {
+  const params = new URLSearchParams({
+    lang: normalizeLanguage(language),
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/cafes/amenities/?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch amenities.");
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data.results)) {
+    throw new Error("Invalid amenities data received.");
+  }
+
+  return data.results;
+}
+
+export async function getFoodCategories(language = "en") {
+  const params = new URLSearchParams({
+    lang: normalizeLanguage(language),
+  });
+
+  const response = await fetch(
+    `${API_BASE_URL}/cafes/food-categories/?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch food categories.");
+  }
+
+  const data = await response.json();
+
+  if (!Array.isArray(data.results)) {
+    throw new Error("Invalid food categories data received.");
+  }
+
+  return data.results;
+}
+
+export async function uploadCafeImages(cafeId, files) {
+  const token = localStorage.getItem("authToken");
+
+  if (!token) {
+    throw new Error("Authentication is required.");
+  }
+
+  const formData = new FormData();
+
+  for (const file of files) {
+    formData.append("images", file);
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/cafes/${cafeId}/images/`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error ||
+      data.detail ||
+      "Could not upload café images."
+    );
+  }
+
+  return data;
+}
