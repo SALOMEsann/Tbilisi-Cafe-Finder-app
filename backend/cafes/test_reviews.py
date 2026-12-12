@@ -207,3 +207,56 @@ class ReviewsAPITests(SimpleTestCase):
         response = self.client.delete(self.DETAIL_URL)
 
         self.assertEqual(response.status_code, 404)
+
+    @patch("cafes.reviews_views.User.objects.filter")
+    @patch("cafes.reviews_views.Review.objects.filter")
+    @patch("cafes.reviews_views.get_object_or_404")
+    def test_review_ownership_flag(
+        self, mock_get, mock_filter, mock_users
+    ):
+        review = SimpleNamespace(
+            review_id=1,
+            cafe_id=1,
+            user_id=1,
+            rating=5,
+            review_text="Great coffee!",
+            created_at=None,
+        )
+
+        mock_filter.return_value.order_by.return_value = [
+            review
+        ]
+
+        mock_users.return_value.values_list.return_value = [
+            (1, "Test User")
+        ]
+
+        # The review owner should see True.
+        self.authenticate(user_id=1)
+
+        response = self.client.get(self.LIST_URL)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            response.data["results"][0]["is_own_review"]
+        )
+
+        # Another user should see False.
+        self.authenticate(user_id=2)
+
+        response = self.client.get(self.LIST_URL)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            response.data["results"][0]["is_own_review"]
+        )
+
+        # An unauthenticated visitor should see False.
+        anonymous_client = APIClient()
+
+        response = anonymous_client.get(self.LIST_URL)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            response.data["results"][0]["is_own_review"]
+        )

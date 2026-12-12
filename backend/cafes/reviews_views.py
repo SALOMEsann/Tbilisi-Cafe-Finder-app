@@ -46,7 +46,6 @@ class CafeReviewsView(APIView):
                 user_id__in=user_ids
             ).values_list("user_id", "full_name")
         )
-
         results = [
             {
                 "review_id": review.review_id,
@@ -56,6 +55,10 @@ class CafeReviewsView(APIView):
                 "reviewer": user_names.get(
                     review.user_id,
                     "Unknown user",
+                ),
+                "is_own_review": (
+                    request.user.is_authenticated
+                    and review.user_id == request.user.pk
                 ),
                 "created_at": review.created_at,
             }

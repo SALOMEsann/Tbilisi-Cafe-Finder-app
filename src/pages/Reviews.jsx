@@ -1,6 +1,14 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
+
+import {
+  getCafeReviews,
+  addReview,
+  updateReview,
+  deleteReview,
+} from "../services/reviewsService";
 
 function getLocalizedValue(cafe, field, language) {
   return (
@@ -26,37 +34,55 @@ function Reviews() {
     ? getLocalizedValue(cafe, "name", language)
     : "";
 
-  const reviewKey = cafeId
-    ? `reviews-${cafeId}`
-    : null;
-
-  const [reviews, setReviews] = useState(() => {
-    if (!reviewKey) {
-      return [];
-    }
-
-    return JSON.parse(
-      localStorage.getItem(reviewKey) || "[]"
-    );
-  });
-
+  const [reviews, setReviews] = useState([]);
   const [rating, setRating] = useState("5");
   const [comment, setComment] = useState("");
   const [reviewError, setReviewError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  if (!cafe) {
-    return (
-      <main className="reviews-page">
-        <h1>{t("reviews.cafeNotFound")}</h1>
+  const [editingReviewId, setEditingReviewId] = useState(null);
+  const [editRating, setEditRating] = useState("5");
+  const [editComment, setEditComment] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
 
-        <Link to="/cafe" className="back-button">
-          {t("reviews.backToBrowsing")}
-        </Link>
-      </main>
-    );
-  }
+  useEffect(() => {
+    if (!cafeId) {
+      return;
+    }
 
-  function handleSubmit(event) {
+    let active = true;
+
+    async function loadReviews() {
+      setLoading(true);
+      setReviewError("");
+
+      try {
+        const token = localStorage.getItem("authToken");
+        const data = await getCafeReviews(cafeId, token);
+
+        if (active) {
+          setReviews(data.results);
+        }
+      } catch (error) {
+        if (active) {
+          setReviewError(error.message);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadReviews();
+
+    return () => {
+      active = false;
+    };
+  }, [cafeId]);
+
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const token = localStorage.getItem("authToken");
@@ -71,7 +97,9 @@ function Reviews() {
       return;
     }
 
-    if (!comment.trim()) {
+    const reviewText = comment.trim();
+
+    if (!reviewText) {
       setReviewError(
         t(
           "reviews.commentRequired",
@@ -81,31 +109,163 @@ function Reviews() {
       return;
     }
 
+    if (reviewText.length > 500) {
+      setReviewError(
+        "Reviews cannot exceed 500 characters."
+      );
+      return;
+    }
+
+    if (submitting) {
+      return;
+    }
+
+    setSubmitting(true);
     setReviewError("");
 
-    const savedUser = JSON.parse(
-      localStorage.getItem("user") || "null"
+    try {
+      await addReview(
+        token,
+        cafeId,
+        Number(rating),
+        reviewText
+      );
+
+      const data = await getCafeReviews(cafeId, token);
+
+      setReviews(data.results);
+      setComment("");
+      setRating("5");
+    } catch (error) {
+      setReviewError(error.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function startEditing(review) {
+    setEditingReviewId(review.review_id);
+    setEditRating(String(review.rating));
+    setEditComment(review.review_text);
+    setReviewError("");
+  }
+
+  function cancelEditing() {
+    setEditingReviewId(null);
+    setEditRating("5");
+    setEditComment("");
+    setReviewError("");
+  }
+
+  async function handleUpdateReview(reviewId) {
+    if (actionLoading) {
+      return;
+    }
+
+    const token = localStorage.getItem("authToken");
+    const reviewText = editComment.trim();
+
+    if (!token) {
+      setReviewError(
+        t("reviews.loginRequired", "Please log in first.")
+      );
+      return;
+    }
+
+    if (!reviewText || reviewText.length > 500) {
+      setReviewError(
+        "Review must contain 1 to 500 characters."
+      );
+      return;
+    }
+
+    setActionLoading(true);
+    setReviewError("");
+
+    try {
+      const updated = await updateReview(
+        token,
+        reviewId,
+        {
+          rating: Number(editRating),
+          review_text: reviewText,
+        }
+      );
+
+      setReviews((previous) =>
+        previous.map((review) =>
+          review.review_id === reviewId
+            ? {
+                ...review,
+                rating: updated.rating,
+                review_text: updated.review_text,
+              }
+            : review
+        )
+      );
+
+      cancelEditing();
+    } catch (error) {
+      setReviewError(error.message);
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleDeleteReview(reviewId) {
+    if (actionLoading) {
+      return;
+    }
+
+    const token = localStorage.getItem("authToken");
+
+    if (!token) {
+      setReviewError(
+        t("reviews.loginRequired", "Please log in first.")
+      );
+      return;
+    }
+
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this review?"
+      )
+    ) {
+      return;
+    }
+
+    setActionLoading(true);
+    setReviewError("");
+
+    try {
+      await deleteReview(token, reviewId);
+
+      setReviews((previous) =>
+        previous.filter(
+          (review) => review.review_id !== reviewId
+        )
+      );
+
+      if (editingReviewId === reviewId) {
+        cancelEditing();
+      }
+    } catch (error) {
+      setReviewError(error.message);
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  if (!cafe) {
+    return (
+      <main className="reviews-page">
+        <h1>{t("reviews.cafeNotFound")}</h1>
+
+        <Link to="/cafe" className="back-button">
+          {t("reviews.backToBrowsing")}
+        </Link>
+      </main>
     );
-
-    const newReview = {
-      id: Date.now(),
-      rating: Number(rating),
-      comment: comment.trim(),
-      reviewer:
-        savedUser?.full_name ||
-        t("reviews.anonymous", "Anonymous user"),
-    };
-
-    const updatedReviews = [...reviews, newReview];
-
-    setReviews(updatedReviews);
-    localStorage.setItem(
-      reviewKey,
-      JSON.stringify(updatedReviews)
-    );
-
-    setComment("");
-    setRating("5");
   }
 
   return (
@@ -115,28 +275,122 @@ function Reviews() {
 
         <h2>{t("reviews.title")}</h2>
 
-        {reviews.length === 0 ? (
+        {loading && <p>Loading reviews...</p>}
+
+        {reviewError && (
+          <p role="alert" className="review-error">
+            {reviewError}
+          </p>
+        )}
+
+        {!loading && !reviewError && reviews.length === 0 && (
           <p className="no-reviews">
             {t("reviews.noReviews")}
           </p>
-        ) : (
+        )}
+
+        {!loading && reviews.length > 0 && (
           <div className="reviews-list">
             {reviews.map((review) => (
               <article
                 className="review-item"
-                key={review.id}
+                key={review.review_id}
               >
-                <p className="review-stars">
-                  {"★".repeat(review.rating)}
-                  {"☆".repeat(5 - review.rating)}
-                </p>
+                {editingReviewId === review.review_id ? (
+                  <div className="review-form">
+                    <label htmlFor={`edit-rating-${review.review_id}`}>
+                      {t("reviews.rating")}
+                    </label>
 
-                <p>{review.comment}</p>
+                    <select
+                      id={`edit-rating-${review.review_id}`}
+                      value={editRating}
+                      onChange={(event) =>
+                        setEditRating(event.target.value)
+                      }
+                      disabled={actionLoading}
+                    >
+                      <option value="5">★★★★★ - 5</option>
+                      <option value="4">★★★★☆ - 4</option>
+                      <option value="3">★★★☆☆ - 3</option>
+                      <option value="2">★★☆☆☆ - 2</option>
+                      <option value="1">★☆☆☆☆ - 1</option>
+                    </select>
 
-                <small>
-                  {t("reviews.postedBy")}{" "}
-                  {review.reviewer}
-                </small>
+                    <label htmlFor={`edit-comment-${review.review_id}`}>
+                      {t("reviews.yourReview")}
+                    </label>
+
+                    <textarea
+                      id={`edit-comment-${review.review_id}`}
+                      value={editComment}
+                      onChange={(event) =>
+                        setEditComment(event.target.value)
+                      }
+                      rows="5"
+                      maxLength={500}
+                      disabled={actionLoading}
+                    />
+
+                    <small>{editComment.length}/500</small>
+
+                    <div className="review-actions">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateReview(review.review_id)
+                        }
+                        disabled={actionLoading}
+                      >
+                        {t("reviews.save", "Save")}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={cancelEditing}
+                        disabled={actionLoading}
+                      >
+                        {t("reviews.cancel", "Cancel")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="review-stars">
+                      {"★".repeat(review.rating)}
+                      {"☆".repeat(5 - review.rating)}
+                    </p>
+
+                    <p>{review.review_text}</p>
+
+                    <small>
+                      {t("reviews.postedBy")}{" "}
+                      {review.reviewer}
+                    </small>
+
+                    {review.is_own_review && (
+                      <div className="review-actions">
+                        <button
+                          type="button"
+                          onClick={() => startEditing(review)}
+                          disabled={actionLoading}
+                        >
+                          {t("reviews.edit", "Edit")}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteReview(review.review_id)
+                          }
+                          disabled={actionLoading}
+                        >
+                          {t("reviews.delete", "Delete")}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
               </article>
             ))}
           </div>
@@ -158,6 +412,7 @@ function Reviews() {
             onChange={(event) =>
               setRating(event.target.value)
             }
+            disabled={submitting}
           >
             <option value="5">★★★★★ - 5</option>
             <option value="4">★★★★☆ - 4</option>
@@ -178,23 +433,21 @@ function Reviews() {
             }
             placeholder={t("reviews.placeholder")}
             rows="5"
+            maxLength={500}
             required
+            disabled={submitting}
           />
 
-          {reviewError && (
-            <p
-              role="alert"
-              className="review-error"
-            >
-              {reviewError}
-            </p>
-          )}
+          <small>{comment.length}/500</small>
 
           <button
             type="submit"
             className="submit-review-button"
+            disabled={submitting}
           >
-            {t("reviews.submit")}
+            {submitting
+              ? t("reviews.submitting", "Submitting...")
+              : t("reviews.submit")}
           </button>
         </form>
       </section>
