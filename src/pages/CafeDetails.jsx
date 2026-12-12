@@ -25,6 +25,28 @@ function getLocalizedValue(cafe, field, language) {
   );
 }
 
+function getCafeImages(cafe) {
+  const imageData = cafe?.image_urls ?? cafe?.image_url;
+
+  const images = Array.isArray(imageData)
+    ? imageData
+    : [imageData];
+
+  return images
+    .map((image) => {
+      if (typeof image === "string") {
+        return image;
+      }
+
+      return (
+        image?.url ||
+        image?.image_url ||
+        image?.path
+      );
+    })
+    .filter(Boolean);
+}
+
 function getAmenityKey(amenity) {
   const value = amenity.toLowerCase();
 
@@ -61,9 +83,12 @@ function CafeDetails() {
   const cafeId = cafe?.id ?? cafe?.cafe_id;
 
   const [favoriteError, setFavoriteError] = useState("");
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const language =
     i18n.resolvedLanguage === "ka" ? "ka" : "en";
+
+  const cafeImages = getCafeImages(cafe);
 
   const [isFavorite, setIsFavorite] = useState(() => {
     const savedFavorites = JSON.parse(
@@ -75,6 +100,22 @@ function CafeDetails() {
         (favoriteCafe.id ?? favoriteCafe.cafe_id) === cafeId
     );
   });
+
+  function showPreviousImage() {
+    setCurrentImageIndex((currentIndex) =>
+      currentIndex === 0
+        ? cafeImages.length - 1
+        : currentIndex - 1
+    );
+  }
+
+  function showNextImage() {
+    setCurrentImageIndex((currentIndex) =>
+      currentIndex === cafeImages.length - 1
+        ? 0
+        : currentIndex + 1
+    );
+  }
 
   function toggleFavorite() {
     const token = localStorage.getItem("authToken");
@@ -169,11 +210,42 @@ function CafeDetails() {
 
       <section className="cafe-details-card">
         <div className="cafe-details-image-section">
-          <img
-            src={cafe.image_url || "/cafe-image.jpg"}
-            alt={cafeName}
-          />
-        </div>
+  <div className="cafe-image-carousel">
+    <img
+      src={
+        cafeImages[currentImageIndex] ||
+        "/cafe-image.jpg"
+      }
+      alt={cafeName}
+    />
+
+    {cafeImages.length > 1 && (
+      <>
+        <button
+          type="button"
+          className="image-arrow image-arrow-left"
+          onClick={showPreviousImage}
+          aria-label="Previous image"
+        >
+          ‹
+        </button>
+
+        <button
+          type="button"
+          className="image-arrow image-arrow-right"
+          onClick={showNextImage}
+          aria-label="Next image"
+        >
+          ›
+        </button>
+
+        <span className="image-counter">
+          {currentImageIndex + 1} / {cafeImages.length}
+        </span>
+      </>
+    )}
+  </div>
+</div>
 
         <div className="cafe-details-info">
           <h1>{cafeName}</h1>

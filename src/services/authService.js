@@ -90,3 +90,37 @@ export function reviewModeratorRequest(
     }
   );
 }
+
+export function requestPasswordReset(email) {
+  return sendRequest("/password-reset/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function confirmPasswordReset(
+  uidb64,
+  token,
+  password,
+  passwordConfirmation
+) {
+  return sendRequest(
+    `/password-reset/${uidb64}/${token}/`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        password,
+        password_confirmation: passwordConfirmation,
+      }),
+    }
+  );
+}
+
+export function verifyEmail(uidb64, token) {
+  return sendRequest(
+    `/verify-email/${uidb64}/${token}/`,
+    {
+      method: "GET",
+    }
+  );
+}
