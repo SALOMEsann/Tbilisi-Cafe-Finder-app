@@ -1,0 +1,69 @@
+
+const API_URL = "http://127.0.0.1:8000/api/cafes";
+
+async function reviewsRequest(endpoint, options = {}, token = null) {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Token ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error ||
+      data.detail ||
+      "Could not complete the reviews request."
+    );
+  }
+
+  return data;
+}
+
+export function addReview(token, cafeId, rating, reviewText) {
+  return reviewsRequest(
+    `/${cafeId}/reviews/`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        rating: Number(rating),
+        review_text: reviewText,
+      }),
+    },
+    token
+  );
+}
+
+export function updateReview(token, reviewId, updates) {
+  return reviewsRequest(
+    `/reviews/${reviewId}/`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+    },
+    token
+  );
+}
+
+export function getCafeReviews(cafeId, token = null) {
+  return reviewsRequest(
+    `/${cafeId}/reviews/`,
+    { method: "GET" },
+    token
+  );
+}
+export function deleteReview(token, reviewId) {
+  return reviewsRequest(
+    `/reviews/${reviewId}/`,
+    { method: "DELETE" },
+    token
+  );
+}
