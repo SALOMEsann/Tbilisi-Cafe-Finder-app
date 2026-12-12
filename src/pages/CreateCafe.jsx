@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
-import { createCafe } from "../services/cafeService";
+import {
+  createCafe,
+  getAmenities,
+  getFoodCategories,
+  uploadCafeImages,
+} from "../services/cafeService";
 
 import "./CreateCafe.css";
 
@@ -23,12 +28,63 @@ const INITIAL_FORM = {
 };
 
 function CreateCafe() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const language =
+    i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [amenities, setAmenities] = useState([]);
+  const [foodCategories, setFoodCategories] = useState([]);
+
+  const [selectedAmenities, setSelectedAmenities] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [createdCafeId, setCreatedCafeId] = useState(null);
+  const [uploadError, setUploadError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadOptions() {
+      setOptionsLoading(true);
+      setOptionsError("");
+
+      try {
+        const [amenitiesData, categoriesData] =
+          await Promise.all([
+            getAmenities(language),
+            getFoodCategories(language),
+          ]);
+
+        if (active) {
+          setAmenities(amenitiesData);
+          setFoodCategories(categoriesData);
+        }
+      } catch (error) {
+        if (active) {
+          setOptionsError(error.message);
+        }
+      } finally {
+        if (active) {
+          setOptionsLoading(false);
+        }
+      }
+    }
+
+    loadOptions();
+
+    return () => {
+      active = false;
+    };
+  }, [language]);
+
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -39,23 +95,81 @@ function CreateCafe() {
     }));
   }
 
+  function toggleAmenity(amenityId) {
+    setSelectedAmenities((previous) =>
+      previous.includes(amenityId)
+        ? previous.filter((id) => id !== amenityId)
+        : [...previous, amenityId]
+    );
+  }
+
+  function toggleCategory(categoryId) {
+    setSelectedCategories((previous) =>
+      previous.includes(categoryId)
+        ? previous.filter((id) => id !== categoryId)
+        : [...previous, categoryId]
+    );
+  }
+
+
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (submitting) {
+      return;
+    }
 
     setSubmitting(true);
     setError("");
     setSuccess("");
+    setUploadError("");
+
+    let cafeId = createdCafeId;
 
     try {
-      await createCafe({
-        ...formData,
-        latitude: Number(formData.latitude),
-        longitude: Number(formData.longitude),
-        price_level: Number(formData.price_level),
-        amenity_ids: [],
-      });
+      // Create the cafe only if it has not already been created.
+      if (!cafeId) {
+        const createdCafe = await createCafe({
+          ...formData,
+          latitude: Number(formData.latitude),
+          longitude: Number(formData.longitude),
+          price_level: Number(formData.price_level),
+          image_url: formData.image_url.trim()
+            ? [formData.image_url.trim()]
+            : [],
+          amenity_ids: selectedAmenities,
+          category_ids: selectedCategories,
+        });
 
+        cafeId = createdCafe.cafe_id;
+
+        if (!cafeId) {
+          throw new Error(
+            "The cafe response did not include a cafe ID. Check whether the cafe was created before retrying."
+          );
+        }
+
+        setCreatedCafeId(cafeId);
+      }
+
+      // Upload selected images to the existing cafe.
+      if (selectedFiles.length > 0) {
+        try {
+          await uploadCafeImages(cafeId, selectedFiles);
+        } catch (imageError) {
+          setUploadError(
+            `Cafe #${cafeId} was created, but the images could not be uploaded: ${imageError.message}. You can retry without creating another cafe.`
+          );
+          return;
+        }
+      }
+
+      // Reset the form only after all operations succeed.
       setFormData(INITIAL_FORM);
+      setSelectedAmenities([]);
+      setSelectedCategories([]);
+      setSelectedFiles([]);
+      setCreatedCafeId(null);
 
       setSuccess(
         t(
@@ -66,10 +180,10 @@ function CreateCafe() {
     } catch (submitError) {
       setError(
         submitError.message ||
-          t(
-            "createCafe.error",
-            "Could not create the café."
-          )
+        t(
+          "createCafe.error",
+          "Could not create the café."
+        )
       );
     } finally {
       setSubmitting(false);
@@ -285,16 +399,105 @@ function CreateCafe() {
                 placeholder="https://example.com/cafe.jpg"
               />
             </label>
+
+            <label>
+              {t("createCafe.uploadImages", "Upload café photos")}
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(event) => {
+                  setSelectedFiles(Array.from(event.target.files || []));
+                  setUploadError("");
+                }}
+                disabled={submitting}
+              />
+            </label>
+
+            {selectedFiles.length > 0 && (
+              <p>
+                {selectedFiles.length} photo(s) selected
+              </p>
+            )}
+
+            {uploadError && (
+              <p role="alert" className="create-cafe-error">
+                {uploadError}
+              </p>
+            )}
+          </div>
+
+          <div className="create-cafe-details-section">
+            <h2>{t("createCafe.amenities", "Amenities")}</h2>
+
+            {optionsLoading && (
+              <p>{t("createCafe.loadingOptions", "Loading options...")}</p>
+            )}
+
+            {optionsError && (
+              <p role="alert" className="create-cafe-error">
+                {optionsError}
+              </p>
+            )}
+
+            {!optionsLoading && !optionsError && (
+              <div className="create-cafe-grid">
+                {amenities.map((amenity) => (
+                  <label key={amenity.amenity_id}>
+                    <input
+                      type="checkbox"
+                      checked={selectedAmenities.includes(
+                        amenity.amenity_id
+                      )}
+                      onChange={() =>
+                        toggleAmenity(amenity.amenity_id)
+                      }
+                    />
+                    {amenity.name}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="create-cafe-details-section">
+            <h2>
+              {t("createCafe.foodCategories", "Food Categories")}
+            </h2>
+
+            {!optionsLoading && !optionsError && (
+              <div className="create-cafe-grid">
+                {foodCategories.map((category) => (
+                  <label key={category.category_id}>
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(
+                        category.category_id
+                      )}
+                      onChange={() =>
+                        toggleCategory(category.category_id)
+                      }
+                    />
+                    {category.name}
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
             className="create-cafe-submit"
-            disabled={submitting}
+            disabled={submitting || optionsLoading || Boolean(optionsError)}
           >
+
             {submitting
-              ? t("createCafe.submitting", "Creating...")
-              : t("createCafe.submit", "Create café")}
+              ? t("createCafe.submitting", "Saving...")
+              : createdCafeId
+                ? t("createCafe.retryUpload", "Retry photo upload")
+                : t("createCafe.submit", "Create café")}
+
           </button>
         </form>
       </section>
