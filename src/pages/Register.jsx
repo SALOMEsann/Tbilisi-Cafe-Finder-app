@@ -1,17 +1,17 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { registerUser } from "../services/authService";
 
 function Register() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const isLoggedIn = Boolean(
     localStorage.getItem("authToken")
@@ -39,10 +39,7 @@ function Register() {
             to="/profile"
             className="auth-profile-button"
           >
-            {t(
-              "register.goToProfile",
-              "Go to profile"
-            )}
+            {t("register.goToProfile", "Go to profile")}
           </Link>
         </section>
       </main>
@@ -51,7 +48,9 @@ function Register() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     setError("");
+    setSuccess("");
 
     if (password !== repeatPassword) {
       setError(
@@ -70,16 +69,42 @@ function Register() {
         password,
       });
 
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
+      setSuccess(
+        data.detail ||
+          t(
+            "register.success",
+            "Registration successful. Please verify your email before logging in."
+          )
       );
 
-      navigate("/profile");
-    } catch (error) {
-      setError(error.message);
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      setRepeatPassword("");
+    } catch (registrationError) {
+      setError(registrationError.message);
     }
+  }
+
+  if (success) {
+    return (
+      <main className="auth-message-page">
+        <section className="auth-message-card">
+          <h1>
+            {t("register.checkEmail", "Check your email")}
+          </h1>
+
+          <p>{success}</p>
+
+          <Link
+            to="/login"
+            className="auth-profile-button"
+          >
+            {t("register.goToLogin", "Go to login")}
+          </Link>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -88,9 +113,7 @@ function Register() {
         className="signup-form"
         onSubmit={handleSubmit}
       >
-        <h1>
-          {t("register.title", "Sign up")}
-        </h1>
+        <h1>{t("register.title", "Sign up")}</h1>
 
         <input
           type="text"

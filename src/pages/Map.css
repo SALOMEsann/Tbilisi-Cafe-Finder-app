@@ -16,29 +16,23 @@
   margin-bottom: 20px;
 }
 
-@media (max-width: 600px) {
-  .map-page {
-    padding: 12px;
-  }
-
-  .map-page h1 {
-    font-size: 1.5rem;
-  }
-
-  .map-page p {
-    font-size: 0.9rem;
-  }
-}
-
-
 /* User location controls */
 
-.map-location-controls {
+.map-location-actions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  margin: 24px 0 30px;
+}
+
+.map-location-controls,
+.map-nearby-controls {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  margin: 24px 0 30px;
+  margin: 0;
   text-align: center;
 }
 
@@ -80,11 +74,7 @@
   text-align: center;
 }
 
-.map-nearby-controls {
-  display: flex;
-  justify-content: center;
-  margin: 12px 0 20px;
-}
+/* Nearby café results */
 
 .map-nearby-results {
   max-width: 800px;
@@ -126,33 +116,85 @@
   outline-offset: 3px;
 }
 
+/* Distance filters */
+
 .map-distance-controls {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 32px;
-  margin: 8px 0 22px;
-  padding-top: 0;
-  border-top: none;
+  gap: 38px;
+  margin: 18px auto 32px;
 }
 
 .map-distance-field {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: #086447;
-  font-weight: 600;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .map-distance-field select {
-  min-width: 125px;
-  padding: 8px 10px;
+  width: 205px;
+  padding: 10px 14px;
   border: 2px solid #086447;
-  border-radius: 8px;
+  border-radius: 10px;
   background-color: #d4e2d0;
   color: #086447;
-  font: inherit;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 600;
 }
+
+/* Neighborhood, price, and rating filters */
+
+.basic-filters-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  margin: 0 auto 34px;
+}
+
+.neighborhood-filter,
+.price-filter,
+.rating-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.neighborhood-filter label,
+.price-filter label,
+.rating-filter label {
+  color: #086447;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.neighborhood-filter select,
+.price-filter select,
+.rating-filter select {
+  width: 190px;
+  padding: 10px 14px;
+  border: 2px solid #086447;
+  border-radius: 10px;
+  background-color: #d4e2d0;
+  color: #086447;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Amenities */
 
 .amenity-filter {
   box-sizing: border-box;
@@ -167,12 +209,21 @@
   margin-top: 18px;
 }
 
-@media (max-width: 650px) {
-  .map-distance-controls {
-    flex-direction: column;
-    gap: 14px;
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+  .basic-filters-row {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 
+  .map-distance-controls {
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 700px) {
   .map-distance-field {
     justify-content: space-between;
     width: 100%;
@@ -180,84 +231,46 @@
   }
 }
 
-.map-distance-field,
-.basic-filters-row label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #086447;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.map-distance-field select,
-.basic-filters-row select {
-  min-width: 205px;
-  padding: 9px 14px;
-  border: 2px solid #086447;
-  border-radius: 10px;
-  background-color: #d4e2d0;
-  color: #086447;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.map-distance-field select {
-  min-width: 205px;
-}
-
-@media (max-width: 700px) {
-  .map-distance-field,
-  .basic-filters-row label {
-    font-size: 18px;
-  }
-
-  .map-distance-field select,
-  .basic-filters-row select {
-    font-size: 17px;
-  }
-}
-
-.map-location-actions {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 18px;
-  margin: 24px 0 30px;
-}
-
 @media (max-width: 600px) {
-  .map-location-actions {
-    flex-direction: column;
-    align-items: center;
+  .map-page {
+    padding: 12px;
   }
-}
 
+  .map-page h1 {
+    font-size: 1.5rem;
+  }
 
-.map-location-actions {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 40px;
-  margin: 24px 0 30px;
-}
+  .map-page p {
+    font-size: 0.9rem;
+  }
 
-.map-location-controls,
-.map-nearby-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  text-align: center;
-}
-
-@media (max-width: 600px) {
   .map-location-actions {
     flex-direction: column;
     align-items: center;
     gap: 18px;
+  }
+
+  .neighborhood-filter,
+  .price-filter,
+  .rating-filter,
+  .map-distance-field {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .neighborhood-filter label,
+  .price-filter label,
+  .rating-filter label,
+  .map-distance-field {
+    font-size: 16px;
+    white-space: normal;
+  }
+
+  .neighborhood-filter select,
+  .price-filter select,
+  .rating-filter select,
+  .map-distance-field select {
+    width: 220px;
+    font-size: 16px;
   }
 }
