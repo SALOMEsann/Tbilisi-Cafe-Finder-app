@@ -7,6 +7,8 @@ from .models import (
     Amenities,
     CafeAmenities,
     Cafes,
+    FoodCategories,
+    CafeFoodCategories,
 )
 from .scoring import calculate_distance
 
@@ -140,9 +142,17 @@ class CafeSerializer(serializers.ModelSerializer):
         return getattr(cafe, "review_count", 0)
 
 
+
 class CafeCreateSerializer(serializers.ModelSerializer):
     amenity_ids = serializers.ListField(
         child=serializers.IntegerField(),
+        required=False,
+        write_only=True,
+        default=list,
+    )
+
+    category_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
         required=False,
         write_only=True,
         default=list,
@@ -165,6 +175,7 @@ class CafeCreateSerializer(serializers.ModelSerializer):
             "opening_hours",
             "image_url",
             "amenity_ids",
+            "category_ids",
         ]
 
     def validate_price_level(self, value):
@@ -191,9 +202,32 @@ class CafeCreateSerializer(serializers.ModelSerializer):
 
         return value
 
+    def validate_category_ids(self, value):
+        if len(value) != len(set(value)):
+            raise serializers.ValidationError(
+                "Duplicate food categories are not allowed."
+            )
+
+        existing_ids = set(
+            FoodCategories.objects.filter(
+                category_id__in=value
+            ).values_list("category_id", flat=True)
+        )
+
+        missing_ids = set(value) - existing_ids
+
+        if missing_ids:
+            raise serializers.ValidationError(
+                f"Invalid food category IDs: {sorted(missing_ids)}"
+            )
+
+        return value
+
     @transaction.atomic
     def create(self, validated_data):
         amenity_ids = validated_data.pop("amenity_ids", [])
+        category_ids = validated_data.pop("category_ids", [])
+
         current_time = timezone.now()
 
         cafe = Cafes.objects.create(
@@ -207,6 +241,12 @@ class CafeCreateSerializer(serializers.ModelSerializer):
             CafeAmenities.objects.create(
                 cafe_id=cafe.cafe_id,
                 amenity_id=amenity_id,
+            )
+
+        for category_id in category_ids:
+            CafeFoodCategories.objects.create(
+                cafe_id=cafe.cafe_id,
+                category_id=category_id,
             )
 
         return cafe

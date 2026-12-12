@@ -8,6 +8,8 @@ from .image_views import (
 )
 from .review_moderation_views import moderate_review
 from .reviews_views import CafeReviewsView, ReviewDetailView
+from .food_categories_views import food_categories_list
+
 
 urlpatterns = [
     path(
@@ -45,7 +47,7 @@ urlpatterns = [
         moderate_review,
         name="review-moderate",
     ),
-        path(
+    path(
         "<int:cafe_id>/reviews/",
         CafeReviewsView.as_view(),
         name="cafe-reviews",
@@ -54,6 +56,11 @@ urlpatterns = [
         "reviews/<int:review_id>/",
         ReviewDetailView.as_view(),
         name="review-detail",
+    ),
+    path(
+        "food-categories/",
+        food_categories_list,
+        name="food-categories-list",
     ),
     path(
         "<int:cafe_id>/",
