@@ -9,29 +9,69 @@ import RatingFilter from "../components/RatingFilter";
 import useDebounce from "../hooks/useDebounce";
 import { getCafes, getNeighborhoods } from "../services/cafeService";
 
+function getCafeImage(cafe) {
+  const imageData = cafe.image_urls ?? cafe.image_url;
+
+  const images = Array.isArray(imageData)
+    ? imageData
+    : [imageData];
+
+  const firstImage = images.find((image) => {
+    if (typeof image === "string") {
+      return image.trim();
+    }
+
+    return (
+      image?.url ||
+      image?.image_url ||
+      image?.path
+    );
+  });
+
+  if (!firstImage) {
+    return "/cafe-image.jpg";
+  }
+
+  if (typeof firstImage === "string") {
+    return firstImage;
+  }
+
+  return (
+    firstImage.url ||
+    firstImage.image_url ||
+    firstImage.path ||
+    "/cafe-image.jpg"
+  );
+}
+
 function Cafe() {
   const { t, i18n } = useTranslation();
   const searchInputRef = useRef(null);
 
-  const language = i18n.resolvedLanguage === "ka" ? "ka" : "en";
+  const language =
+    i18n.resolvedLanguage === "ka" ? "ka" : "en";
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [selectedNeighborhood, setSelectedNeighborhood] = useState("");
-  const [selectedMaxPrice, setSelectedMaxPrice] = useState("");
+  const [selectedNeighborhood, setSelectedNeighborhood] =
+    useState("");
+  const [selectedMaxPrice, setSelectedMaxPrice] =
+    useState("");
   const [minRating, setMinRating] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const debouncedSearchQuery = useDebounce(
+    searchQuery,
+    300
+  );
 
   const [neighborhoods, setNeighborhoods] = useState([]);
   const [cafes, setCafes] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [neighborhoodError, setNeighborhoodError] = useState(false);
+  const [neighborhoodError, setNeighborhoodError] =
+    useState(false);
 
-  // Store the language associated with the selected neighborhood.
-  // This prevents an English neighborhood being sent with lang=ka.
   const [neighborhoodLanguage, setNeighborhoodLanguage] =
     useState(language);
 
@@ -146,11 +186,18 @@ function Cafe() {
           type="button"
           className="search-button"
           aria-label={t("cafe.searchAriaLabel")}
-          onClick={() => searchInputRef.current?.focus()}
+          onClick={() =>
+            searchInputRef.current?.focus()
+          }
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
-            <line x1="16" y1="16" x2="21" y2="21" />
+            <line
+              x1="16"
+              y1="16"
+              x2="21"
+              y2="21"
+            />
           </svg>
         </button>
       </div>
@@ -212,7 +259,7 @@ function Cafe() {
                   key={cafe.id ?? cafe.cafe_id}
                 >
                   <img
-                    src={cafe.image_url || "/cafe-image.jpg"}
+                    src={getCafeImage(cafe)}
                     alt={cafe.name}
                   />
 

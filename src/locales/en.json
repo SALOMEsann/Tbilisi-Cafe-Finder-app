@@ -170,6 +170,33 @@
         "reviewError": "Could not review this request.",
         "createCafe": "Create a café"
     },
+
+    "createCafe": {
+        "back": "Back to profile",
+        "title": "Create a café",
+        "description": "Add a new café in English and Georgian.",
+        "success": "The café was created successfully.",
+        "error": "Could not create the café.",
+        "englishSection": "English information",
+        "georgianSection": "Georgian information",
+        "detailsSection": "Café details",
+        "nameEnglish": "Café name in English",
+        "descriptionEnglish": "Description in English",
+        "neighborhoodEnglish": "Neighborhood in English",
+        "addressEnglish": "Address in English",
+        "nameGeorgian": "Café name in Georgian",
+        "descriptionGeorgian": "Description in Georgian",
+        "neighborhoodGeorgian": "Neighborhood in Georgian",
+        "addressGeorgian": "Address in Georgian",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "priceLevel": "Price level",
+        "openingHours": "Opening hours",
+        "imageUrl": "Image URL",
+        "submitting": "Creating...",
+        "submit": "Create café"
+    },
+    
     "favorites": {
         "title": "Your Favorite Cafés",
         "description": "Your saved favorite cafés will appear here.",

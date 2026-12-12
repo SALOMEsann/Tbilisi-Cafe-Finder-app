@@ -1,37 +1,53 @@
-import hmac
 import hashlib
+import hmac
 import secrets
 from datetime import timedelta
+
 from django.conf import settings
+from django.contrib.auth import authenticate
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import (
     urlsafe_base64_decode,
     urlsafe_base64_encode,
 )
-from django.contrib.auth import authenticate
-from django.utils import timezone
+
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from .models import EmailVerification, ModeratorRequest, User
 from .permissions import IsAdministrator, IsAuthenticatedActiveUser
 from .serializers import (
     ModeratorRequestSerializer,
     RegistrationSerializer,
     UserSerializer,
 )
-from .models import EmailVerification, ModeratorRequest, User
+
 
 def hash_verification_token(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def has_unverified_email(user):
+    verification = getattr(
+        user,
+        "email_verification",
+        None,
+    )
+
+    return (
+        verification is not None
+        and verification.verified_at is None
+    )
+
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]
-
 
     def post(self, request):
         serializer = RegistrationSerializer(data=request.data)
@@ -76,20 +92,33 @@ class RegisterView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
+
+
 class VerifyEmailView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, uidb64, token):
         try:
-            user_id = force_str(urlsafe_base64_decode(uidb64))
+            user_id = force_str(
+                urlsafe_base64_decode(uidb64)
+            )
             user = User.objects.get(pk=user_id)
-        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        except (
+            TypeError,
+            ValueError,
+            OverflowError,
+            User.DoesNotExist,
+        ):
             return Response(
                 {"detail": "Invalid verification link."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        verification = getattr(user, "email_verification", None)
+        verification = getattr(
+            user,
+            "email_verification",
+            None,
+        )
 
         if verification is None:
             return Response(
@@ -99,13 +128,21 @@ class VerifyEmailView(APIView):
 
         if verification.verified_at is not None:
             return Response(
-                {"detail": "Email has already been verified."},
+                {
+                    "detail": (
+                        "Email has already been verified."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         if verification.expires_at < timezone.now():
             return Response(
-                {"detail": "This verification link has expired."},
+                {
+                    "detail": (
+                        "This verification link has expired."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -119,24 +156,36 @@ class VerifyEmailView(APIView):
             )
 
         verification.verified_at = timezone.now()
-        verification.save(update_fields=["verified_at"])
+        verification.save(
+            update_fields=["verified_at"]
+        )
 
         return Response(
             {"detail": "Email verified successfully."},
             status=status.HTTP_200_OK,
         )
 
+
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        email = request.data.get("email", "").strip().lower()
-        password = request.data.get("password", "")
+        email = request.data.get(
+            "email",
+            "",
+        ).strip().lower()
+
+        password = request.data.get(
+            "password",
+            "",
+        )
 
         if not email or not password:
             return Response(
                 {
-                    "detail": "Email and password are required."
+                    "detail": (
+                        "Email and password are required."
+                    )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -149,12 +198,24 @@ class LoginView(APIView):
 
         if user is None:
             return Response(
-                {
-                    "detail": "Invalid email or password."
-                },
+                {"detail": "Invalid email or password."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-        token, created = Token.objects.get_or_create(user=user)
+
+        if has_unverified_email(user):
+            return Response(
+                {
+                    "detail": (
+                        "Please verify your email "
+                        "before logging in."
+                    )
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        token, created = Token.objects.get_or_create(
+            user=user
+        )
 
         return Response(
             {
@@ -169,12 +230,12 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        Token.objects.filter(user=request.user).delete()
+        Token.objects.filter(
+            user=request.user
+        ).delete()
 
         return Response(
-            {
-                "detail": "Successfully logged out."
-            },
+            {"detail": "Successfully logged out."},
             status=status.HTTP_200_OK,
         )
 
@@ -187,16 +248,24 @@ class MeView(APIView):
             UserSerializer(request.user).data,
             status=status.HTTP_200_OK,
         )
+
+
 class DeactivateAccountView(APIView):
     permission_classes = [IsAuthenticatedActiveUser]
 
     def post(self, request):
-        confirmed = request.data.get("confirm", False)
+        confirmed = request.data.get(
+            "confirm",
+            False,
+        )
 
         if confirmed is not True:
             return Response(
                 {
-                    "detail": "Account deactivation must be confirmed."
+                    "detail": (
+                        "Account deactivation must "
+                        "be confirmed."
+                    )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -204,6 +273,7 @@ class DeactivateAccountView(APIView):
         user = request.user
         user.is_active = False
         user.inactive_since = timezone.now()
+
         user.save(
             update_fields=[
                 "is_active",
@@ -211,26 +281,40 @@ class DeactivateAccountView(APIView):
             ]
         )
 
-        # Invalidate the current authentication token.
-        Token.objects.filter(user=user).delete()
+        Token.objects.filter(
+            user=user
+        ).delete()
 
         return Response(
             {
-                "detail": "Account deactivated successfully."
+                "detail": (
+                    "Account deactivated successfully."
+                )
             },
             status=status.HTTP_200_OK,
         )
+
+
 class ReactivateAccountView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        email = request.data.get("email", "").strip().lower()
-        password = request.data.get("password", "")
+        email = request.data.get(
+            "email",
+            "",
+        ).strip().lower()
+
+        password = request.data.get(
+            "password",
+            "",
+        )
 
         if not email or not password:
             return Response(
                 {
-                    "detail": "Email and password are required."
+                    "detail": (
+                        "Email and password are required."
+                    )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -242,38 +326,40 @@ class ReactivateAccountView(APIView):
             )
         except User.DoesNotExist:
             return Response(
-                {
-                    "detail": "Invalid account information."
-                },
+                {"detail": "Invalid account information."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         if not user.check_password(password):
             return Response(
-                {
-                    "detail": "Invalid account information."
-                },
+                {"detail": "Invalid account information."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         user.is_active = True
         user.inactive_since = None
+
         user.save(
             update_fields=[
                 "is_active",
                 "inactive_since",
             ]
         )
-        verification = getattr(user, "email_verification", None)
 
-        if verification is not None and verification.verified_at is None:
+        if has_unverified_email(user):
             return Response(
                 {
-                    "detail": "Please verify your email before logging in."
+                    "detail": (
+                        "Please verify your email "
+                        "before logging in."
+                    )
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
-        token, created = Token.objects.get_or_create(user=user)
+
+        token, created = Token.objects.get_or_create(
+            user=user
+        )
 
         return Response(
             {
@@ -282,6 +368,8 @@ class ReactivateAccountView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
 class ModeratorRequestView(APIView):
     permission_classes = [IsAuthenticatedActiveUser]
 
@@ -299,7 +387,9 @@ class ModeratorRequestView(APIView):
             )
 
         return Response(
-            ModeratorRequestSerializer(moderator_request).data,
+            ModeratorRequestSerializer(
+                moderator_request
+            ).data,
             status=status.HTTP_200_OK,
         )
 
@@ -326,11 +416,18 @@ class ModeratorRequestView(APIView):
 
         if existing_request is not None:
             return Response(
-                {"detail": "You already have a pending request."},
+                {
+                    "detail": (
+                        "You already have a pending request."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        reason = request.data.get("reason", "").strip()
+        reason = request.data.get(
+            "reason",
+            "",
+        ).strip()
 
         moderator_request = ModeratorRequest.objects.create(
             user=request.user,
@@ -338,7 +435,9 @@ class ModeratorRequestView(APIView):
         )
 
         return Response(
-            ModeratorRequestSerializer(moderator_request).data,
+            ModeratorRequestSerializer(
+                moderator_request
+            ).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -350,7 +449,10 @@ class AdminModeratorRequestListView(APIView):
         requests = ModeratorRequest.objects.all()
 
         return Response(
-            ModeratorRequestSerializer(requests, many=True).data,
+            ModeratorRequestSerializer(
+                requests,
+                many=True,
+            ).data,
             status=status.HTTP_200_OK,
         )
 
@@ -359,7 +461,10 @@ class AdminReviewModeratorRequestView(APIView):
     permission_classes = [IsAdministrator]
 
     def post(self, request, request_id):
-        decision = request.data.get("decision", "").strip().lower()
+        decision = request.data.get(
+            "decision",
+            "",
+        ).strip().lower()
 
         if decision not in ["approve", "reject"]:
             return Response(
@@ -378,13 +483,24 @@ class AdminReviewModeratorRequestView(APIView):
             )
         except ModeratorRequest.DoesNotExist:
             return Response(
-                {"detail": "Moderator request not found."},
+                {
+                    "detail": (
+                        "Moderator request not found."
+                    )
+                },
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        if moderator_request.status != ModeratorRequest.Status.PENDING:
+        if (
+            moderator_request.status
+            != ModeratorRequest.Status.PENDING
+        ):
             return Response(
-                {"detail": "This request has already been reviewed."},
+                {
+                    "detail": (
+                        "This request has already been reviewed."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -393,8 +509,10 @@ class AdminReviewModeratorRequestView(APIView):
             if decision == "approve"
             else ModeratorRequest.Status.REJECTED
         )
+
         moderator_request.reviewed_by = request.user
         moderator_request.reviewed_at = timezone.now()
+
         moderator_request.save(
             update_fields=[
                 "status",
@@ -405,17 +523,26 @@ class AdminReviewModeratorRequestView(APIView):
 
         if decision == "approve":
             moderator_request.user.role_id = 3
-            moderator_request.user.save(update_fields=["role_id"])
+            moderator_request.user.save(
+                update_fields=["role_id"]
+            )
 
         return Response(
-            ModeratorRequestSerializer(moderator_request).data,
+            ModeratorRequestSerializer(
+                moderator_request
+            ).data,
             status=status.HTTP_200_OK,
         )
+
+
 class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        email = request.data.get("email", "").strip().lower()
+        email = request.data.get(
+            "email",
+            "",
+        ).strip().lower()
 
         if not email:
             return Response(
@@ -429,8 +556,13 @@ class PasswordResetRequestView(APIView):
         ).first()
 
         if user is not None:
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
+            uid = urlsafe_base64_encode(
+                force_bytes(user.pk)
+            )
+
+            token = default_token_generator.make_token(
+                user
+            )
 
             reset_url = (
                 f"{settings.FRONTEND_URL}/reset-password/"
@@ -438,9 +570,12 @@ class PasswordResetRequestView(APIView):
             )
 
             send_mail(
-                subject="Reset your Tbilisi Café Finder password",
+                subject=(
+                    "Reset your Tbilisi Café Finder password"
+                ),
                 message=(
-                    "Use the following link to reset your password:\n\n"
+                    "Use the following link to reset "
+                    "your password:\n\n"
                     f"{reset_url}\n\n"
                     "This link can only be used once."
                 ),
@@ -451,8 +586,9 @@ class PasswordResetRequestView(APIView):
         return Response(
             {
                 "detail": (
-                    "If an active account exists with this email, "
-                    "a password-reset link has been sent."
+                    "If an active account exists with "
+                    "this email, a password-reset link "
+                    "has been sent."
                 )
             },
             status=status.HTTP_200_OK,
@@ -463,7 +599,11 @@ class PasswordResetConfirmView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request, uidb64, token):
-        new_password = request.data.get("password", "")
+        new_password = request.data.get(
+            "password",
+            "",
+        )
+
         password_confirmation = request.data.get(
             "password_confirmation",
             "",
@@ -473,7 +613,8 @@ class PasswordResetConfirmView(APIView):
             return Response(
                 {
                     "detail": (
-                        "Password must contain at least 8 characters."
+                        "Password must contain at least "
+                        "8 characters."
                     )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -486,7 +627,10 @@ class PasswordResetConfirmView(APIView):
             )
 
         try:
-            user_id = force_str(urlsafe_base64_decode(uidb64))
+            user_id = force_str(
+                urlsafe_base64_decode(uidb64)
+            )
+
             user = User.objects.get(
                 pk=user_id,
                 is_active=True,
@@ -498,22 +642,39 @@ class PasswordResetConfirmView(APIView):
             User.DoesNotExist,
         ):
             return Response(
-                {"detail": "Invalid or expired reset link."},
+                {
+                    "detail": (
+                        "Invalid or expired reset link."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        if not default_token_generator.check_token(user, token):
+        if not default_token_generator.check_token(
+            user,
+            token,
+        ):
             return Response(
-                {"detail": "Invalid or expired reset link."},
+                {
+                    "detail": (
+                        "Invalid or expired reset link."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         user.set_password(new_password)
         user.save(update_fields=["password"])
 
-        Token.objects.filter(user=user).delete()
+        Token.objects.filter(
+            user=user
+        ).delete()
 
         return Response(
-            {"detail": "Password has been reset successfully."},
+            {
+                "detail": (
+                    "Password has been reset successfully."
+                )
+            },
             status=status.HTTP_200_OK,
         )

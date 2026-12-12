@@ -988,6 +988,8 @@ body {
   color: white;
 }
 
+
+
 /* Mobile filter layout */
 
 @media (max-width: 700px) {
@@ -2569,3 +2571,356 @@ body {
   
 }
 
+.basic-filters-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+  margin: 24px auto;
+}
+
+.basic-filters-row > div {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.basic-filters-row label {
+  min-height: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.basic-filters-row select {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 30px 9px 12px;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .basic-filters-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .basic-filters-row > div {
+    justify-content: space-between;
+  }
+
+  .basic-filters-row select {
+    max-width: 260px;
+  }
+}
+
+/* cafe details images*/
+.cafe-details-image-section {
+  position: relative;
+}
+
+.cafe-details-image-section .image-arrow {
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  z-index: 2;
+
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+  background: rgba(8, 100, 71, 0.65);
+  color: white;
+
+  font-size: 28px;
+  line-height: 34px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.cafe-details-image-section .image-arrow-left {
+  left: 14px;
+}
+
+.cafe-details-image-section .image-arrow-right {
+  right: 14px;
+}
+
+.cafe-details-image-section .image-arrow:hover {
+  background: rgba(8, 100, 71, 0.85);
+}
+
+.cafe-details-image-section .image-arrow:hover {
+  background: rgba(8, 100, 71, 0.9);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.cafe-details-image-section .image-arrow-left {
+  left: 20px;
+}
+
+.cafe-details-image-section .image-arrow-right {
+  right: 20px;
+}
+
+.image-counter {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.cafe-details-image-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.cafe-image-carousel {
+  position: relative;
+  width: 100%;
+  height: 520px;
+}
+
+.cafe-image-carousel {
+  position: relative;
+  width: 100%;
+  height: 520px;
+}
+
+.cafe-image-carousel > img {
+  display: block;
+  width: 100%;
+  height: 520px;
+  object-fit: cover;
+  border-radius: 24px;
+}
+
+@media (max-width: 700px) {
+  .cafe-image-carousel {
+    height: 360px;
+  }
+
+  .cafe-image-carousel > img {
+    height: 360px;
+  }
+}
+
+.cafe-image-carousel .image-arrow {
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  z-index: 2;
+
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+  background: rgba(8, 100, 71, 0.65);
+  color: white;
+  font-size: 28px;
+  line-height: 34px;
+  cursor: pointer;
+}
+
+.cafe-image-carousel .image-arrow-left {
+  left: 14px;
+}
+
+.cafe-image-carousel .image-arrow-right {
+  right: 14px;
+}
+
+.cafe-image-carousel .image-arrow:hover {
+  background: rgba(8, 100, 71, 0.85);
+}
+
+/* forgot password*/
+.forgot-password-page {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 20px;
+  background: #f8f3ee;
+}
+
+.forgot-password-form {
+  width: 100%;
+  max-width: 560px;
+  padding: 42px;
+  border: 3px solid #086447;
+  border-radius: 24px;
+  background: #d4e2d0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.forgot-password-form h1 {
+  margin: 0 0 18px;
+  color: #086447;
+  font-size: 2.8rem;
+}
+
+.forgot-password-form p {
+  margin: 0 0 28px;
+  color: #3d3028;
+  font-size: 1.1rem;
+}
+
+.forgot-password-form input {
+  width: 100%;
+  padding: 15px 18px;
+  border: 2px solid #086447;
+  border-radius: 30px;
+  box-sizing: border-box;
+  background: #fff;
+  color: #3d3028;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.forgot-password-form button {
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 20px;
+  border: 2px solid #086447;
+  border-radius: 30px;
+  background: #086447;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.forgot-password-form button:hover {
+  background: #064d37;
+}
+
+.forgot-password-form a {
+  display: inline-block;
+  margin-top: 22px;
+  color: #086447;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-password-form a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .forgot-password-form {
+    padding: 28px 20px;
+  }
+
+  .forgot-password-form h1 {
+    font-size: 2.2rem;
+  }
+}
+
+
+/* reset password */
+.reset-password-page {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+  background: #f8f3ee;
+  box-sizing: border-box;
+}
+
+.reset-password-form {
+  width: 100%;
+  max-width: 540px;
+  padding: 42px;
+  border: 3px solid #086447;
+  border-radius: 24px;
+  background: #d4e2d0;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.reset-password-form h1 {
+  margin: 0 0 28px;
+  color: #086447;
+  font-size: 2.8rem;
+}
+
+.reset-password-form input {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 15px 18px;
+  border: 2px solid #086447;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #3d3028;
+  font: inherit;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.reset-password-form button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 20px;
+  border: 2px solid #086447;
+  border-radius: 30px;
+  background: #086447;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reset-password-form button:hover {
+  background: #064d37;
+}
+
+.reset-password-form a {
+  display: inline-block;
+  margin-top: 22px;
+  color: #086447;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reset-password-form a:hover {
+  text-decoration: underline;
+}
+
+.reset-password-form p {
+  margin: 16px 0;
+  color: #3d3028;
+}
+
+@media (max-width: 600px) {
+  .reset-password-form {
+    padding: 28px 20px;
+  }
+
+  .reset-password-form h1 {
+    font-size: 2.2rem;
+  }
+}
