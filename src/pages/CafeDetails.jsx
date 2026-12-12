@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
+import { getFavorites,addFavorite,removeFavorite,} from "../services/favoritesService";
 
 function DetailRow({ icon, label, children }) {
   return (
@@ -90,25 +91,59 @@ function CafeDetails() {
 
   const cafeImages = getCafeImages(cafe);
 
-  const [isFavorite, setIsFavorite] = useState(() => {
-    const savedFavorites = JSON.parse(
-      localStorage.getItem("favoriteCafes") || "[]"
-    );
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(true);
+  const [favoriteSubmitting, setFavoriteSubmitting] = useState(false);
+useEffect(() => {
+  let active = true;
 
-    return savedFavorites.some(
-      (favoriteCafe) =>
-        (favoriteCafe.id ?? favoriteCafe.cafe_id) === cafeId
-    );
-  });
+  async function checkFavorite() {
+    const token = localStorage.getItem("authToken");
 
-  function showPreviousImage() {
-    setCurrentImageIndex((currentIndex) =>
-      currentIndex === 0
-        ? cafeImages.length - 1
-        : currentIndex - 1
-    );
+    if (!token || !cafeId) {
+      setIsFavorite(false);
+      setFavoriteLoading(false);
+      return;
+    }
+
+    setFavoriteLoading(true);
+
+    try {
+      const data = await getFavorites(token, language);
+
+      if (active) {
+        setIsFavorite(
+          data.results.some(
+            (favoriteCafe) =>
+              favoriteCafe.cafe_id === Number(cafeId)
+          )
+        );
+      }
+    } catch (error) {
+      if (active) {
+        setIsFavorite(false);
+        setFavoriteError(error.message);
+      }
+    } finally {
+      if (active) {
+        setFavoriteLoading(false);
+      }
+    }
   }
 
+  checkFavorite();
+
+  return () => {
+    active = false;
+  };
+}, [cafeId, language]);
+function showPreviousImage() {
+  setCurrentImageIndex((currentIndex) =>
+    currentIndex === 0
+      ? cafeImages.length - 1
+      : currentIndex - 1
+  );
+}
   function showNextImage() {
     setCurrentImageIndex((currentIndex) =>
       currentIndex === cafeImages.length - 1
@@ -117,44 +152,40 @@ function CafeDetails() {
     );
   }
 
-  function toggleFavorite() {
-    const token = localStorage.getItem("authToken");
+  async function toggleFavorite() {
+  const token = localStorage.getItem("authToken");
 
-    if (!token) {
-      setFavoriteError(
-        t(
-          "favorites.loginRequired",
-          "You should be logged in to save favorites."
-        )
-      );
-      return;
-    }
-
-    setFavoriteError("");
-
-    const savedFavorites = JSON.parse(
-      localStorage.getItem("favoriteCafes") || "[]"
+  if (!token) {
+    setFavoriteError(
+      t(
+        "favorites.loginRequired",
+        "You should be logged in to save favorites."
+      )
     );
-
-    const alreadyFavorite = savedFavorites.some(
-      (favoriteCafe) =>
-        (favoriteCafe.id ?? favoriteCafe.cafe_id) === cafeId
-    );
-
-    const updatedFavorites = alreadyFavorite
-      ? savedFavorites.filter(
-          (favoriteCafe) =>
-            (favoriteCafe.id ?? favoriteCafe.cafe_id) !== cafeId
-        )
-      : [...savedFavorites, cafe];
-
-    localStorage.setItem(
-      "favoriteCafes",
-      JSON.stringify(updatedFavorites)
-    );
-
-    setIsFavorite(!alreadyFavorite);
+    return;
   }
+
+  if (!cafeId || favoriteLoading || favoriteSubmitting) {
+    return;
+  }
+
+  setFavoriteSubmitting(true);
+  setFavoriteError("");
+
+  try {
+    if (isFavorite) {
+      await removeFavorite(token, cafeId);
+      setIsFavorite(false);
+    } else {
+      await addFavorite(token, Number(cafeId));
+      setIsFavorite(true);
+    }
+  } catch (error) {
+    setFavoriteError(error.message);
+  } finally {
+    setFavoriteSubmitting(false);
+  }
+}
 
   if (!cafe) {
     return (
@@ -375,6 +406,7 @@ function CafeDetails() {
                 isFavorite ? "is-favorite" : ""
               }`}
               onClick={toggleFavorite}
+              disabled={favoriteLoading || favoriteSubmitting}
               aria-label={
                 isFavorite
                   ? t("cafeDetails.removeFavorite")

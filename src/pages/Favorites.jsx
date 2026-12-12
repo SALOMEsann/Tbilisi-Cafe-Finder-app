@@ -1,18 +1,62 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
+
+import {
+  getFavorites,
+  removeFavorite,
+} from "../services/favoritesService";
 
 function Favorites() {
   const { t, i18n } = useTranslation();
 
-  const [favoriteCafes, setFavoriteCafes] = useState(() => {
-    return JSON.parse(
-      localStorage.getItem("favoriteCafes") || "[]"
-    );
-  });
+  const [favoriteCafes, setFavoriteCafes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const language =
     i18n.resolvedLanguage === "ka" ? "ka" : "en";
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadFavorites() {
+      const token = localStorage.getItem("authToken");
+
+      setLoading(true);
+      setError("");
+
+      if (!token) {
+        setFavoriteCafes([]);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getFavorites(token, language);
+
+        if (active) {
+          setFavoriteCafes(data.results);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message);
+          setFavoriteCafes([]);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadFavorites();
+
+    return () => {
+      active = false;
+    };
+  }, [language]);
 
   function getLocalizedValue(cafe, field) {
     return (
@@ -24,17 +68,23 @@ function Favorites() {
     );
   }
 
-  function removeFavorite(cafeId) {
-    const updatedFavorites = favoriteCafes.filter(
-      (cafe) => (cafe.id ?? cafe.cafe_id) !== cafeId
-    );
+  async function handleRemoveFavorite(cafeId) {
+    const token = localStorage.getItem("authToken");
 
-    setFavoriteCafes(updatedFavorites);
+    try {
+      setError("");
 
-    localStorage.setItem(
-      "favoriteCafes",
-      JSON.stringify(updatedFavorites)
-    );
+      await removeFavorite(token, cafeId);
+
+      setFavoriteCafes((previous) =>
+        previous.filter(
+          (cafe) =>
+            (cafe.id ?? cafe.cafe_id) !== cafeId
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (
@@ -43,7 +93,17 @@ function Favorites() {
         {t("favorites.title")}
       </h1>
 
-      {favoriteCafes.length === 0 ? (
+      {loading && (
+        <p>Loading favorites...</p>
+      )}
+
+      {error && (
+        <p role="alert" className="review-error">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && favoriteCafes.length === 0 && (
         <section className="favorites-empty">
           <h2>{t("favorites.emptyTitle")}</h2>
 
@@ -61,7 +121,9 @@ function Favorites() {
             {t("favorites.browse", "Browse cafés")}
           </Link>
         </section>
-      ) : (
+      )}
+
+      {!loading && favoriteCafes.length > 0 && (
         <section className="favorites-list">
           {favoriteCafes.map((cafe) => {
             const cafeId = cafe.id ?? cafe.cafe_id;
@@ -128,7 +190,9 @@ function Favorites() {
                 <button
                   type="button"
                   className="favorite-heart-button"
-                  onClick={() => removeFavorite(cafeId)}
+                  onClick={() =>
+                    handleRemoveFavorite(cafeId)
+                  }
                   aria-label={`${t(
                     "favorites.remove",
                     "Remove"
