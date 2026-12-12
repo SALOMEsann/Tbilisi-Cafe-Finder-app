@@ -170,6 +170,33 @@
         "reviewError": "მოთხოვნის განხილვა ვერ მოხერხდა.",
         "createCafe": "კაფის შექმნა"
     },
+
+    "createCafe": {
+        "back": "პროფილზე დაბრუნება",
+        "title": "კაფის შექმნა",
+        "description": "დაამატეთ ახალი კაფე ინგლისურ და ქართულ ენებზე.",
+        "success": "კაფე წარმატებით შეიქმნა.",
+        "error": "კაფის შექმნა ვერ მოხერხდა.",
+        "englishSection": "ინფორმაცია ინგლისურ ენაზე",
+        "georgianSection": "ინფორმაცია ქართულ ენაზე",
+        "detailsSection": "კაფის დეტალები",
+        "nameEnglish": "კაფის სახელი ინგლისურად",
+        "descriptionEnglish": "აღწერა ინგლისურად",
+        "neighborhoodEnglish": "უბანი ინგლისურად",
+        "addressEnglish": "მისამართი ინგლისურად",
+        "nameGeorgian": "კაფის სახელი ქართულად",
+        "descriptionGeorgian": "აღწერა ქართულად",
+        "neighborhoodGeorgian": "უბანი ქართულად",
+        "addressGeorgian": "მისამართი ქართულად",
+        "latitude": "განედი",
+        "longitude": "გრძედი",
+        "priceLevel": "ფასის დონე",
+        "openingHours": "სამუშაო საათები",
+        "imageUrl": "სურათის URL",
+        "submitting": "იქმნება...",
+        "submit": "კაფის შექმნა"
+    },
+    
     "favorites": {
         "title": "შენი საყვარელი კაფეები",
         "description": "აქ გამოჩნდება შენ მიერ რჩეულებში დამატებული კაფეები.",
