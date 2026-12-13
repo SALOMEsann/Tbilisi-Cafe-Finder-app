@@ -11,7 +11,7 @@ function Register() {
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(false);
 
   const isLoggedIn = Boolean(
     localStorage.getItem("authToken")
@@ -39,7 +39,10 @@ function Register() {
             to="/profile"
             className="auth-profile-button"
           >
-            {t("register.goToProfile", "Go to profile")}
+            {t(
+              "register.goToProfile",
+              "Go to profile"
+            )}
           </Link>
         </section>
       </main>
@@ -50,7 +53,6 @@ function Register() {
     event.preventDefault();
 
     setError("");
-    setSuccess("");
 
     if (password !== repeatPassword) {
       setError(
@@ -63,26 +65,26 @@ function Register() {
     }
 
     try {
-      const data = await registerUser({
+      await registerUser({
         full_name: fullName,
         email,
         password,
       });
 
-      setSuccess(
-        data.detail ||
-          t(
-            "register.success",
-            "Registration successful. Please verify your email before logging in."
-          )
-      );
+      setSuccess(true);
 
       setFullName("");
       setEmail("");
       setPassword("");
       setRepeatPassword("");
     } catch (registrationError) {
-      setError(registrationError.message);
+      setError(
+        registrationError.message ||
+          t(
+            "register.error",
+            "Registration failed. Please try again."
+          )
+      );
     }
   }
 
@@ -91,16 +93,27 @@ function Register() {
       <main className="auth-message-page">
         <section className="auth-message-card">
           <h1>
-            {t("register.checkEmail", "Check your email")}
+            {t(
+              "register.checkEmail",
+              "Check your email"
+            )}
           </h1>
 
-          <p>{success}</p>
+          <p>
+            {t(
+              "register.success",
+              "Registration successful. Please verify your email before logging in."
+            )}
+          </p>
 
           <Link
             to="/login"
             className="auth-profile-button"
           >
-            {t("register.goToLogin", "Go to login")}
+            {t(
+              "register.goToLogin",
+              "Go to login"
+            )}
           </Link>
         </section>
       </main>
@@ -113,7 +126,9 @@ function Register() {
         className="signup-form"
         onSubmit={handleSubmit}
       >
-        <h1>{t("register.title", "Sign up")}</h1>
+        <h1>
+          {t("register.title", "Sign up")}
+        </h1>
 
         <input
           type="text"
@@ -168,21 +183,29 @@ function Register() {
           required
         />
 
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">{error}</p>
+        )}
 
         <div className="signup-actions">
           <Link
             to="/login"
             className="login-button-outline"
           >
-            {t("register.login", "Log in")}
+            {t(
+              "register.login",
+              "Log in"
+            )}
           </Link>
 
           <button
             type="submit"
             className="signup-button-filled"
           >
-            {t("register.submit", "Sign up")}
+            {t(
+              "register.submit",
+              "Sign up"
+            )}
           </button>
         </div>
       </form>

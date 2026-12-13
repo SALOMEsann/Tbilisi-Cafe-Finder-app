@@ -990,6 +990,9 @@ body {
 
 
 
+
+
+
 /* Mobile filter layout */
 
 @media (max-width: 700px) {
@@ -1007,6 +1010,40 @@ body {
   .amenity-options {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 35px;
+  width: 100%;
+}
+
+.amenity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.amenity-item span {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.amenity-icon {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+@media (max-width: 800px) {
+  .amenities-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1901,6 +1938,34 @@ body {
   background-color: #4dc17d;
 }
 
+.review-item button {
+  padding: 8px 18px;
+  border: 2px solid #075b3f;
+  border-radius: 22px;
+  background-color: transparent;
+  color: #075b3f;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.review-item button + button {
+  margin-left: 10px;
+  border-color: #8a5a44;
+  color: #8a5a44;
+}
+
+.review-item button:first-of-type:hover {
+  background-color: #075b3f;
+  color: white;
+}
+
+.review-item button + button:hover {
+  background-color: #8a5a44;
+  color: white;
+}
+
 
 /* error message for login and registration */
 .auth-message-page {
@@ -2064,6 +2129,8 @@ body {
     font-size: 19px;
   }
 }
+
+
 
 
 /* favorites page*/
@@ -2922,5 +2989,33 @@ body {
 
   .reset-password-form h1 {
     font-size: 2.2rem;
+  }
+}
+
+.preferences-page select {
+  background-color: #f8f4ef !important;
+}
+
+.preferences-page select:focus {
+  background-color: #f8f4ef !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 900px) {
+  .cafe-details-card .amenities-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px;
+  }
+
+  .cafe-details-card .amenity-item {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cafe-details-card .amenity-item span {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
   }
 }
