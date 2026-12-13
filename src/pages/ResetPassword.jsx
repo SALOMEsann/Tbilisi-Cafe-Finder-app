@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router";
 import { useTranslation } from "react-i18next";
 import { confirmPasswordReset } from "../services/authService";
 
@@ -16,30 +20,48 @@ function ResetPassword() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     setMessage("");
     setError("");
 
     try {
-      const data = await confirmPasswordReset(
+      await confirmPasswordReset(
         uidb64,
         token,
         password,
         passwordConfirmation
       );
 
-      setMessage(data.detail);
+      setMessage(
+        t(
+          "resetPassword.success",
+          "Your password has been reset successfully."
+        )
+      );
+
+      setPassword("");
+      setPasswordConfirmation("");
 
       setTimeout(() => {
         navigate("/login");
       }, 2000);
     } catch (resetError) {
-      setError(resetError.message);
+      setError(
+        resetError.message ||
+          t(
+            "resetPassword.error",
+            "Could not reset your password. Please try again."
+          )
+      );
     }
   }
 
   return (
     <main className="reset-password-page">
-      <form className="reset-password-form" onSubmit={handleSubmit}>
+      <form
+        className="reset-password-form"
+        onSubmit={handleSubmit}
+      >
         <h1>
           {t(
             "resetPassword.title",
@@ -50,21 +72,21 @@ function ResetPassword() {
         <input
           type="password"
           placeholder={t(
-            "resetPassword.password",
+            "resetPassword.passwordPlaceholder",
             "Enter new password"
           )}
           value={password}
           onChange={(event) =>
             setPassword(event.target.value)
           }
-          minLength="8"
+          minLength={8}
           required
         />
 
         <input
           type="password"
           placeholder={t(
-            "resetPassword.confirmPassword",
+            "resetPassword.confirmationPlaceholder",
             "Repeat new password"
           )}
           value={passwordConfirmation}
@@ -73,7 +95,7 @@ function ResetPassword() {
               event.target.value
             )
           }
-          minLength="8"
+          minLength={8}
           required
         />
 

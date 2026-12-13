@@ -12,23 +12,43 @@ function ForgotPassword() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+
     setMessage("");
     setError("");
 
     try {
-      const data = await requestPasswordReset(email);
-      setMessage(data.detail);
+      await requestPasswordReset(email);
+
+      setMessage(
+        t(
+          "forgotPassword.success",
+          "If an active account exists with this email, a password reset link has been sent."
+        )
+      );
+
       setEmail("");
     } catch (requestError) {
-      setError(requestError.message);
+      setError(
+        requestError.message ||
+          t(
+            "forgotPassword.error",
+            "Something went wrong. Please try again."
+          )
+      );
     }
   }
 
   return (
     <main className="forgot-password-page">
-      <form className="forgot-password-form" onSubmit={handleSubmit}>
+      <form
+        className="forgot-password-form"
+        onSubmit={handleSubmit}
+      >
         <h1>
-          {t("forgotPassword.title", "Forgot password")}
+          {t(
+            "forgotPassword.title",
+            "Forgot password"
+          )}
         </h1>
 
         <p>
@@ -41,7 +61,7 @@ function ForgotPassword() {
         <input
           type="email"
           placeholder={t(
-            "login.emailPlaceholder",
+            "forgotPassword.emailPlaceholder",
             "Enter email address"
           )}
           value={email}

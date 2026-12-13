@@ -7,41 +7,61 @@ function VerifyEmail() {
   const { t } = useTranslation();
   const { uidb64, token } = useParams();
 
-  const [message, setMessage] = useState(
-    t("verifyEmail.loading", "Verifying your email...")
-  );
-  const [error, setError] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   useEffect(() => {
-    async function verify() {
+    async function verifyAccount() {
       try {
-        const data = await verifyEmail(uidb64, token);
-        setMessage(data.detail);
+        await verifyEmail(uidb64, token);
+
+        setIsError(false);
+        setMessage(t("verifyEmail.success"));
       } catch (verificationError) {
-        setError(true);
-        setMessage(verificationError.message);
+        setIsError(true);
+
+        const errorMessage =
+          verificationError.message;
+
+        if (
+          errorMessage ===
+          "Email has already been verified."
+        ) {
+          setMessage(
+            t("verifyEmail.alreadyVerified")
+          );
+        } else if (
+          errorMessage ===
+          "This verification link has expired."
+        ) {
+          setMessage(t("verifyEmail.expired"));
+        } else {
+          setMessage(t("verifyEmail.invalidLink"));
+        }
       }
     }
 
-    verify();
-  }, [uidb64, token]);
+    verifyAccount();
+  }, [uidb64, token, t]);
 
   return (
     <main className="auth-message-page">
       <section className="auth-message-card">
         <h1>
-          {error
-            ? t("verifyEmail.failed", "Verification failed")
-            : t("verifyEmail.title", "Email verification")}
+          {isError
+            ? t("verifyEmail.failed")
+            : t("verifyEmail.title")}
         </h1>
 
-        <p>{message}</p>
+        <p>
+          {message || t("verifyEmail.loading")}
+        </p>
 
         <Link
           to="/login"
           className="auth-profile-button"
         >
-          {t("verifyEmail.login", "Go to login")}
+          {t("verifyEmail.login")}
         </Link>
       </section>
     </main>

@@ -20,7 +20,10 @@ function Login() {
       <main className="auth-message-page">
         <section className="auth-message-card">
           <h1>
-            {t("login.alreadyLoggedIn", "You are already logged in")}
+            {t(
+              "login.alreadyLoggedIn",
+              "You are already logged in"
+            )}
           </h1>
 
           <p>
@@ -34,7 +37,10 @@ function Login() {
             to="/profile"
             className="auth-profile-button"
           >
-            {t("login.goToProfile", "Go to profile")}
+            {t(
+              "login.goToProfile",
+              "Go to profile"
+            )}
           </Link>
         </section>
       </main>
@@ -46,17 +52,46 @@ function Login() {
     setError("");
 
     try {
-      const data = await loginUser({ email, password });
+      const data = await loginUser({
+        email,
+        password,
+      });
 
-      localStorage.setItem("authToken", data.token);
+      localStorage.setItem(
+        "authToken",
+        data.token
+      );
+
       localStorage.setItem(
         "user",
         JSON.stringify(data.user)
       );
 
       navigate("/profile");
-    } catch (error) {
-      setError(error.message);
+    } catch (loginError) {
+      if (
+        loginError.message ===
+        "Please verify your email before logging in."
+      ) {
+        setError(
+          t(
+            "login.verifyEmailRequired",
+            "Please verify your email before logging in."
+          )
+        );
+      } else if (
+        loginError.message ===
+        "Invalid email or password."
+      ) {
+        setError(
+          t(
+            "login.invalidCredentials",
+            "Invalid email or password."
+          )
+        );
+      } else {
+        setError(loginError.message);
+      }
     }
   }
 
@@ -66,7 +101,9 @@ function Login() {
         className="login-form"
         onSubmit={handleSubmit}
       >
-        <h1>{t("login.title", "Log in")}</h1>
+        <h1>
+          {t("login.title", "Log in")}
+        </h1>
 
         <input
           type="email"
@@ -94,7 +131,9 @@ function Login() {
           required
         />
 
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">{error}</p>
+        )}
 
         <button
           type="submit"
@@ -115,7 +154,10 @@ function Login() {
             to="/forgot-password"
             className="forgot-password"
           >
-            {t("login.forgotPassword", "Forgot password?")}
+            {t(
+              "login.forgotPassword",
+              "Forgot password?"
+            )}
           </Link>
         </div>
       </form>

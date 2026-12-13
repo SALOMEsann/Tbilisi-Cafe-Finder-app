@@ -119,7 +119,9 @@
         "forgotPassword": "Forgot password?",
         "alreadyLoggedIn": "You are already logged in",
         "signedInMessage": "You are currently signed in to your account.",
-        "goToProfile": "Go to profile"
+        "goToProfile": "Go to profile",
+        "verifyEmailRequired": "Please verify your email before logging in."
+
     },
     "register": {
         "title": "Sign up",
@@ -133,8 +135,12 @@
         "passwordMismatch": "Passwords do not match.",
         "alreadyLoggedIn": "You are already logged in",
         "signedInMessage": "You cannot create another account while signed in.",
-        "goToProfile": "Go to profile"
+        "goToProfile": "Go to profile",
+        "checkEmail": "Check your email",
+        "success": "Registration successful. Please verify your email before logging in.",
+        "goToLogin": "Go to login"
     },
+
     "profile": {
         "title": "Your Profile",
         "description": "Manage your account, saved cafés, and preferences.",
@@ -351,5 +357,35 @@
         "anonymous": "Anonymous user",
         "loginRequired": "You should be logged in to add a review.",
         "commentRequired": "Please write a review."
+    },
+
+    "forgotPassword": {
+        "title": "Forgot password",
+        "description": "Enter your email address and we will send you a password reset link.",
+        "emailPlaceholder": "Enter email address",
+        "submit": "Send reset link",
+        "backToLogin": "Back to login",
+        "success": "If an active account exists with this email, a password reset link has been sent."
+    },
+    
+    "resetPassword": {
+        "title": "Reset password",
+        "passwordPlaceholder": "Enter new password",
+        "confirmationPlaceholder": "Repeat new password",
+        "submit": "Reset password",
+        "backToLogin": "Back to login",
+        "success": "Your password has been reset successfully."
+    },
+
+    
+    "verifyEmail": {
+        "title": "Email verification",
+        "success": "Email verified successfully.",
+        "failed": "Verification failed",
+        "alreadyVerified": "Email has already been verified.",
+        "invalidLink": "Invalid verification link.",
+        "expired": "This verification link has expired.",
+        "loading": "Verifying your email...",
+        "login": "Go to login"
     }
 }
